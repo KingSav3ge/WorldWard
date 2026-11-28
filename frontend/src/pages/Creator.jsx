@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Banknote, ExternalLink } from "lucide-react";
@@ -10,6 +11,8 @@ export default function Creator() {
     try { const { data: d } = await api.post(path, body); window.location.href = d.url; } catch (e) { toast.error(errMsg(e)); refetch(); }
   };
   const ready = data?.charges_enabled && data?.payouts_enabled;
+  const [country, setCountry] = useState("ca");
+  const COUNTRIES = [["ca", "Canada"], ["us", "United States"], ["gb", "United Kingdom"], ["au", "Australia"], ["ie", "Ireland"], ["de", "Germany"], ["fr", "France"], ["nl", "Netherlands"], ["nz", "New Zealand"]];
   return (
     <div className="mx-auto max-w-[900px] px-4 sm:px-8 py-12 space-y-10" data-testid="creator-page">
       <div className="max-w-3xl">
@@ -24,7 +27,12 @@ export default function Creator() {
           {!data?.connected ? "Not connected" : ready ? "Ready: payments and payouts are enabled" : data.details_submitted ? "Under review by Stripe" : "Onboarding not finished"}
         </p>
         <div className="flex flex-wrap gap-3">
-          {!ready && <Button disabled={!data?.available} onClick={() => go("/creators/onboard", { origin_url: window.location.origin })} data-testid="creator-onboard-button">
+          {!data?.connected && (
+            <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-10 bg-tome border border-line px-3 text-parchment" data-testid="creator-country-select">
+              {COUNTRIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          )}
+          {!ready && <Button disabled={!data?.available} onClick={() => go("/creators/onboard", { origin_url: window.location.origin, country })} data-testid="creator-onboard-button">
             <Banknote size={14} className="mr-2" /> {data?.connected ? "Continue Stripe onboarding" : "Connect with Stripe"}</Button>}
           {data?.details_submitted && <Button variant="outline" className="border-line" onClick={() => go("/creators/dashboard")} data-testid="creator-dashboard-button">
             Payout dashboard <ExternalLink size={12} className="ml-2" /></Button>}

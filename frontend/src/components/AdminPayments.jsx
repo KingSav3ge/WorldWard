@@ -12,11 +12,14 @@ export const AdminPayments = ({ items }) => {
   return (
     <section className="space-y-5 border-t border-line pt-10" data-testid="admin-payments">
       <h2 className="font-heading text-base md:text-lg text-parchment">Admin · Stripe & creators</h2>
+      {data.key_problem === "publishable" && <p className="text-sm text-crimson border border-crimson/40 p-3" data-testid="admin-stripe-key-problem">The saved Stripe key is a publishable key. Replace it with your secret key (Manage → Secrets → STRIPE_API_KEY). Until then, checkout runs on the shared test key.</p>}
       {!data.full_account && <p className="text-sm text-crimson" data-testid="admin-stripe-shared-key">Using the shared test key: card checkout works, but creator payouts, billing management and tax need your own Stripe key.</p>}
       <div className="flex flex-wrap items-center gap-6 text-sm text-ash">
         <label className="flex items-center gap-2"><Switch checked={data.tax_enabled} disabled={!data.full_account}
           onCheckedChange={(v) => run(() => api.put("/admin/stripe/tax", { enabled: v }), v ? "Stripe calculates tax at checkout" : "Tax calculation off")} data-testid="admin-tax-switch" />
-          Stripe calculates tax at checkout (turn on Stripe Tax in your Stripe Dashboard first)</label>
+          Stripe calculates tax at checkout</label>
+        {data.full_account && <span className="text-xs" data-testid="admin-tax-status">Stripe Tax: {data.tax_status === "active" ? "ready" : "not set up yet (Stripe Dashboard → Tax: head office address + registrations)"}</span>}
+        {data.webhook_url && <span className="text-xs text-emerald" data-testid="admin-webhook-status">Webhook registered</span>}
         <Button size="sm" variant="outline" className="border-line" disabled={!data.full_account} data-testid="admin-webhook-button"
           onClick={() => run(() => api.post("/admin/stripe/webhook", { origin_url: window.location.origin }), "Stripe webhook registered")}>Register Stripe webhook</Button>
       </div>

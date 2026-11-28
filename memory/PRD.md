@@ -26,6 +26,7 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Preview only; no external deployment.
 
 ## Backlog
-- P0: owner adds own STRIPE_API_KEY → register webhook, enable Stripe Tax in Dashboard + toggle, verify a 4242 payment end to end, creator onboarding test.
+- P0: owner verifies a 4242 test payment manually (hosted page not automatable); owner completes Stripe Tax setup (head office + registrations) then flips the admin tax switch; complete a test creator onboarding.
+- Stripe state (2026-11-28): preview uses the owner's TEST secret key (live key saved for publishing; account CA, live charges not yet enabled). Connect uses Accounts v2 (recipient config, express dashboard, v2 account_links); customers/creators stored per mode (test/live). Webhook registered at preview /api/webhook/stripe (secret in app_settings). Portal config auto-created.
 - P1: richer voices, more image models, newer Emergent sign-in.
 - P2: Creator / World Builder preview using engine authoring contracts; 3.5.1 content; Marketplace; admin AI-network console.
