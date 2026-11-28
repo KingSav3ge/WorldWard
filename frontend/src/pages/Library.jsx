@@ -2,97 +2,101 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Lock, Play, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { ChevronDown, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import { PlaythroughList } from "@/components/PlaythroughList";
-import { EntryCatalogueDialog } from "@/components/EntryCatalogueDialog";
 import { ConceptLibrary } from "@/components/ConceptLibrary";
+import { WWCampaignList } from "@/components/WWCampaignList";
 import { useAuth } from "@/context/AuthContext";
 
-const GENRES = ["all", "historical", "fantasy", "scifi"];
+const StartCard = ({ theme, cover, eyebrow, title, body, note, cta, onClick, testid, i }) => (
+  <motion.article data-theme={theme} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
+    className="group bg-tome gold-frame overflow-hidden flex flex-col hover-glow" data-testid={testid}>
+    <div className="relative h-56 overflow-hidden">
+      <img src={cover} alt="" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" />
+      <div className="absolute inset-0 bg-gradient-to-t from-tome via-tome/30 to-transparent" />
+      <span className="absolute top-3 left-3 tactical-label bg-void/80 px-2 py-1 border border-emerald/40 !text-emerald">Playable on the engine</span>
+    </div>
+    <div className="p-6 flex flex-col gap-3 flex-1">
+      <p className="tactical-label">{eyebrow}</p>
+      <h3 className="font-heading text-2xl text-parchment">{title}</h3>
+      <p className="font-prose text-lg text-ash leading-relaxed flex-1">{body}</p>
+      <p className="text-xs text-dust">{note}</p>
+      <Button className="mt-2 font-heading tracking-widest" onClick={onClick} data-testid={`${testid}-begin`}><Play size={14} className="mr-2" />{cta}</Button>
+    </div>
+  </motion.article>
+);
 
-const CampaignCard = ({ c, i }) => {
+const CenturyReferences = ({ campaign }) => {
+  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const total = campaign.periods.reduce((a, p) => a + p.entries.length, 0);
   return (
-    <motion.article data-theme={c.theme} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
-      className="group bg-tome gold-frame rounded-sm overflow-hidden flex flex-col hover-glow"
-      data-testid={`library-campaign-card-${c.id}`}>
-      <div className="relative h-52 overflow-hidden">
-        <img src={c.cover_image} alt={c.title} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700" />
-        <div className="absolute inset-0 bg-gradient-to-t from-tome via-tome/30 to-transparent" />
-        {c.premium && (
-          <span className="absolute top-3 right-3 tactical-label bg-void/80 px-2 py-1 border border-gold/40">Premium</span>
-        )}
-      </div>
-      <div className="p-6 flex flex-col gap-3 flex-1">
-        <p className="tactical-label">{c.era} · {c.difficulty}{c.catalogue ? ` · ${c.catalogue.tier}` : ""}</p>
-        <h3 className="font-heading text-xl sm:text-2xl text-parchment">{c.title}</h3>
-        <p className="text-xs text-dust">{c.campaign_title}</p>
-        <p className="font-prose text-lg text-ash leading-relaxed flex-1">{c.summary}</p>
-        <div className="flex flex-wrap gap-2">
-          {c.tags.map((t) => <span key={t} className="text-[10px] font-mono uppercase tracking-wider text-dust border border-line px-2 py-0.5">{t}</span>)}
+    <section className="border-t border-line pt-10 space-y-5" data-testid="century-references">
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-3 text-left" data-testid="century-references-toggle">
+        <h2 className="font-heading text-base md:text-lg text-parchment">{campaign.title}: {total} dated starts</h2>
+        <ChevronDown size={16} className={`text-gold transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      <p className="text-sm text-ash max-w-3xl">{campaign.summary}</p>
+      {open && campaign.periods.map((p) => (
+        <div key={p.id} className="space-y-2">
+          <p className="tactical-label">{p.name} · {p.range}</p>
+          <ul className="grid md:grid-cols-2 gap-2">
+            {p.entries.map((e) => (
+              <li key={e.id} className="flex items-start gap-3 border border-line p-3 bg-tome/50" data-testid={`century-entry-${e.id}`}>
+                <span className="font-mono text-gold text-sm w-12 shrink-0">{e.year}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-parchment text-sm">{e.title}</p>
+                  <p className="text-xs text-dust line-clamp-2">{e.description}</p>
+                </div>
+                {e.playable && <button onClick={() => navigate(`/start/${e.id}`)} className="text-xs text-gold shrink-0" data-testid={`century-entry-start-${e.id}`}>Review start</button>}
+              </li>
+            ))}
+          </ul>
         </div>
-        {c.entry_catalogue && <EntryCatalogueDialog scenarioId={c.id} />}
-        {c.locked ? (
-          <Button variant="outline" className="mt-2 border-gold/40 text-gold hover:bg-gold/10" onClick={() => navigate("/store")} data-testid={`library-buy-btn-${c.id}`}>
-            <Lock size={14} className="mr-2" /> Unlock · ${c.price}
-          </Button>
-        ) : (
-          <Button className="mt-2 font-heading tracking-widest active:scale-[0.98] transition-transform" onClick={() => navigate(`/create/${c.id}`)} data-testid={`library-play-btn-${c.id}`}>
-            <Play size={14} className="mr-2" /> Begin campaign
-          </Button>
-        )}
-      </div>
-    </motion.article>
+      ))}
+    </section>
   );
 };
 
 export default function Library() {
   const { user } = useAuth();
-  const [genre, setGenre] = useState("all");
-  const [q, setQ] = useState("");
-  const { data: campaigns = [], isLoading } = useQuery({ queryKey: ["campaigns"], queryFn: () => api.get("/campaigns").then((r) => r.data) });
-
-  const shown = useMemo(() => campaigns.filter((c) =>
-    (genre === "all" || c.genre === genre) &&
-    (`${c.title} ${c.campaign_title} ${c.tags.join(" ")}`.toLowerCase().includes(q.toLowerCase()))), [campaigns, genre, q]);
+  const navigate = useNavigate();
+  const { data, isLoading, isError } = useQuery({ queryKey: ["ww-library"], queryFn: () => api.get("/ww/library").then((r) => r.data), retry: 2 });
+  const hyw = data?.historical?.[0];
+  const e1415 = useMemo(() => hyw?.periods.flatMap((p) => p.entries).find((e) => e.year === 1415), [hyw]);
+  const rise = data?.rise?.templates?.find((t) => t.id === "R00");
 
   return (
     <div className="mx-auto max-w-[1600px] px-4 sm:px-8 py-12 space-y-16">
       <section className="max-w-3xl">
         <p className="tactical-label mb-4">The Content Library</p>
-        <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-parchment">Choose the hour your story begins</h1>
-        <p className="font-prose text-xl text-ash mt-5">Every campaign opens frozen at a dated cutoff. Nothing after it is decided — until you act.</p>
+        <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-parchment">Choose where your story begins</h1>
+        <p className="font-prose text-xl text-ash mt-5">Every action you take is checked and recorded by the Fulcrum Engine. AI only helps you read and choose.</p>
+        {data?.build && <p className="mt-3 text-xs font-mono text-dust" data-testid="engine-build-label">WorldWard {data.build.edition} · {data.build.classification?.replace("_", "-")}</p>}
       </section>
 
-      <PlaythroughList />
-
-      <section className="space-y-8">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex border border-line" data-testid="library-genre-filter">
-            {GENRES.map((g) => (
-              <button key={g} onClick={() => setGenre(g)} data-testid={`library-genre-${g}`}
-                className={`px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors ${genre === g ? "bg-gold text-void" : "text-ash hover:text-parchment"}`}>
-                {g}
-              </button>
-            ))}
-          </div>
-          <div className="relative w-full sm:w-72">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-dust" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search campaigns" className="pl-9 bg-tome border-line" data-testid="library-search-input" />
-          </div>
-          <Link to="/store" className="ml-auto text-sm text-ash hover:text-gold transition-colors" data-testid="library-store-link">Visit the Store →</Link>
-        </div>
-        {isLoading ? (
-          <p className="tactical-label">Loading campaigns…</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {shown.map((c, i) => <CampaignCard key={c.id} c={c} i={i} />)}
-          </div>
-        )}
+      <section className="space-y-4">
+        <div className="flex items-center gap-4"><h2 className="font-heading text-base md:text-lg text-parchment">Your campaigns</h2>
+          <Link to="/campaigns" className="ml-auto text-sm text-ash hover:text-gold" data-testid="library-manage-campaigns">Archive & Trash →</Link></div>
+        <WWCampaignList filter="active" empty={<p className="text-sm text-dust" data-testid="ww-no-campaigns">No campaigns yet. Begin one below.</p>} />
       </section>
+
+      {isLoading && <p className="tactical-label">Opening the engine library…</p>}
+      {isError && <p className="text-crimson text-sm" data-testid="library-engine-error">The engine is starting. Reload in a moment.</p>}
+      {data && (
+        <section className="grid md:grid-cols-2 gap-8">
+          {e1415 && <StartCard i={0} theme="manuscript" cover={data.covers.historical} testid="start-card-hyw-1415"
+            eyebrow={`${hyw.title} · ${e1415.opening_date}`} title={`${e1415.year}: ${e1415.title}`} body={e1415.description}
+            note="Openings: the embarkation quay (four variants, including the 180-second deadline), Henry V, John of Lancaster and other recorded people."
+            cta="Set up this start" onClick={() => navigate(`/start/${e1415.id}`)} />}
+          {rise && <StartCard i={1} theme="settlement" cover={data.covers.rise} testid="start-card-rise"
+            eyebrow="The Rise of… You · fictional founding" title={rise.title} body={rise.summary}
+            note="Optional needs profile: hunger, fatigue and Steward Elin's grain relief with its footpath duty."
+            cta="Set up a founding" onClick={() => navigate("/rise")} />}
+        </section>
+      )}
+      {hyw && <CenturyReferences campaign={hyw} />}
       {user && <ConceptLibrary isAdmin={user.role === "admin"} />}
     </div>
   );

@@ -22,13 +22,13 @@ export const ShareDialog = ({ pid, triggerClassName = "" }) => {
   const [busy, setBusy] = useState(null);
   const { data: shares = [] } = useQuery({
     queryKey: ["shares", pid],
-    queryFn: () => api.get(`/playthroughs/${pid}/shares`).then((r) => r.data),
+    queryFn: () => api.get(`/ww/campaigns/${pid}/shares`).then((r) => r.data),
   });
 
   const create = async (mode) => {
     setBusy(mode);
     try {
-      const { data } = await api.post(`/playthroughs/${pid}/shares`, { mode });
+      const { data } = await api.post(`/ww/campaigns/${pid}/shares`, { mode });
       qc.invalidateQueries({ queryKey: ["shares", pid] });
       copy(data.share_id);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(null); }

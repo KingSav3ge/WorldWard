@@ -18,7 +18,7 @@ export const AppShell = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const last = pathname.match(/^\/(?:play|chronicle|saves)\/([^/]+)/)?.[1] || localStorage.getItem(LAST_PLAY_KEY);
+  const last = pathname.match(/^\/(?:play|chronicle)\/([^/]+)/)?.[1] || localStorage.getItem(LAST_PLAY_KEY);
 
   return (
     <div className="min-h-screen bg-void grain">
@@ -26,13 +26,13 @@ export const AppShell = () => {
         <div className="mx-auto max-w-[1600px] h-16 px-4 sm:px-8 flex items-center gap-3 sm:gap-6">
           <NavLink to="/library" className="flex items-center gap-2" data-testid="nav-logo-link">
             <Hexagon size={18} className="text-gold" />
-            <span className="font-heading tracking-[0.25em] text-gold text-sm hidden sm:inline">IRGS</span>
+            <span className="font-heading tracking-[0.25em] text-gold text-sm hidden sm:inline">WORLDWARD</span>
           </NavLink>
           <nav className="flex items-center overflow-x-auto min-w-0 flex-1 whitespace-nowrap scroll-thin" data-testid="nav-links">
             <Link to="/library" testid="nav-library-link">Library</Link>
+            <Link to="/campaigns" testid="nav-campaigns-link">Campaigns</Link>
             {last && <Link to={`/play/${last}`} testid="nav-play-link">Play</Link>}
             {last && <Link to={`/chronicle/${last}`} testid="nav-chronicle-link">Chronicle</Link>}
-            {last && <Link to={`/saves/${last}`} testid="nav-saves-link">Saves</Link>}
             <Link to="/store" testid="nav-store-link">Store</Link>
             <Link to="/marketplace" testid="nav-marketplace-link">Marketplace</Link>
           </nav>
@@ -49,7 +49,7 @@ export const AppShell = () => {
                 <span className="text-sm text-ash hidden sm:inline" data-testid="nav-user-name">{user?.name}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-tome/95 backdrop-blur-md border-line">
-                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">IRGS 3.3.E</span></DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs text-dust">{user?.email}<span className="block font-mono text-[10px] mt-1" data-testid="nav-version-label">WorldWard 3.5.0 · Fulcrum Engine</span></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => navigate("/store")} data-testid="nav-account-entitlements">Purchases & subscriptions</DropdownMenuItem>
                 <DropdownMenuItem onClick={async () => { await signOut(); navigate("/login"); }} data-testid="nav-logout-button">

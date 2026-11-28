@@ -89,5 +89,8 @@ android-sdk/
 credentials.json
 *.key
 .credentials
-upstream/IRGS-Catalog/.git/objects/pack/pack-68950baec6d1422178d69fa1e0de62d101de6607.pack
-upstream/IRGS/.git/objects/pack/pack-1e366f8f51101ad20f549577ae25f274fd5b901a.pack
+
+upstream_ww/
+worldward_data/
+upstream_ww/WorldWard-Catalog/.git/objects/pack/pack-958c1d1e143f9110488143deea4f60a72143ceab.pack
+upstream_ww/WorldWard/.git/objects/pack/pack-1c94b8e9d7c70626fbe7be916a02c195882ce549.pack

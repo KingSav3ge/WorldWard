@@ -6,10 +6,11 @@ import { AppShell } from "@/components/AppShell";
 import AuthPage from "@/pages/AuthPage";
 import AuthCallback from "@/pages/AuthCallback";
 import Library from "@/pages/Library";
-import CharacterCreator from "@/pages/CharacterCreator";
+import StartSetup from "@/pages/StartSetup";
+import RiseSetup from "@/pages/RiseSetup";
 import Play from "@/pages/Play";
 import Chronicle from "@/pages/Chronicle";
-import Saves from "@/pages/Saves";
+import Campaigns from "@/pages/Campaigns";
 import Store from "@/pages/Store";
 import Storybook from "@/pages/Storybook";
 import Marketplace from "@/pages/Marketplace";
@@ -23,10 +24,11 @@ function AppRouter() {
       <Route path="/story/:shareId" element={<Storybook />} />
       <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
         <Route path="/library" element={<Library />} />
-        <Route path="/create/:scenarioId" element={<CharacterCreator />} />
+        <Route path="/start/:entryId" element={<StartSetup />} />
+        <Route path="/rise" element={<RiseSetup />} />
+        <Route path="/campaigns" element={<Campaigns />} />
         <Route path="/play/:pid" element={<Play />} />
         <Route path="/chronicle/:pid" element={<Chronicle />} />
-        <Route path="/saves/:pid" element={<Saves />} />
         <Route path="/store" element={<Store />} />
         <Route path="/marketplace" element={<Marketplace />} />
       </Route>

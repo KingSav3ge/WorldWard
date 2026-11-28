@@ -76,6 +76,48 @@ async def narrate(scene_context: str, declaration: str, intent: str, provider: s
         )
 
 
+async def narrate_result(scene: str, declaration: str, engine_text: str) -> str:
+    """Rewrite one engine-committed result as readable prose. Adds no facts, outcomes or consequences."""
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+    system = (
+        "You restyle a game engine's committed result into 1-2 short paragraphs of second-person prose. "
+        "The ENGINE RESULT is the only truth. Do not add events, people, objects, outcomes, feelings of others, "
+        "consent, transfers, injuries, time, or any consequence not stated in it. Do not suggest what happens next. "
+        "Keep every stated fact, including elapsed time. Plain prose, no markdown."
+    )
+    chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id=f"nar-{os.urandom(4).hex()}", system_message=system) \
+        .with_model(DEFAULT_PROVIDER, DEFAULT_MODEL)
+    try:
+        reply = await chat.send_message(UserMessage(text=f"CONTEXT:\n{scene}\n\nPLAYER ATTEMPT: {declaration[:800]}\n\nENGINE RESULT:\n{engine_text[:3000]}"))
+        return (reply if isinstance(reply, str) else str(reply)).strip()
+    except Exception as e:
+        logger.error(f"narration failed: {e}")
+        return ""
+
+
+async def suggest_listed(scene: str, options: list, recent: list) -> dict:
+    """Suggest ONE of the engine-listed actions. Returns {'capability_id', 'reason'}; the player still reviews it."""
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+    system = (
+        "You help a player choose among actions a game engine has listed. Pick exactly one listed option id. "
+        'Respond with STRICT JSON only: {"capability_id": "<one of the ids>", "reason": "one short sentence"}. '
+        "Never invent an option and never claim what its result will be."
+    )
+    chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id=f"sug-{os.urandom(4).hex()}", system_message=system) \
+        .with_model("openai", "gpt-5.4-mini")
+    listing = "\n".join(f"- {cid}: {title}" for cid, title in options)
+    try:
+        reply = await chat.send_message(UserMessage(text=f"SITUATION:\n{scene}\n\nRECENT RESULTS:\n" + "\n".join(recent) + f"\n\nOPTIONS:\n{listing}"))
+        raw = (reply if isinstance(reply, str) else str(reply)).strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        data = json.loads(raw)
+        return {"capability_id": str(data.get("capability_id", "")), "reason": str(data.get("reason", ""))[:300]}
+    except Exception as e:
+        logger.error(f"suggestion failed: {e}")
+        return {}
+
+
 async def jev_decide(declaration: str) -> dict:
     """Jev fast-decision layer: classify action-intent and moderate content.
 
