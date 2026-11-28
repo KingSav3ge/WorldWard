@@ -151,7 +151,13 @@ class TestStripe:
         d = r.json()
         assert isinstance(d["payments"], list) and isinstance(d["invoices"], list) and "full_account" in d
         p = requests.post(f"{API}/billing/portal", headers=player, json={"origin_url": ORIGIN}, timeout=T)
-        assert p.status_code == 400 and p.json()["detail"]
+        # With the owner's own key, an earlier checkout creates a Stripe customer, so the portal opens.
+        if d["full_account"]:
+            assert p.status_code in (200, 400)
+            if p.status_code == 200:
+                assert "billing.stripe.com" in p.json()["url"]
+        else:
+            assert p.status_code == 400 and p.json()["detail"]
 
     def test_creators(self, player):
         r = requests.get(f"{API}/creators/me", headers=player, timeout=T)

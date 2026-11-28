@@ -1,0 +1,53 @@
+{
+  "summary": "Iteration 10 covered gifts, refunds, heartbeat, creator statements and the animated storybook cover. Backend: 12 of 13 new tests pass (test_commerce_gifts_refunds.py), and the regression suites pass 33 of 33 after one outdated test assertion was updated. Frontend: every requested flow works except one. The admin refunds row for cs_test_refundcheck shows 'REFUNDED · $2.39' instead of 'partially refunded · $2.39'. Root cause: the Stripe charge.refunded webhook overwrites payment_status to 'refunded' even when the refund was partial.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/webhook/stripe (charge.refunded)", "issue": "Sets payment_status='refunded' unconditionally. That overwrites the 'partially_refunded' status the admin refund route wrote. The DB row for cs_test_refundcheck is now 'refunded' with refunded_amount 2.39 of 2.99. Backend log order: the refund POST returned 200, then a webhook POST returned 200. Fix: use obj.refunded / obj.amount_refunded vs obj.amount; write 'refunded' only when fully refunded, otherwise 'partially_refunded'. Also store refunded_amount=amount_refunded/100. The stored row also needs a manual correction to partially_refunded.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/billing/summary", "issue": "The payment_status filter is ['paid','refunded'], so partially_refunded purchases disappear from the buyer's 'Card payments' list. Add 'partially_refunded'."},
+      {"endpoint": "POST /api/admin/payments/{id}/refund", "issue": "refunded_amount is overwritten with this refund's amount instead of being added to earlier refunds. This is harmless today only because a second refund is blocked."},
+      {"endpoint": "POST /api/gifts/{code}/claim", "issue": "If the recipient already has an active Stripe Narrator subscription, claiming overwrites that entitlement with provider='gift', cancelled=True and a new expires_at. The Stripe subscription keeps billing, but the app's entitlement loses its subscription link. Later subscription.updated webhooks would rewrite expires_at. Consider extending a separate gift field, or blocking or warning on the claim."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminRefunds", "issue": "Shows 'REFUNDED · $2.39' for a partial refund. Caused by the backend webhook bug above.", "selector": "[data-testid='admin-refund-row-cs_test_refundcheck']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Billing (gift recipient)", "issues": ["billing-plan-status shows 'Ends 1/27/2027 · simulated' for a gifted plan, because the code checks provider !== 'stripe'. It should say '· gift' (or show nothing) for provider 'gift'."]}
+    ]
+  },
+  "passed_checks": [
+    "GET /api/gifts/prices returns 5.99, 11.98, 23.96, 32.35 (10%), 48.52 (10%), 57.50 (20%)",
+    "Gift checkout with months 7 returns 400; months 12 returns 200 with a checkout.stripe.com URL and amount 57.5; pending sessions are not listed in admin payments",
+    "UI gift dialog: all 6 month options show the correct prices and the pay button label updates; clicking pay redirects to checkout.stripe.com (not paid). pack-portraits shows no month options and $2.99",
+    "/gift/testgift123 shows 'This gift is claimed.' with no claim button for both the friend and the admin; /gift/doesnotexist shows gift-invalid; claiming again returns 400",
+    "Billing as admin: billing-gifts lists 'Narrator Plan · 2 mo for Sam CLAIMED'. Billing as friend: 'Ends 1/27/2027'",
+    "Admin payments: only paid/refunded rows are listed; refunding cs_test_refundcheck again returns 400; a non-admin gets 403 on both list and refund",
+    "refund_amount(10, h) for h in 0, 0.9, 1, 2, 4.5, 5, 7 gives [10, 10, 8, 6, 2, 0, 0]",
+    "Heartbeat returns {ok: true}, writes one doc per user per minute, and returns 401 without auth. The Play page sends heartbeats on load (twice, because of StrictMode's double effect; idempotent) and every 60s",
+    "Creator statements: 'No sales yet.' and the 2026-11.csv 404 when there are no sales. With an inserted sale of 2.99 (item assigned, then unassigned): gross 2.99, share 2.39, the CSV is correct and the PDF starts with %PDF",
+    "Storybook: a live share returns cover_video; story-cover-video has autoplay, muted and loop and plays (readyState 4) without auth; /api/s/{id} has og:video; after DELETE the share returns 404"
+  ],
+  "test_report_links": ["/app/backend/tests/test_commerce_gifts_refunds.py", "/app/backend/tests/test_ww_fixes_and_stripe.py", "/app/test_reports/pytest/pytest_iter10.xml"],
+  "action_items": [
+    "Fix the charge.refunded webhook so it does not downgrade partial refunds to 'refunded' (compare amount_refunded to amount), then correct the cs_test_refundcheck row to partially_refunded",
+    "Include 'partially_refunded' in the billing summary filter",
+    "Billing plan status: don't label gifted plans as 'simulated'",
+    "Decide how a gift claim should behave when the recipient already has an active Stripe subscription"
+  ],
+  "critical_code_review_comments": [
+    "commerce.admin_refund: refunded_amount should add to earlier refunds rather than replace them",
+    "hours_played counts all play minutes since the purchase across every campaign. This matches the spec, but note it for refunds of gifts: hours are counted for the claimer only, and an unclaimed gift has 0 hours",
+    "commerce.statement_download only checks len(month)==7; it does not validate the YYYY-MM format (harmless, it returns 404)"
+  ],
+  "updated_files": ["/app/backend/tests/test_commerce_gifts_refunds.py (new)", "/app/backend/tests/test_ww_fixes_and_stripe.py (test_billing: accept a 200 portal response when full_account is true; that assertion was written for the shared key)"],
+  "success_rate": {"backend": "92% (12/13 new); regression 33/33", "frontend": "90% (all flows work; one wrong status label)"},
+  "seed_data_creation": "Temporary only, all removed: a payment_transactions doc cs_test_TEST_stmt_sale (deleted); the pack-portraits creator assignment (reset to null; item_creators is empty); one live share ABIrPV4_HM2C plus one share made by pytest (both deleted, 0 active for the campaign); pending checkout rows from the gift and regression tests (deleted by session id). Heartbeat docs in play_minutes for gift.friend and admin are left in place (they are real usage-style rows).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: export REACT_APP_BACKEND_URL=...; pytest -n 0 tests/test_commerce_gifts_refunds.py. test_admin_payments_row fails until the webhook partial-refund fix lands AND the cs_test_refundcheck row is corrected. Stripe now uses the owner's full test key, so checkout creates Stripe customers and the billing portal returns 200. Login token is in localStorage 'irgs_token'. Never pay on the hosted page.",
+  "rca of the issue": "Reproduction: GET /api/admin/payments returns status 'refunded' and refunded_amount 2.39 for cs_test_refundcheck (price 2.99). commerce.admin_refund correctly computes full = 2.39 >= 2.99 = False and writes 'partially_refunded'. Stripe then sends charge.refunded, and the backend log shows 'POST /api/webhook/stripe 200' right after the refund call. payments.stripe_webhook runs $set payment_status 'refunded' for any charge.refunded event, which overwrites the partial status. Fix: in the charge.refunded branch, set status to 'refunded' if obj['refunded'] (fully refunded) else 'partially_refunded', and set refunded_amount = obj['amount_refunded']/100."
+}
