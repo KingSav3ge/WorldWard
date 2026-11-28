@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.0",
+  "development_edition": "3.5.1",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -155,6 +155,11 @@
       "sha256": "8b9fa4323965f9a34d028b090c69b398b509758e6bf7012f0c3887f4ea4188df"
     },
     {
+      "path": "CHANGES_3_5_1.md",
+      "bytes": 1373,
+      "sha256": "a8abf7ff92fbbad149fcc0e6ab9459dde25cc0640b68d5848e259e6763a02fd3"
+    },
+    {
       "path": "CHAT_CONTINUATION.md",
       "bytes": 4582,
       "sha256": "8ddd0cb23ccc4147a16d00fc4093636f6228219c080fe0f76cd876ee438341b2"
@@ -177,7 +182,7 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 976,
-      "sha256": "32473d7c2b79eefb91cbebb6669354cdda3cdd63b093cd6c8cd3d5ca621fc201"
+      "sha256": "3755e80d50ed09c6d6bab0717a0f01a2657bcea817460728391b1d9ac5b4e414"
     },
     {
       "path": "COMPONENT_PUBLISH_VALIDATION.json",
@@ -201,8 +206,8 @@
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 8125,
-      "sha256": "c4b97e05aea1424eeb3495d8f2d1fb01d99c18c99c4636ec2b93cf43b6b5b07f"
+      "bytes": 7681,
+      "sha256": "56a6bfe71eb9e157920a71ff7b4437c3ebff0120cbddcbb829a943252c16d9a2"
     },
     {
       "path": "COORDINATION.md",
@@ -271,8 +276,8 @@
     },
     {
       "path": "EMERGENT_HANDOFF.md",
-      "bytes": 4653,
-      "sha256": "084e30f57594a07e488ad2c7418578ce038023d40d7e5cf5b9d10a66861309fb"
+      "bytes": 3975,
+      "sha256": "8a707c2b46c97331e26a2177cddc215c3309f746a8f1f1d2faf6940ab889455a"
     },
     {
       "path": "GRANT_PREREQUISITES_ADOPTION.md",
@@ -1627,7 +1632,7 @@
     {
       "path": "IRGS_3_3/release.json",
       "bytes": 51131,
-      "sha256": "e6b9fddbf7e8fc834688dc999a0dfb92c24095ec84a51558ad819cbbac19b4f1"
+      "sha256": "46935a2eb7378649205e27ed08013d04eb4e666f418499a73578be6e23c0b94f"
     },
     {
       "path": "IRGS_3_3/results/completion_audit.json",
@@ -2011,13 +2016,13 @@
     },
     {
       "path": "IRGS_3_3/runtime/settlement_runtime.py",
-      "bytes": 34670,
-      "sha256": "2206b8a4e0c6b5600c78216111dc1893583f62377ed7c842771c0d42d627cd81"
+      "bytes": 39816,
+      "sha256": "736cbc21c0e677ef9e9a72394954ef33663fe5f39c7cabb7fb421c4dd691050d"
     },
     {
       "path": "IRGS_3_3/runtime/settlement_setup.py",
-      "bytes": 14540,
-      "sha256": "4314c70f3fcd958fb19cffca7d9620b3a990dc5605025a09dae65c39ad6202e0"
+      "bytes": 15876,
+      "sha256": "891454d8741e30f7f1fec4b889ff23aec72bea3f8097c9b0b3df4982e932db9c"
     },
     {
       "path": "IRGS_3_3/runtime/shared_runtime.py",
@@ -2146,8 +2151,8 @@
     },
     {
       "path": "IRGS_3_3/runtime/test_needs_relief.py",
-      "bytes": 8267,
-      "sha256": "3d39658371c03d396d36a16fe4d84e8d39ca36136bbcbdbec3c4b9bae2ffb5b0"
+      "bytes": 12485,
+      "sha256": "28fe40b7553b576014d9dd5d5c2c4398f1fc30d65090068d1e8e1bf644c9e14f"
     },
     {
       "path": "IRGS_3_3/runtime/test_offline_responses.py",
@@ -2336,8 +2341,8 @@
     },
     {
       "path": "IRGS_3_3/runtime/world_draft.py",
-      "bytes": 6208,
-      "sha256": "e1942123ca836b6e458ab489eed13eabc09a24c4b92ce1f94db910ee2b82293b"
+      "bytes": 6228,
+      "sha256": "60240e6e94612eae40126c75860252740fa95f89a1a03b9fb6e1ab9dbb3e85db"
     },
     {
       "path": "IRGS_Catalog/adopted_consequences_evaluation.py",
@@ -3696,8 +3701,8 @@
     },
     {
       "path": "IRGS_Web/creator_preview.py",
-      "bytes": 5366,
-      "sha256": "aa8176e8073fa8f7fb5e2abc476a19d7c8b12043998d27310b8b257a336c1ee9"
+      "bytes": 5646,
+      "sha256": "35d637f652ba17826147131346d592ac9d9aa2de1249dc8ac8bf1df8f6538594"
     },
     {
       "path": "IRGS_Web/engine_paths.py",
@@ -3787,7 +3792,7 @@
     {
       "path": "IRGS_Web/release.json",
       "bytes": 9809,
-      "sha256": "72a2a62728a07365b462711aa841def5096687ac2ca75825d3e1056e63e53eb4"
+      "sha256": "f5e9b8afa05364291d8aba0f0df66b35e168fd7d579cf4d3d9e4dc29626e016f"
     },
     {
       "path": "IRGS_Web/responses/README.md",
@@ -3826,8 +3831,8 @@
     },
     {
       "path": "IRGS_Web/static/creator.js",
-      "bytes": 11410,
-      "sha256": "6a27cdc77ece8bfec9fcb46099b17835932e36913c3e9f8b8a0e3bf4b09293e8"
+      "bytes": 11465,
+      "sha256": "62985f0241cc96bcef99ef22ba414de98ac9b7064132b3fd802d345e2eab338f"
     },
     {
       "path": "IRGS_Web/static/fonts.css",
@@ -3906,8 +3911,8 @@
     },
     {
       "path": "IRGS_Web/static/rise.js",
-      "bytes": 13561,
-      "sha256": "e763bd4d0dae9484b467617383f334b07b0ab4faaac389a9903d70a421fe36f2"
+      "bytes": 13728,
+      "sha256": "9ff7524a8d20f2a507850d3ecd2c6b374495bf85b2e5bf3b732c951809a9e3bc"
     },
     {
       "path": "IRGS_Web/static/routine.js",
@@ -4232,7 +4237,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "51e82dd79797d317db5bf65e7bde2112f096d525cba3362c9c99045a87cc46b5"
+      "sha256": "bf4500d65fbe21f1420eabbdd53530705d7957abf71b0257aac41a3c87154a31"
     },
     {
       "path": "VERSION_POLICY.md",
@@ -4426,8 +4431,8 @@
     },
     {
       "path": "engine/NEEDS_AND_RELIEF_RULES.md",
-      "bytes": 4256,
-      "sha256": "2ac47cec9840ebed8c91719c79c419f0f3d7f621e44356e44fb83cc109a5ad69"
+      "bytes": 5862,
+      "sha256": "d60202eb7a056042887ce90dceaaacb6f44e331b8d979418baea12737ca9c701"
     },
     {
       "path": "engine/OFFER_AND_DRAFT_EXTENSION.md",
