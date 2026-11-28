@@ -5841,8 +5841,8 @@
     },
     {
       "path": "tools/build_claude_artifact.py",
-      "bytes": 8986,
-      "sha256": "b4456c3ce70be8fe8f749fb807f4eab21d86a202ee356d9467acf480befdf5f9"
+      "bytes": 9326,
+      "sha256": "7e871c433a763c5e6b9fb951d3e836d531c55052ab822e360a2b3298a57a2af9"
     },
     {
       "path": "tools/build_operation_register.py",
