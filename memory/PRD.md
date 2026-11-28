@@ -21,6 +21,7 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 
 - 2026-11-28 (latest): Gifts (`backend/commerce.py` + payments gift checkout; buyer shares a /gift/{code} link; plan gifts 1/2/4/6/9/12 months, 10% off 6–9, 20% off 12, no renewal), play-time heartbeat (`/api/ww/heartbeat`, db.play_minutes), admin refunds (price − 20% per full hour played since purchase; studio covers it, no reverse_transfer; access revoked), creator monthly statements (CSV + PDF via reportlab), animated storybook cover (cover_video + og:video). Iteration 10 test report: /app/test_reports/iteration_10.json (review before next work).
   - PAUSED by user to save to GitHub; Claude may push new work to the repo — re-read the repo/branch before continuing.
+- 2026-11-28 (Claude, while Emergent credits are paused): finished the iteration-10 action items. `backend/billing_rules.py` holds the pure rules (unit tests: `backend/tests/test_billing_rules.py`). charge.refunded webhook keeps partial refunds partial (amount_refunded vs amount) and stores refunded_amount; startup runs `payments.reconcile_partial_refunds()` to correct rows an earlier webhook marked 'refunded' (fixes cs_test_refundcheck); billing summary lists partially_refunded; admin refunds add to earlier refunds; statement months must be YYYY-MM; Billing shows '· gift' for gifted plans. Gift claim with an active Stripe Narrator Plan (user choice: bank the months): the Stripe entitlement is untouched and `gift_days`/`gift_codes` are added; plan end = expires_at + gift_days everywhere (`plan_expiry`/`plan_active`, `/store/entitlements` adds `effective_expires_at`); refunding a banked gift removes only its days; a new Stripe subscription resets spent gift days. Checked with the real handlers against an in-memory MongoDB and stubbed Stripe; NOT run against the live preview, Mongo or Stripe (retest iteration 10 with test_commerce_gifts_refunds.py).
 
 ## User choices
 - Engine move first, then Stripe.
@@ -29,7 +30,7 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Preview only; no external deployment.
 
 ## Backlog
-- P0: owner verifies a 4242 test payment manually (hosted page not automatable); owner completes Stripe Tax setup (head office + registrations) then flips the admin tax switch; complete a test creator onboarding.
+- P0: rerun iteration-10 tests on the preview after the billing fixes above; owner verifies a 4242 test payment manually (hosted page not automatable); owner completes Stripe Tax setup (head office + registrations) then flips the admin tax switch; complete a test creator onboarding.
 - Stripe state (2026-11-28): preview uses the owner's TEST secret key (live key saved for publishing; account CA, live charges not yet enabled). Connect uses Accounts v2 (recipient config, express dashboard, v2 account_links); customers/creators stored per mode (test/live). Webhook registered at preview /api/webhook/stripe (secret in app_settings). Portal config auto-created.
 - P1: richer voices, more image models, newer Emergent sign-in.
 - P2: Creator / World Builder preview using engine authoring contracts; 3.5.1 content; Marketplace; admin AI-network console.

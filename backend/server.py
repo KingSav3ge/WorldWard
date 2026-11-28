@@ -11,6 +11,7 @@ from starlette.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from db import db, client, now_iso, new_id, init_storage, get_object
+from billing_rules import plan_active, plan_expiry
 import auth
 import ai_services as ai
 import worldward
@@ -70,8 +71,9 @@ async def _entitlements(user_id: str) -> List[dict]:
     now = datetime.now(timezone.utc)
     out = []
     for d in docs:
-        exp = d.get("expires_at")
-        d["active"] = (not exp) or datetime.fromisoformat(exp) > now
+        end = plan_expiry(d)  # includes gift days banked after a paid Stripe period
+        d["active"] = plan_active(d, now)
+        d["effective_expires_at"] = end.isoformat() if end else None
         out.append(d)
     return out
 
@@ -374,6 +376,7 @@ async def startup():
     await db.payment_transactions.create_index("session_id", unique=True)
     await db.play_minutes.create_index([("user_id", 1), ("minute", 1)], unique=True)
     await db.gifts.create_index("gift_code", unique=True)
+    await payments.reconcile_partial_refunds()
     await db.wishlists.create_index([("user_id", 1), ("concept_id", 1)], unique=True)
     try:
         await asyncio.to_thread(init_storage)

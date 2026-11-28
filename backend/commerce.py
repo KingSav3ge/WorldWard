@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import Response
 
 from db import db, now_iso
+from billing_rules import gift_days, paid_plan_running, plan_expiry, valid_month
 import auth
 from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account
 
@@ -70,18 +71,27 @@ async def claim_gift(code: str, user: dict = Depends(auth.get_current_user)):
     if not done:
         raise HTTPException(status_code=400, detail=f"This gift is already {g['status']}")
     item = STORE_MAP[g["item_id"]]
+    key = {"user_id": user["user_id"], "item_id": item["id"]}
+    cur = await db.entitlements.find_one(key, {"_id": 0})
+    now = datetime.now(timezone.utc)
+    if item["kind"] == "subscription" and paid_plan_running(cur, now):
+        # Keep the Stripe subscription untouched; the gift months start when the paid period ends.
+        await db.entitlements.update_one(key, {"$inc": {"gift_days": gift_days(g["months"])}, "$push": {"gift_codes": code}})
+        cur = await db.entitlements.find_one(key, {"_id": 0})
+        return {"claimed": True, "title": item["title"], "banked": True,
+                "expires_at": plan_expiry(cur).isoformat(), "gift_days": cur.get("gift_days", 0)}
     upd = {"kind": item["kind"], "title": item["title"], "provider": "gift", "gift_code": code, "granted_at": now_iso(),
            "cancelled": True, "revoked": False}
     if item["kind"] == "subscription":
-        cur = await db.entitlements.find_one({"user_id": user["user_id"], "item_id": item["id"]}, {"_id": 0})
-        now = datetime.now(timezone.utc)
-        start = max(now, datetime.fromisoformat(cur["expires_at"])) if cur and cur.get("expires_at") else now
-        upd["expires_at"] = (start + timedelta(days=30 * g["months"])).isoformat()
-        upd["cancelled"] = True
+        # Stack after any remaining time, including gift days banked on an ended Stripe plan.
+        end = plan_expiry(cur)
+        start = max(now, end) if end else now
+        upd["expires_at"] = (start + timedelta(days=gift_days(g["months"]))).isoformat()
+        upd["gift_days"] = 0
     else:
         upd["expires_at"] = None
-    await db.entitlements.update_one({"user_id": user["user_id"], "item_id": item["id"]}, {"$set": upd}, upsert=True)
-    return {"claimed": True, "title": item["title"], "expires_at": upd["expires_at"]}
+    await db.entitlements.update_one(key, {"$set": upd}, upsert=True)
+    return {"claimed": True, "title": item["title"], "banked": False, "expires_at": upd["expires_at"]}
 
 
 # ---------------------------------------------------------------- admin refunds
@@ -142,19 +152,26 @@ async def admin_refund(session_id: str, user: dict = Depends(auth.get_current_us
             await _s(stripe.Subscription.cancel, t["subscription_id"])
         except stripe.error.StripeError as e:
             logger.warning(f"subscription cancel failed: {e}")
-    full = amount >= row["amount"]
+    total = round((t.get("refunded_amount") or 0) + amount, 2)  # add to any earlier refund
+    full = total >= row["amount"]
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {
-        "payment_status": "refunded" if full else "partially_refunded", "status": "refunded", "refunded_amount": amount,
+        "payment_status": "refunded" if full else "partially_refunded", "status": "refunded", "refunded_amount": total,
         "refunded_at": now_iso(), "refund_hours": row["hours_played"]}})
-    await db.orders.update_one({"order_id": session_id}, {"$set": {"status": "refunded", "refunded_amount": amount}})
+    await db.orders.update_one({"order_id": session_id}, {"$set": {"status": "refunded", "refunded_amount": total}})
     gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0})
     holder = (gift or {}).get("claimed_by") if gift else t["user_id"]
     if gift:
         await db.gifts.update_one({"session_id": session_id}, {"$set": {"status": "refunded"}})
     if holder:
-        await db.entitlements.update_one({"user_id": holder, "item_id": t["item_id"]},
-                                         {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
-    return {"refunded": amount, "hours_played": row["hours_played"], "full": full}
+        key = {"user_id": holder, "item_id": t["item_id"]}
+        ent = await db.entitlements.find_one(key, {"_id": 0})
+        if gift and gift["gift_code"] in ((ent or {}).get("gift_codes") or []):
+            # A banked gift: remove only its days, never the recipient's own paid plan.
+            days = min(gift_days(gift.get("months") or 0), int(ent.get("gift_days") or 0))
+            await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
+        else:
+            await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
+    return {"refunded": amount, "refunded_total": total, "hours_played": row["hours_played"], "full": full}
 
 
 # ---------------------------------------------------------------- creator statements
@@ -224,7 +241,7 @@ def _pdf(month: dict, name: str) -> bytes:
 
 @router.get("/creators/statements/{month}.{fmt}")
 async def statement_download(month: str, fmt: str, user: dict = Depends(auth.get_current_user)):
-    if fmt not in ("csv", "pdf") or len(month) != 7:
+    if fmt not in ("csv", "pdf") or not valid_month(month):
         raise HTTPException(status_code=404, detail="Not found")
     data = (await _creator_months(user["user_id"])).get(month)
     if not data:
