@@ -890,6 +890,8 @@ async def restore(pid: str, user: dict = Depends(auth.get_current_user)):
 @api.post("/playthroughs/{pid}/saves")
 async def create_save(pid: str, body: SaveIn, user: dict = Depends(auth.get_current_user)):
     doc = await _get_playthrough(pid, user)
+    if doc.get("status") in ("archived", "trashed"):
+        raise HTTPException(status_code=400, detail="Restore this campaign before saving")
     if body.kind not in ("manual", "checkpoint"):
         raise HTTPException(status_code=400, detail="kind must be manual or checkpoint")
     st = doc["state"]
