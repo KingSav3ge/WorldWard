@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Crown } from "lucide-react";
@@ -31,6 +32,10 @@ export default function Store() {
   const qc = useQueryClient();
   const [buying, setBuying] = useState(null);
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get("checkout") === "cancelled") { toast("Checkout cancelled. No charge was made."); setParams({}, { replace: true }); }
+  }, [params, setParams]);
   const { data } = useQuery({ queryKey: ["store"], queryFn: () => api.get("/store/items").then((r) => r.data) });
   const { data: ents = [] } = useQuery({ queryKey: ["entitlements"], queryFn: () => api.get("/store/entitlements").then((r) => r.data) });
   const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: () => api.get("/store/orders").then((r) => r.data) });

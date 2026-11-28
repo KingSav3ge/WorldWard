@@ -16,14 +16,16 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Earlier (2026-06 → 10): Oxblood & Bone UI, auth, store (mocked), voice, painting, 44-concept catalogue, creation modes, wishlist (iteration 10 tests).
 - 2026-11-28: WorldWard Fulcrum Engine 3.5.0 migration (Phase 1). Iteration 8 report: backend 19/19, frontend ~90%, then fixed: unresolved-intent soft-lock (withdraw), trashed shares hidden, rid length, review dialog on lost reply, recorded-person name, speech words cleared.
 
+- 2026-11-28 (later): Mobile menu (Sheet at <768px), Animated Moments (Kling v3 image-to-video via Emergent Universal Key, `backend/fal_video.py`; Narrator Plan or admin, 3 clips/day, painted or cinematic, stored mp4 in object storage, shown in Play feed + Storybook), Stripe (`backend/payments.py`): card checkout for one-off items (invoice_creation receipts) and the Narrator Plan subscription, status polling + idempotent fulfilment, webhook `/api/webhook/stripe` (secret registered by admin button, stored in app_settings), Billing page (/billing: invoices + customer portal), Creator page (/creator: Express onboarding, dashboard link, earnings), admin panel in Store (assign creator per item → destination charge with 20% application fee; tax toggle → automatic_tax). Iteration 9: backend 33/33; Stripe hosted payment not automatable (needs manual 4242 test).
+  - On the shared test key `sk_test_emergent` (proxy) only Checkout works; Connect, portal, invoices list, tax and webhook registration require the owner's own STRIPE_API_KEY (secrets card).
+
 ## User choices
 - Engine move first, then Stripe.
-- Stripe: user's OWN existing Stripe account (Flow B: key via the secure secrets card, never in chat); scope = campaign purchases, narrator subscription, invoices/receipts, player billing page, Creator payouts via Connect with an 80/20 creator/platform split; tax: "Stripe handles all tax" (NOTE: Stripe-managed tax is not available together with Connect payouts — confirm the fallback "Stripe calculates tax" with the user).
+- Stripe: user's OWN existing Stripe account (Flow B: key via the secure secrets card, never in chat); scope = campaign purchases, narrator subscription, invoices/receipts, player billing page, Creator payouts via Connect with an 80/20 creator/platform split; tax: "Stripe calculates tax, I file it" (confirmed). Creators: admin assigns creators to store items. Video: Narrator-plan players, a few clips/day, painted or cinematic.
 - Payments PayPal/Paystack/Razorpay and ElevenLabs stay SIMULATED until keys are given.
 - Preview only; no external deployment.
 
 ## Backlog
-- P0: Stripe (Payments + Billing + Connect + Invoicing) per the choices above.
-- P1: Phase 2 integrations — AI video moments, richer voices, more image models, newer Emergent sign-in.
-- P1: mobile nav overflow (390px) needs a menu.
+- P0: owner adds own STRIPE_API_KEY → register webhook, enable Stripe Tax in Dashboard + toggle, verify a 4242 payment end to end, creator onboarding test.
+- P1: richer voices, more image models, newer Emergent sign-in.
 - P2: Creator / World Builder preview using engine authoring contracts; 3.5.1 content; Marketplace; admin AI-network console.

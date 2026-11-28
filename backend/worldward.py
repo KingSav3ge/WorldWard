@@ -590,7 +590,8 @@ public = APIRouter(prefix="/api")
 
 
 async def _shared_book(share: dict) -> Optional[dict]:
-    return share.get("snapshot") or await build_storybook(share["campaign_id"])
+    live = await build_storybook(share["campaign_id"])
+    return (share.get("snapshot") or live) if live else None
 
 
 @public.get("/public/stories/{share_id}")

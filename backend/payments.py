@@ -3,6 +3,7 @@
 Uses the app owner's own Stripe account via STRIPE_API_KEY. Amounts are defined server-side only.
 """
 import os
+import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -29,6 +30,10 @@ SHARED_TEST_KEY = stripe.api_key.startswith("sk_test_emergent")
 if SHARED_TEST_KEY:
     # The platform's shared test key only supports Checkout, through the Emergent proxy.
     stripe.api_base = "https://integrations.emergentagent.com/stripe"
+
+
+async def _s(fn, *args, **kwargs):
+    return await asyncio.to_thread(fn, *args, **kwargs)
 
 
 def _full_account() -> bool:
@@ -59,7 +64,7 @@ async def _customer(user: dict) -> Optional[str]:
     doc = await db.stripe_customers.find_one({"user_id": user["user_id"]}, {"_id": 0})
     if doc:
         return doc["customer_id"]
-    c = stripe.Customer.create(email=user.get("email"), name=user.get("name"), metadata={"user_id": user["user_id"]})
+    c = await _s(stripe.Customer.create, email=user.get("email"), name=user.get("name"), metadata={"user_id": user["user_id"]})
     await db.stripe_customers.insert_one({"user_id": user["user_id"], "customer_id": c.id, "created_at": now_iso()})
     return c.id
 
@@ -118,7 +123,7 @@ async def create_checkout(body: CheckoutIn, user: dict = Depends(auth.get_curren
         if cust:
             kwargs["customer_update"] = {"address": "auto", "name": "auto"}
     try:
-        session = stripe.checkout.Session.create(**kwargs)
+        session = await _s(stripe.checkout.Session.create, **kwargs)
     except stripe.error.StripeError as e:
         logger.error(f"checkout create failed: {e}")
         raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not start the checkout")
@@ -144,7 +149,7 @@ async def _fulfil(session) -> None:
     item = STORE_MAP.get(res["item_id"])
     expires = None
     if item["kind"] == "subscription" and s.get("subscription") and _full_account():
-        subn = stripe.Subscription.retrieve(s["subscription"])
+        subn = await _s(stripe.Subscription.retrieve, s["subscription"])
         end = subn.get("current_period_end") or subn["items"]["data"][0].get("current_period_end")
         expires = datetime.fromtimestamp(end, tz=timezone.utc).isoformat()
     elif item["kind"] == "subscription":
@@ -165,7 +170,7 @@ async def payment_status(session_id: str):
         raise HTTPException(status_code=404, detail="Transaction not found")
     if rec["payment_status"] != "paid":
         try:
-            s = stripe.checkout.Session.retrieve(session_id)
+            s = await _s(stripe.checkout.Session.retrieve, session_id)
             if s.payment_status == "paid" or (s.status == "complete" and s.mode == "subscription"):
                 await _fulfil(s)
             elif s.status == "expired":
@@ -214,6 +219,23 @@ async def stripe_webhook(request: Request):
 
 
 # ---------------------------------------------------------------- billing page
+def _list_invoices(customer_id: str) -> list:
+    out = []
+    for inv in stripe.Invoice.list(customer=customer_id, limit=20).auto_paging_iter():
+        out.append({"id": inv.id, "number": inv.number, "status": inv.status, "total": (inv.total or 0) / 100,
+                    "currency": inv.currency, "created": inv.created, "url": inv.hosted_invoice_url, "pdf": inv.invoice_pdf})
+        if len(out) >= 20:
+            break
+    return out
+
+
+def _register_webhook(url: str, events: list):
+    for ep in stripe.WebhookEndpoint.list(limit=100).auto_paging_iter():
+        if ep.url == url:
+            stripe.WebhookEndpoint.delete(ep.id)
+    return stripe.WebhookEndpoint.create(url=url, enabled_events=events, connect=False)
+
+
 @router.get("/billing/summary")
 async def billing_summary(user: dict = Depends(auth.get_current_user)):
     tx = await db.payment_transactions.find({"user_id": user["user_id"], "payment_status": {"$in": ["paid", "refunded"]}},
@@ -223,11 +245,7 @@ async def billing_summary(user: dict = Depends(auth.get_current_user)):
     cust = await db.stripe_customers.find_one({"user_id": user["user_id"]}, {"_id": 0})
     if cust and _full_account():
         try:
-            for inv in stripe.Invoice.list(customer=cust["customer_id"], limit=20).auto_paging_iter():
-                invoices.append({"id": inv.id, "number": inv.number, "status": inv.status, "total": (inv.total or 0) / 100,
-                                 "currency": inv.currency, "created": inv.created, "url": inv.hosted_invoice_url, "pdf": inv.invoice_pdf})
-                if len(invoices) >= 20:
-                    break
+            invoices = await _s(_list_invoices, cust["customer_id"])
         except stripe.error.StripeError as e:
             logger.warning(f"invoice list failed: {e}")
     return {"payments": tx, "invoices": invoices, "portal_available": bool(cust) and _full_account(),
@@ -240,7 +258,7 @@ async def billing_portal(body: OriginIn, user: dict = Depends(auth.get_current_u
     if not cust or not _full_account():
         raise HTTPException(status_code=400, detail="No Stripe billing account yet. Make a purchase first.")
     try:
-        s = stripe.billing_portal.Session.create(customer=cust["customer_id"], return_url=f"{body.origin_url.rstrip('/')}/billing")
+        s = await _s(stripe.billing_portal.Session.create, customer=cust["customer_id"], return_url=f"{body.origin_url.rstrip('/')}/billing")
     except stripe.error.StripeError as e:
         raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not open billing management")
     return {"url": s.url}
@@ -256,7 +274,7 @@ def _creator_out(c: Optional[dict]) -> dict:
 
 async def _refresh_creator(c: dict) -> dict:
     try:
-        a = stripe.Account.retrieve(c["account_id"])
+        a = await _s(stripe.Account.retrieve, c["account_id"])
         upd = {"charges_enabled": a.charges_enabled, "payouts_enabled": a.payouts_enabled, "details_submitted": a.details_submitted}
         await db.creators.update_one({"user_id": c["user_id"]}, {"$set": upd})
         return {**c, **upd}
@@ -285,13 +303,13 @@ async def creator_onboard(body: OriginIn, user: dict = Depends(auth.get_current_
     c = await db.creators.find_one({"user_id": user["user_id"]}, {"_id": 0})
     try:
         if not c:
-            a = stripe.Account.create(type="express", email=user.get("email"),
+            a = await _s(stripe.Account.create, type="express", email=user.get("email"),
                                       capabilities={"card_payments": {"requested": True}, "transfers": {"requested": True}},
                                       metadata={"user_id": user["user_id"]})
             c = {"user_id": user["user_id"], "account_id": a.id, "name": user.get("name"), "email": user.get("email"), "created_at": now_iso()}
             await db.creators.insert_one(dict(c))
         origin = body.origin_url.rstrip("/")
-        link = stripe.AccountLink.create(account=c["account_id"], refresh_url=f"{origin}/creator?refresh=1",
+        link = await _s(stripe.AccountLink.create, account=c["account_id"], refresh_url=f"{origin}/creator?refresh=1",
                                          return_url=f"{origin}/creator?done=1", type="account_onboarding")
     except stripe.error.StripeError as e:
         raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not start creator onboarding")
@@ -304,7 +322,7 @@ async def creator_dashboard(user: dict = Depends(auth.get_current_user)):
     if not c or not _full_account():
         raise HTTPException(status_code=400, detail="Connect your Stripe account first")
     try:
-        return {"url": stripe.Account.create_login_link(c["account_id"]).url}
+        return {"url": (await _s(stripe.Account.create_login_link, c["account_id"])).url}
     except stripe.error.StripeError as e:
         raise HTTPException(status_code=400, detail=e.user_message or "Finish Stripe onboarding first")
 
@@ -359,10 +377,7 @@ async def setup_webhook(body: OriginIn, user: dict = Depends(auth.get_current_us
     events = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "customer.subscription.updated",
               "customer.subscription.deleted", "account.updated", "charge.refunded"]
     try:
-        for ep in stripe.WebhookEndpoint.list(limit=100).auto_paging_iter():
-            if ep.url == url:
-                stripe.WebhookEndpoint.delete(ep.id)
-        ep = stripe.WebhookEndpoint.create(url=url, enabled_events=events, connect=False)
+        ep = await _s(_register_webhook, url, events)
     except stripe.error.StripeError as e:
         raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not register the webhook")
     await db.app_settings.update_one({"key": "stripe_webhook_secret"}, {"$set": {"value": ep.secret, "url": url}}, upsert=True)

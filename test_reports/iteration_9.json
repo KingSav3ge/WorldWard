@@ -1,0 +1,42 @@
+{
+  "summary": "Iteration 9. I checked the iteration-8 fixes and the new Stripe, Billing and Creator work. Note: the review request reached me truncated, so I took the scope from PRD.md and the code. Backend: 33 of 33 pytest pass. That is 14 new tests in test_ww_fixes_and_stripe.py plus the 19 existing engine regression tests; one of the new tests needed a test-side assertion change. Frontend: all flows I could reach worked. (1) Withdraw recorded intent: the play-pending-declaration panel shows, all 3 listed actions are disabled, and play-withdraw-declaration removes the panel and re-enables them with the toast 'Recorded intent withdrawn'. A later action committed fine, so the iteration-8 soft-lock is FIXED. (2) Lost execute reply (504 simulated after the host committed): the review dialog closes, the toast is 'No reply from the engine. Your request is kept; recover it below.', and play-recover-button recovers the result once. FIXED. (3) Start review for a recorded person shows the real name 'Charles VI (recorded person)' instead of the raw id. FIXED. (4) A live share of a trashed campaign returns 404 from /api/public/stories, and the /api/s card says 'no longer shared'. Restoring the campaign brings the share back. FIXED for live shares. (5) The rid cap works: 61 characters returns 400, 60 returns 200. (6) Mobile nav at 390px: the hamburger nav-mobile-menu-button opens a Sheet with all mobile-nav-*-link items, every link navigates and closes the sheet, and there is no horizontal overflow. (7) Stripe: the Store Card (Stripe) button redirects to checkout.stripe.com. Subscription checkout, validation (unknown item, bad origin, no auth, unknown session), the unsigned webhook (rejected), Billing summary and portal (400 before any purchase), Creator page and onboarding (503 on the shared test key, which is expected), and admin-only routes (403 for players) all behave correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/public/stories/{id} (snapshot shares)", "issue": "A SNAPSHOT share of a TRASHED campaign is still served publicly (200). The reason is that _shared_book returns share['snapshot'] before it checks the campaign status. Only live shares are hidden."},
+      {"endpoint": "payments.py (all Stripe calls)", "issue": "These are synchronous stripe-python calls (Session.create, retrieve, Invoice.list, Account.*) made inside async handlers, so they block the event loop while Stripe answers. Use asyncio.to_thread or the async methods of stripe>=8 (e.g. create_async)."},
+      {"endpoint": "GET /api/payments/status/{session_id}", "issue": "Needs no login. Anyone with a session id can trigger fulfilment polling and read the item title. The risk is low, but consider requiring auth and matching the user_id."},
+      {"endpoint": "_fulfil on the shared test key (subscription)", "issue": "Without the owner's full Stripe account, the subscription entitlement expiry is set to now+31 days and no renewal webhook ever extends it. This is acceptable for preview, but note it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Store after a cancelled checkout", "issue": "The cancel_url is /store?checkout=cancelled, but Store.jsx never reads that parameter, so a user who comes back from Stripe gets no 'Checkout cancelled, no charge made' message.", "selector": "[data-testid='store-checkout-stripe-btn']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Full Stripe test-card payment -> /payment/success -> entitlement", "issue": "NOT VERIFIED end to end. I filled the hosted Stripe Checkout page with card 4242, but my clicks on Pay did not submit in the automation (third-party page, 3 attempts, then I stopped). I did verify the redirect to Stripe and that status polling returns pending. Main agent should confirm a paid test session sets the paid status, grants the entitlement and fills billing-payments.", "affected_selectors": ["[data-testid='payment-status-title']", "[data-testid='store-item-owned-pack-portraits']", "[data-testid='billing-payments']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_ww_fixes_and_stripe.py", "/app/backend/tests/test_worldward_engine.py", "/app/test_reports/pytest/ww9_results.xml"],
+  "action_items": [
+    "LOW: hide SNAPSHOT shares of trashed or deleted campaigns too: check the campaign status in _shared_book before returning share['snapshot'].",
+    "LOW: run the blocking stripe-python calls through asyncio.to_thread (or the *_async methods).",
+    "LOW: show a toast on /store?checkout=cancelled.",
+    "Verify one real Stripe test-card payment manually: /payment/success shows the item as ready, the Store shows it owned, and Billing lists the payment."
+  ],
+  "critical_code_review_comments": [
+    "payments.py: synchronous Stripe SDK calls inside async routes.",
+    "payments.py: payment_status has no auth. Fulfilment is idempotent (find_one_and_update with payment_status != paid), which is good.",
+    "worldward.py: withdraw-declaration is wrapped in the per-campaign lock and checks ownership (another user gets 404), with Pydantic validation (422). Good.",
+    "Note: REACT_APP_BACKEND_URL is not exported in the pytest shell. Run with: export REACT_APP_BACKEND_URL=$(grep REACT_APP_BACKEND_URL /app/frontend/.env | cut -d= -f2)"
+  ],
+  "updated_files": ["/app/backend/tests/test_ww_fixes_and_stripe.py"],
+  "success_rate": {"backend": "100% (33/33)", "frontend": "~95% (all reachable flows pass; Stripe hosted-page payment not automatable)"},
+  "test_credentials": "admin / chronicle123 worked. New TEST_ players were registered per run.",
+  "seed_data_creation": "TEST_ users test_ww9_*, test_ui9_* and test_ww_* were created. All campaigns created by the new test module and the UI runs were trashed and deleted. Campaigns from the older test_worldward_engine.py module are not cleaned up (it has no teardown). The unpaid Stripe test-mode checkout sessions simply expire.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with -n 0 and REACT_APP_BACKEND_URL exported. The STRIPE key is sk_test_emergent (shared proxy), so Connect, portal, tax and webhook-setup return 503 or 400 by design. The hosted Stripe page did not submit in Playwright with get_by_placeholder + role button 'Pay'. If you retry, try page.keyboard.press('Enter') after filling the ZIP code. In Playwright, the auth token can be injected with localStorage 'irgs_token'.",
+  "rca of the issue": "The iteration-8 HIGH soft-lock (pending_declaration) is fixed by the new route POST /api/ww/campaigns/{cid}/withdraw-declaration and the Play.jsx withdraw button. Verified by API (status 'withdrawn', listed actions return) and in the UI."
+}
