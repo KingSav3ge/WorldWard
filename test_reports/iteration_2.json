@@ -46,7 +46,7 @@
     "themes": "manuscript, tablet (light), grimoire and pda all readable on /library and /play",
     "regression": "register, library, character create to play, act, save, branch and store checkout plus cancel pass in the UI"
   },
-  "test_credentials": "admin@irgs.app / chronicle123 (from /app/memory/test_credentials.md). Fresh users ui_it2_*@example.com / Passw0rd!",
+  "test_credentials": "admin@irgs.app / <ADMIN_PASSWORD> (from /app/memory/test_credentials.md). Fresh users ui_it2_*@example.com / Passw0rd!",
   "seed_data_creation": "Test users test_it2_*, ui_it2_* and their playthroughs. Admin got extra Eldoria playthroughs (e.g. play_85e5cf811e9e at 0000-00-04). On admin play_3d7209afbf11 the cast voice for Lucia Varo was changed to 'sage'.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

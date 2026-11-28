@@ -22,7 +22,7 @@ ai_services.py (narrate multi-provider, jev_decide, generate_image, tts_speak, s
    - Store: GET /store/items, POST /store/checkout {item_id, provider} → MOCKED order + entitlement, GET /store/orders.
 3. Install deps (emergentintegrations, bcrypt, pyjwt, requests) → pip freeze > requirements.txt; restart backend.
 4. Test: curl register/login/me, list campaigns, create character + playthrough, one /act call (narration returns), chronicle has 2 events, save/load/branch, tts returns base64.
-5. Write /app/memory/test_credentials.md (admin@irgs.app / admin123).
+5. Write /app/memory/test_credentials.md (admin@irgs.app / <ADMIN_PASSWORD>).
 
 ## Step B — Frontend ("Living Chronicle Tome", design_guidelines.json)
 Use existing CRA + shadcn setup (don't migrate stack). Pages:

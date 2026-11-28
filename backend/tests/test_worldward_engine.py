@@ -14,6 +14,16 @@ def rid():
     return "t" + uuid.uuid4().hex[:20]
 
 
+def admin_login():
+    """Admin username and password from backend/.env or the environment; never hard-coded."""
+    from pathlib import Path
+    from dotenv import dotenv_values
+    env = {**dotenv_values(Path(__file__).resolve().parents[1] / ".env"), **os.environ}
+    if not env.get("ADMIN_PASSWORD"):
+        pytest.skip("Set ADMIN_USERNAME and ADMIN_PASSWORD (backend/.env) to run admin tests")
+    return env.get("ADMIN_USERNAME") or "admin", env["ADMIN_PASSWORD"]
+
+
 def login(email, pw):
     r = requests.post(f"{API}/auth/login", json={"email": email, "password": pw}, timeout=T)
     assert r.status_code == 200, r.text
@@ -26,7 +36,7 @@ def hdr(tok):
 
 @pytest.fixture(scope="module")
 def admin():
-    return hdr(login("admin", "chronicle123"))
+    return hdr(login(*admin_login()))
 
 
 @pytest.fixture(scope="module")

@@ -8,7 +8,7 @@ import requests
 from pymongo import MongoClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from test_worldward_engine import API, T, login, hdr  # noqa: E402
+from test_worldward_engine import API, T, login, hdr, admin_login  # noqa: E402
 
 ORIGIN = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
 ADMIN_ID = "user_3c7d04b16d58"
@@ -23,7 +23,7 @@ def _db():
 
 @pytest.fixture(scope="module")
 def admin():
-    return hdr(login("admin", "chronicle123"))
+    return hdr(login(*admin_login()))
 
 
 @pytest.fixture(scope="module")
