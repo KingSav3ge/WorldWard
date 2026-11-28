@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ export const CommunicationPanel = ({ view, blocked, onPrepare }) => {
   const [words, setWords] = useState("");
   const [terms, setTerms] = useState({ from: "", to: "", material: "grain", quantity: "1", authority_id: "" });
   const [counter, setCounter] = useState(null);
+  useEffect(() => { setWords(""); setCounter(null); }, [view.revision]);
   if (!targets.length && !(cc?.offers || []).length) return null;
   const target = targets.find((t) => `${t.channel_id}|${t.actor_id}` === to) || targets[0];
   const cmds = [...(target?.supported_commands || []), ...(counter ? ["counteroffer"] : [])];

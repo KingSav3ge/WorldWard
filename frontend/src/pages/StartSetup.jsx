@@ -62,7 +62,7 @@ export default function StartSetup() {
       ...(ch.kind === "new" ? { species: ch.species } : { actor_id: ch.actor_id }), ...(ch.opening_id ? { opening_id: ch.opening_id } : {}) };
     try {
       const { data } = await api.get(`/ww/starts/${entryId}/preview`, { params });
-      setReview({ readiness: data, character: ch, name: (f.campaign.trim() || `${who} · ${o.entry.year}`).slice(0, 100), opening: openings.find((x) => x.id === f.opening) });
+      setReview({ readiness: data, character: ch, who, name: (f.campaign.trim() || `${who} · ${o.entry.year}`).slice(0, 100), opening: openings.find((x) => x.id === f.opening) });
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
 

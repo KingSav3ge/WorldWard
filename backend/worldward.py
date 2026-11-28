@@ -27,7 +27,7 @@ PORT = int(os.environ["WORLDWARD_PORT"])
 SAVES = os.environ["WORLDWARD_SAVES"]
 BASE = f"http://127.0.0.1:{PORT}/api/"
 HOST_HEADER = f"127.0.0.1:{PORT}"
-RID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+RID = re.compile(r"^[A-Za-z0-9_-]{1,60}$")
 HYW_COVER = "https://images.pexels.com/photos/2873895/pexels-photo-2873895.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
 RISE_COVER = "https://images.unsplash.com/photo-1580699692353-c8e4d6372a89?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600"
 _state = {"token": None, "proc": None, "library": None}
@@ -131,7 +131,7 @@ async def _library() -> dict:
 
 async def _entry(entry_id: str) -> dict:
     for c in (await _library())["historical"]:
-        for p in c["periods"]:
+        for p in c.get("periods", []):
             for e in p["entries"]:
                 if e["id"] == entry_id:
                     if not e.get("playable"):
@@ -285,6 +285,20 @@ async def _record(cid: str, user: dict, family: str, res: dict):
         "elapsed": res.get("elapsed_time"), "revision": res.get("revision"), "created_at": now_iso()}}, upsert=True)
     turns = await db.ww_results.count_documents({"campaign_id": cid})
     await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"updated_at": now_iso(), "turns": turns}})
+
+
+class WithdrawIn(BaseModel):
+    actor: str
+    revision: int
+    request_id: str
+    action_request_id: str
+
+
+@router.post("/campaigns/{cid}/withdraw-declaration")
+async def withdraw_declaration(cid: str, body: WithdrawIn, user: dict = Depends(auth.get_current_user)):
+    await _owned(cid, user, writable=True)
+    async with _lock(cid):
+        return await host("withdraw-declaration", {"id": cid, **body.model_dump()})
 
 
 @router.post("/campaigns/{cid}/engine/{family}/{op}")
@@ -488,7 +502,7 @@ async def portrait_upload(cid: str, file: UploadFile = File(...), user: dict = D
 
 # ---------------------------------------------------------------- storybook (engine-committed results only)
 async def build_storybook(cid: str) -> Optional[dict]:
-    meta = await db.ww_campaigns.find_one({"campaign_id": cid, "status": {"$ne": "deleted"}}, {"_id": 0})
+    meta = await db.ww_campaigns.find_one({"campaign_id": cid, "status": {"$nin": ["deleted", "trashed"]}}, {"_id": 0})
     if not meta:
         return None
     docs = await db.ww_results.find({"campaign_id": cid}, {"_id": 0}).sort("created_at", 1).to_list(2000)

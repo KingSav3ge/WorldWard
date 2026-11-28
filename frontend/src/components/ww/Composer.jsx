@@ -43,6 +43,7 @@ export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview
         ))}
         {!listed.length && <p className="text-sm text-dust">The engine lists no actions here. You can still record exact intent.</p>}
       </div>
+      {listed.length > 0 && <p className="text-xs text-dust -mt-2">A listed action is an attempt. The engine may still refuse it; if so, nothing changes.</p>}
       <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={4096}
         placeholder="Describe what your character says or attempts…" className="bg-tome border-line font-prose text-lg" data-testid="composer-textarea" />
       <div className="flex flex-wrap items-center gap-3">

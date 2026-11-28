@@ -1,62 +1,29 @@
-# IRGS — PRD
+# WorldWard (formerly IRGS app) — PRD
 
 ## Original problem statement
-IRGS is a playable simulation engine with accounts, AI voice and media, and a content store. It builds on the uploaded Codex repo and patch. Phase 1 covers:
-- Accounts: Google and email/password
-- Content Library and Store: PayPal, Paystack and Razorpay checkout
-- Character creation: attributes, background, inventory, AI-generated or uploaded portrait
-- Story engine: intent → validate → resolve → commit
-- Narration: LLM (OpenAI/Gemini/Claude)
-- Voice: OpenAI TTS is free; ElevenLabs is an in-app subscription; Whisper handles voice input
-- Jev: intent classification and moderation
-- Persistence: auto-save, manual saves, checkpoints, branching, archive/restore
-- Chronicle
+IRGS / WorldWard (T!DEMARCH Studios, powered by Fulcrum Engine): a playable simulation with accounts, AI voice & media and a content store.
+Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishlist, voice and painting, but **every gameplay decision moves to the official WorldWard Fulcrum Engine 3.5.0 host**. AI only narrates committed results and suggests listed actions.
 
-## Version lines
-- This app is **IRGS 3.3.E** (the Emergent continuation of Core 3.3: website/app). **3.3.C** is the Codex engine line. See memory/CODEX_332_MERGE.md
-
-## User choices
-- Payments: MOCKED (simulated checkout) until the user provides PayPal, Paystack and Razorpay keys
-- Voice: OpenAI TTS is free. ElevenLabs Narration ($5.99/month subscription) is SIMULATED with OpenAI fallback voices until a key is provided. The subscription includes full-cast character voices
-- Illustrated Chronicle: big moments (combat/move) are painted automatically, and any event has a "Paint this moment" button
-- Visuals:
-  - Main UI uses the neutral "Oxblood & Bone" ledger theme (Fraunces / Newsreader / Instrument Sans / IBM Plex Mono)
-  - Each campaign has its own genre skin via data-theme: manuscript (HYW 1415), tablet stone (Rome), grimoire (Eldoria), pda (sci-fi Meridian)
-
-## Architecture
-- Backend (FastAPI): server.py, auth.py, engine.py, ai_services.py, db.py (Mongo + Emergent object storage), seed_data.py (4 scenarios + THEMES/art_style, store items, providers)
-- Frontend (React 19, Vite, Tailwind v4, shadcn, react-query): Auth, AuthCallback, Library, CharacterCreator, Play, Chronicle, Saves, Store pages
-- Theme tokens: CSS vars in index.css (--c-*, --f-*)
-- Concurrency: a per-playthrough asyncio lock covers act and image writes; a concurrent act returns 409; stale painting restarts after 180s
+## Architecture (current)
+- Official host: `KingSav3ge/WorldWard` main (joined repo, 3.5.0) cloned to `/app/upstream_ww/WorldWard` (gitignored; `scripts/setup_worldward.sh` re-clones). `scripts/worldward_host.py` → copied to `emergent_host.py`; runs `IRGS_Web/server.py` make_server on 127.0.0.1:8765 with saves in `/app/worldward_data/saves` (gitignored). Started by the FastAPI startup (`worldward.ensure_host`), survives reloads; logs `/var/log/supervisor/worldward.log`.
+- `backend/worldward.py` (`/api/ww/*`): host proxy (Host + X-IRGS-Token headers), per-user ownership (Mongo `ww_campaigns`), engine-committed results (`ww_results`), AI narration/suggest/paint/portrait, storybook shares, public `/api/s/{id}` + `/api/public/stories/{id}`.
+  - library, starts/{entry}/options|preview|create, rise/preview|create, campaigns list/get, `campaigns/{cid}/engine/{intent|communication|process}/{prepare|execute|status}`, withdraw-declaration, chronicle, results, trash/restore/archive/delete-forever, narrate, suggest, paint, portrait, shares.
+  - Creation request ids prefixed with user_id (≤60 chars client part).
+- `backend/server.py`: auth (admin + email/password + Emergent Google), catalogue v0.5 + wishlist + admin concept visibility, files, voice TTS/STT, store (SIMULATED). Old simulation (engine.py, playthroughs, characters, saves, NPC turns, pass-time) REMOVED; old collections dropped.
+- Frontend: Library (1415 + Rise start cards, 37 Century references, concepts/wishlist), StartSetup (/start/:entryId, Quick/Guided/Detailed, start-mode review), RiseSetup (/rise, needs profile toggle), Play (story feed oldest→newest, listed actions, composer with drafts, review dialog confirm/edit/withdraw, AI suggest, speech/offers, process controls, lost-reply recovery, withdraw recorded intent), Chronicle (engine records), Campaigns (archive/trash/restore/delete), Storybook.
 
 ## Implemented
-- 2026-06: full backend and frontend, all Phase 1 flows (iteration_1: 94-95% pass, then fixes)
-- 2026-06: genre themes, sci-fi campaign, JPEG image compression, race fix, settings/register validation, subscription cancel-at-period-end, fallback when TTS is downgraded, mobile nav, full-cast premium voices with cached mp3 (iteration_2: 43/43 backend, frontend pass)
+- Earlier (2026-06 → 10): Oxblood & Bone UI, auth, store (mocked), voice, painting, 44-concept catalogue, creation modes, wishlist (iteration 10 tests).
+- 2026-11-28: WorldWard Fulcrum Engine 3.5.0 migration (Phase 1). Iteration 8 report: backend 19/19, frontend ~90%, then fixed: unresolved-intent soft-lock (withdraw), trashed shares hidden, rid length, review dialog on lost reply, recorded-person name, speech words cleared.
 
-- 2026-06: Living Characters (free). NPCs react between turns (disposition/move/rumour, engine-bounded, 0-2 local and up to 6 for broad news) and show in the feed, Chronicle (an 'others act' filter) and the status panel (disposition, rumours)
-- 2026-06: Shareable storybook. Snapshot or live public links at /story/:id, with a genre-skinned cover and chapters, and a revoke option
-- 2026-06: Genre-neutral login. A joint choice screen ("Do you have a journey to return to? Or are you setting about your first?") leads to the Sign in or Sign up form. Sign in accepts an email OR a username (admin / chronicle123, ADMIN_USERNAME in .env)
-- iteration_3: 52/53 passed, then the NPC hardening fixes. Backend suite 53/53
-
-- 2026-06: Let time pass (a few hours / a day / a week; NPCs act and rumours spread, with broad scope allowed). Rich link previews (/api/s/{id} serves OG/Twitter meta, then forwards to /story/{id}). Cinematic front page (rotating genre-skinned showcase, glass sign-in panel, features strip). Codex 3.3.2 merge: researched HYW 1415 opening, 37-entry catalogue, read-only historical record panel, player testimony, reading settings
-
-- 2026-06: Master Instructions v1.4 work.
-  - Milestone G, Chronicle workspace tabs: Timeline; People & places with entity history (disposition changes, rumours, linked notes); Notes & in-world documents; Development & goals (condition chart, intent mix, turning points, personal goals recorded as journal events)
-  - Milestones C/H: idempotent act/pass-time via request_id (replay, one safe client retry); save preview (contents and the number of events that would be replaced); a safety save before any load that would replace events
-  - Marketplace placeholder page (Stage Three)
-  - Branches compared: 3.3.C is identical to the 3.3.2 merge; 3.3.E is this codebase. iteration_5: 91/93, then fixes; pytest 93/93
-
-- 2026-06: Security audit fixes. No credentialed CORS (the app adds CORSMiddleware only for an explicit allowlist); csrf_origin_guard blocks cookie-only cross-site writes; SameSite=lax; STT 25MB cap (422 on bad audio); admin seed fails closed. Verified in iteration_7
-- 2026-06: IRGS 3.4.1 repo integration (github KingSav3ge/IRGS-APP-WEB, IRGS-Catalog, IRGS-Engine, IRGS; cloned to /app/upstream)
-  - Content Library v0.5 (44 records, backend/data/catalogue_v0_5.json; players see playable only: MC-01→hyw-1415; admins see all concepts)
-  - Review your action (POST /review, no commit) with Confirm/Edit/Withdraw, and "Check / retry saved request" (localStorage + idempotent request_id)
-  - Campaign Trash (trash/restore/delete forever)
-  - 3.4.1 genre looks: military, shinobi, settlement themes
-  - The jev "understandable" gibberish gate
-  - Image generation switched to Gemini Nano Banana (gemini-3.1-flash-image-preview), because gpt-image-1 and dall-e-3 were rejected by the proxy
-  - iteration_7: 129/133 (image outage + gibberish, both fixed after it and verified only by direct calls, NOT re-run through the testing agent)
+## User choices
+- Engine move first, then Stripe.
+- Stripe: user's OWN existing Stripe account (Flow B: key via the secure secrets card, never in chat); scope = campaign purchases, narrator subscription, invoices/receipts, player billing page, Creator payouts via Connect with an 80/20 creator/platform split; tax: "Stripe handles all tax" (NOTE: Stripe-managed tax is not available together with Connect payouts — confirm the fallback "Stripe calculates tax" with the user).
+- Payments PayPal/Paystack/Razorpay and ElevenLabs stay SIMULATED until keys are given.
+- Preview only; no external deployment.
 
 ## Backlog
-- P1: real PayPal, Paystack and Razorpay checkout (keys needed); real ElevenLabs API (key needed)
-- P1 (instructions v1.4): My Campaigns hub + Account/Admin nav (Milestone B); Quick/Guided/Detailed creation (E); World workspace: Atlas, Economy, Politics, Military (I)
-- P2: Campaign Workshop (Stage 2), Marketplace for real (Stage 3), AI Network console (backend-only, deferred); split server.py into routers
+- P0: Stripe (Payments + Billing + Connect + Invoicing) per the choices above.
+- P1: Phase 2 integrations — AI video moments, richer voices, more image models, newer Emergent sign-in.
+- P1: mobile nav overflow (390px) needs a menu.
+- P2: Creator / World Builder preview using engine authoring contracts; 3.5.1 content; Marketplace; admin AI-network console.

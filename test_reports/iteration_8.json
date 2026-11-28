@@ -1,0 +1,49 @@
+{
+  "summary": "Tested the WorldWard 3.5.0 engine integration end to end (backend pytest with 19 tests plus Playwright UI). Working: library (build label, 1415 and Rise cards, 37 century references, concept library for admin), all three 1415 setup modes (quick/guided/detailed), Henry V recorded start, reference-only declaration gate, Rise quick setup with needs (all 4 needs actions listed), listed-action -> review -> withdraw/confirm, 'Engine result · 45 s elapsed', next actions changing, draft kept across reload, AI suggest (fills the composer only), AI narration label, read-aloud TTS, painting (about 30s), Speak to Elin via the communication panel, lost-reply recovery (play-recover-button returns the original result with no double commit), execute replay and the status op being idempotent, archive/restore/trash/restore/delete-forever, ownership 404, chronicle tabs and search, live storybook share and /story render, wishlist add/remove, store items. One HIGH bug: after 'Record as unresolved intent' the campaign is soft-locked in the UI. Fixed one 500 (unknown start entry).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/ww/starts/{entry_id}/options|preview|create", "issue": "FIXED by testing agent: an unknown entry_id returned 500 (KeyError 'periods' in _entry, because 'The Rise of... You' has no 'periods'). Now uses c.get('periods', []) and returns 404."},
+      {"endpoint": "GET /api/public/stories/{id}", "issue": "A live share of a TRASHED campaign is still served publicly. build_storybook only excludes status 'deleted'. Consider hiding trashed or archived books, or say this in the UI."},
+      {"endpoint": "POST /api/ww/starts/{id}/create, /rise/create", "issue": "_rid builds '{user_id}-{rid}'. A client rid near the documented 80-char limit gives an id longer than 80 chars, which the host may reject with a confusing error. Validate len(user_id)+1+len(rid) or cap rid at about 60 chars."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Play page after 'Record as unresolved intent'", "issue": "The engine sets view.pending_declaration (play_readiness.status='pending_declaration', action_count 0). Play.jsx sets blocked = ... || !!view.pending_declaration, so every listed action, Review attempt, AI suggest and Speak control is disabled. The UI offers no way to withdraw the declaration, and the FastAPI proxy does not expose the host's POST /api/withdraw-declaration (server.py line 687; body {id, actor, revision, request_id, action_request_id}). The campaign is permanently stuck. Reproduced on a fresh 1415 quay-deadline campaign.", "selector": "[data-testid='play-pending-declaration'], [data-testid^='listed-action-']", "priority": "HIGH"},
+      {"component": "ReviewDialog on lost execute reply", "issue": "When the execute reply is lost (simulated with a 504 after the host committed), the action-review-dialog stays open with Confirm enabled while play-pending is shown behind it. The toast says the generic 'Something went wrong' instead of the 'request is kept; recover it' guidance, because errMsg is used whenever e.response exists, even for 5xx. Close the dialog when a request is pending and use the recovery message for 5xx.", "selector": "[data-testid='action-review-dialog']", "priority": "LOW"},
+      {"component": "StartReview (recorded person)", "issue": "The Character row shows the raw id 'HYW-HENRY-V (recorded person)' instead of 'Henry V'.", "selector": "[data-testid='start-review']", "priority": "LOW"},
+      {"component": "CommunicationPanel", "issue": "After a successful Speak, the communication-words textarea is not cleared, so it is easy to resend the same words.", "selector": "[data-testid='communication-words']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Rise needs: Feed your household at the start", "issue": "Not an app bug: the engine rejects feed_household when nobody is hungry (SharedActionUnavailable -> 400 'This action was not accepted. No response was committed.'). The UI shows that toast correctly. Many Rise actions are listed but not currently applicable, so consider a hint that a listed action can still be refused by the engine. Rest and Ask Elin for relief committed fine."}
+    ],
+    "design_issues": [
+      {"screen": "Top nav on mobile (390px)", "issues": ["Nav items overflow: 'Chronicle' is clipped to 'Chron' and Store/Marketplace are hidden, with no hamburger menu. There is no horizontal page scroll (scrollWidth is 390)."]},
+      {"screen": "Storybook /story/:id", "issues": ["The drop-cap first letter splits the first word visually ('Y ou reach…'). This is minor and probably intended."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_worldward_engine.py", "/app/test_reports/pytest/ww_results.xml"],
+  "action_items": [
+    "HIGH: add a withdraw-declaration path. Add a proxy route, e.g. POST /api/ww/campaigns/{cid}/engine/declaration/withdraw -> host POST /api/withdraw-declaration with {id, actor, revision, request_id, action_request_id=view.pending_declaration.request_id}. Add a 'Withdraw this declaration' button next to play-pending-declaration so the player can continue. Otherwise do not hard-block the UI on pending_declaration.",
+    "Close the review dialog when an execute is pending, and show the recovery message for 5xx/no-reply errors.",
+    "Show the recorded person's name, not the actor id, in StartReview.",
+    "Clear communication-words after a successful communication result.",
+    "Add a responsive or hamburger nav for mobile.",
+    "Optionally hide live public storybooks for trashed campaigns, and guard the length of the prefixed request_id."
+  ],
+  "critical_code_review_comments": [
+    "worldward.py _record only stores completed_successfully/unsuccessfully, so declared_not_resolved intents never appear in the feed, results or turns. That matches the 'nothing resolved' rule, but combined with the UI block it hides the player's only action.",
+    "worldward.py delete_forever is a soft delete in Mongo only. The engine save under /app/worldward_data/saves stays in the engine trash forever. Acceptable, but document it or purge it.",
+    "Engine op request_ids for intent/communication/process are not user-prefixed (create ones are). That is fine because campaigns are owner-scoped, but it is inconsistent.",
+    "Play.jsx: the play-pending block shows 'A confirmed request has no reply yet' while the request is simply still in flight. Consider showing it only after a failure or timeout."
+  ],
+  "updated_files": ["/app/backend/worldward.py (one-line fix: c.get('periods', []) in _entry)", "/app/backend/tests/test_worldward_engine.py (new)"],
+  "success_rate": {"backend": "100% (19/19 after the 404 fix; 18/19 before)", "frontend": "about 90%: all requested flows work except the unresolved-intent soft-lock"},
+  "test_credentials": "admin / chronicle123 (works). TEST players are registered on the fly by the tests (test_ww_*@example.com / Passw0rd!).",
+  "seed_data_creation": "No seed scripts run. Admin TEST campaigns created during UI tests were trashed and deleted forever by id (8aaa0288..., 0544ce13..., 9db039f6..., dcaa5200...). Admin wishlist SS-01 was added and removed (net unchanged). The pytest suite creates campaigns under newly registered throwaway TEST users, and these are left in place.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=... python -m pytest tests/test_worldward_engine.py -n 0 (pytest.ini adds xdist flags; -n 0 is fine). The host runs on 127.0.0.1:8765 (Host header 127.0.0.1:8765, X-IRGS-Token from GET /api/campaigns). Upstream code is at /app/upstream_ww/WorldWard/IRGS_Web. To simulate a lost reply in Playwright: page.route('**/engine/intent/execute', handler that does await route.fetch() then route.fulfill(status=504)), then reload and click play-recover-button. Retest the withdraw-declaration fix: record unresolved intent -> withdraw -> listed actions enabled again.",
+  "rca of the issue": "Unresolved-intent lock: Play.jsx line 40 includes !!view.pending_declaration in 'blocked'. The host refuses new intents while a declaration is pending ('A declaration is awaiting resolution. Withdraw it before choosing another action') and only offers /api/withdraw-declaration, which the FastAPI proxy never exposed. Repro: create a 1415 campaign -> choose 'Record as unresolved intent' -> review -> confirm -> all controls are disabled for good. Fix: proxy the withdraw-declaration endpoint and add a UI button."
+}

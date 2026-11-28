@@ -12,7 +12,7 @@ export const StartReview = ({ review, entry, busy, onBack, onConfirm }) => {
       <h2 className="font-heading text-3xl text-parchment" data-testid="start-review-name">{review.name}</h2>
       <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
         <dt className="text-dust">Starting point</dt><dd className="text-parchment">{entry.year} · {entry.title}</dd>
-        <dt className="text-dust">Character</dt><dd className="text-parchment">{review.character.name || review.character.actor_id} ({review.character.kind === "new" ? "new person" : "recorded person"})</dd>
+        <dt className="text-dust">Character</dt><dd className="text-parchment">{review.who} ({review.character.kind === "new" ? "new person" : "recorded person"})</dd>
         <dt className="text-dust">Opening</dt><dd className="text-parchment">{review.opening?.title || "Reference only"}</dd>
       </dl>
       <div className={`border p-4 ${slice ? "border-emerald/40" : "border-gold/40"}`} data-testid="start-review-readiness">

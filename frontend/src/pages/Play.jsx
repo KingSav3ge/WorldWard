@@ -62,11 +62,19 @@ export default function Play() {
     } catch (e) {
       const status = e?.response?.status;
       if (e.final || (status && status < 500)) { writeLocal(pendingKey, null); setPending(null); setReview(null); refresh(); }
-      toast.error(e.response ? errMsg(e) : e.message || "No reply. Your request is kept; recover it.");
+      else setReview(null);
+      toast.error(status && status < 500 ? errMsg(e) : e.final ? e.message : "No reply from the engine. Your request is kept; recover it below.");
     } finally { setBusy(false); }
   };
   const confirm = () => execute({ family: review.family, body: { actor: view.actor_id, request_id: review.packet.request_id, explicitly_accepted: true } });
   const recover = () => execute({ family: pending.family, op: "status", body: { actor: pending.body.actor, request_id: pending.body.request_id } });
+  const withdrawDeclaration = async () => {
+    setBusy(true);
+    try {
+      await api.post(`/ww/campaigns/${cid}/withdraw-declaration`, { actor: view.actor_id, revision: view.revision, request_id: newRid(), action_request_id: view.pending_declaration.request_id });
+      toast.success("Recorded intent withdrawn"); refresh();
+    } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
+  };
 
   const reviewIntent = () => {
     const cap = view.intent_control.capabilities.find((c) => c.capability_id === capId);
@@ -100,7 +108,13 @@ export default function Play() {
               <Button disabled={busy} onClick={recover} data-testid="play-recover-button">Check / retry saved request</Button>
             </div>
           )}
-          {view.pending_declaration && <p className="text-sm text-gold" data-testid="play-pending-declaration">An unresolved declaration is waiting: “{view.pending_declaration.declaration}”</p>}
+          {view.pending_declaration && (
+            <div className="border border-gold/40 p-4 space-y-2" data-testid="play-pending-declaration">
+              <p className="text-sm text-gold">Recorded intent · unresolved: “{view.pending_declaration.declaration}”</p>
+              <p className="text-xs text-dust">The engine holds other choices until you withdraw this declaration. Withdrawing commits nothing else.</p>
+              <Button size="sm" variant="outline" className="border-line" disabled={busy} onClick={withdrawDeclaration} data-testid="play-withdraw-declaration">Withdraw recorded intent</Button>
+            </div>
+          )}
           <Composer cid={cid} view={view} draft={draft} setDraft={setDraft} capId={capId} setCapId={setCapId} onReview={reviewIntent} blocked={blocked} />
           <CommunicationPanel view={view} blocked={blocked} onPrepare={reviewSpeech} />
           <ProcessPanel view={view} blocked={blocked} onPrepare={reviewProcess} />
