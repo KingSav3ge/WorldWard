@@ -5,6 +5,8 @@ import { Check, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
 import { CheckoutDialog } from "@/components/CheckoutDialog";
+import { AdminPayments } from "@/components/AdminPayments";
+import { useAuth } from "@/context/AuthContext";
 
 const ItemCard = ({ item, onBuy }) => (
   <article className="bg-tome gold-frame flex flex-col overflow-hidden hover-glow" data-testid={`store-item-card-${item.id}`}>
@@ -28,6 +30,7 @@ const ItemCard = ({ item, onBuy }) => (
 export default function Store() {
   const qc = useQueryClient();
   const [buying, setBuying] = useState(null);
+  const { user } = useAuth();
   const { data } = useQuery({ queryKey: ["store"], queryFn: () => api.get("/store/items").then((r) => r.data) });
   const { data: ents = [] } = useQuery({ queryKey: ["entitlements"], queryFn: () => api.get("/store/entitlements").then((r) => r.data) });
   const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: () => api.get("/store/orders").then((r) => r.data) });
@@ -42,7 +45,7 @@ export default function Store() {
       <div className="max-w-3xl">
         <p className="tactical-label mb-3">The Merchant's Bazaar</p>
         <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-parchment">Campaigns, voices & keepsakes</h1>
-        <p className="font-prose text-xl text-ash mt-4">Standard narration is always free. Premium campaigns and ElevenLabs Narration expand the tome.</p>
+        <p className="font-prose text-xl text-ash mt-4">Standard narration is always free. The Narrator Plan adds premium voices and animated moments.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {(data?.items || []).map((i) => <ItemCard key={i.id} item={i} onBuy={setBuying} />)}
@@ -77,6 +80,7 @@ export default function Store() {
           </ul>
         </section>
       </div>
+      {user?.role === "admin" && <AdminPayments items={data?.items || []} />}
       <CheckoutDialog item={buying} providers={data?.providers || []} onClose={() => setBuying(null)} onDone={refresh} />
     </div>
   );

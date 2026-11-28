@@ -15,6 +15,7 @@ const Entry = ({ e, first }) => {
   return (
     <div className="space-y-5" data-testid={`story-entry-${e.id}`}>
       {e.declaration && <p className="text-center text-sm text-dust italic">“{e.declaration}”</p>}
+      {e.video_url && <video src={fileUrl(e.video_url)} controls playsInline loop className="w-full aspect-video gold-frame bg-void" data-testid={`story-video-${e.id}`} />}
       {e.image_url && (
         <motion.img initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           src={fileUrl(e.image_url)} alt="" className="w-full aspect-[3/2] object-cover gold-frame" data-testid={`story-image-${e.id}`} />

@@ -11,6 +11,9 @@ import RiseSetup from "@/pages/RiseSetup";
 import Play from "@/pages/Play";
 import Chronicle from "@/pages/Chronicle";
 import Campaigns from "@/pages/Campaigns";
+import PaymentSuccess from "@/pages/PaymentSuccess";
+import Billing from "@/pages/Billing";
+import Creator from "@/pages/Creator";
 import Store from "@/pages/Store";
 import Storybook from "@/pages/Storybook";
 import Marketplace from "@/pages/Marketplace";
@@ -30,6 +33,9 @@ function AppRouter() {
         <Route path="/play/:pid" element={<Play />} />
         <Route path="/chronicle/:pid" element={<Chronicle />} />
         <Route path="/store" element={<Store />} />
+        <Route path="/payment/success" element={<PaymentSuccess />} />
+        <Route path="/billing" element={<Billing />} />
+        <Route path="/creator" element={<Creator />} />
         <Route path="/marketplace" element={<Marketplace />} />
       </Route>
       <Route path="*" element={<Navigate to="/library" replace />} />

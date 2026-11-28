@@ -257,22 +257,13 @@ for _s in SCENARIOS:
 
 STORE_ITEMS = [
     {
-        "id": "pack-eldoria",
-        "title": "Shadows over Eldoria",
-        "kind": "campaign",
-        "scenario_id": "eldoria-shadows",
-        "price": 9.99,
-        "description": "Unlock the premium medieval-fantasy campaign — the Riven Crown and the fog-drowned keep.",
-        "image": "https://images.unsplash.com/photo-1514539079130-25950c84af65?crop=entropy&cs=srgb&fm=jpg&q=85&w=940",
-    },
-    {
         "id": "sub-elevenlabs-narration",
-        "title": "ElevenLabs Narration",
+        "title": "Narrator Plan",
         "kind": "subscription",
         "interval": "month",
         "scenario_id": None,
         "price": 5.99,
-        "description": "Monthly add-on: premium ElevenLabs narrator voices for cinematic story readings. Standard voice narration stays free.",
+        "description": "Monthly: premium narrator voices plus up to 3 animated moments a day. Standard narration stays free.",
         "image": "https://images.pexels.com/photos/11882036/pexels-photo-11882036.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
     },
     {
@@ -286,7 +277,6 @@ STORE_ITEMS = [
     },
 ]
 
-# Payment providers and the currency each checks out in.
 PAYMENT_PROVIDERS = [
     {"id": "paypal", "label": "PayPal", "currency": "USD", "symbol": "$"},
     {"id": "paystack", "label": "Paystack", "currency": "NGN", "symbol": "₦", "rate": 1600},

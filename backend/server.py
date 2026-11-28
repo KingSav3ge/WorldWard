@@ -14,6 +14,7 @@ from db import db, client, now_iso, new_id, init_storage, get_object
 import auth
 import ai_services as ai
 import worldward
+import payments
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -337,6 +338,7 @@ async def cancel_subscription(item_id: str, user: dict = Depends(auth.get_curren
 app.include_router(api)
 app.include_router(worldward.router)
 app.include_router(worldward.public)
+app.include_router(payments.router)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:
     # the app is served same-origin; cross-origin access exists only for an explicit allowlist
@@ -367,6 +369,7 @@ async def startup():
     await db.ww_results.create_index([("campaign_id", 1), ("request_id", 1)], unique=True)
     asyncio.create_task(worldward.ensure_host())
     await db.shares.create_index("share_id", unique=True)
+    await db.payment_transactions.create_index("session_id", unique=True)
     await db.wishlists.create_index([("user_id", 1), ("concept_id", 1)], unique=True)
     try:
         await asyncio.to_thread(init_storage)

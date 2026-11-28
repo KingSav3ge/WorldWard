@@ -339,7 +339,7 @@ async def list_results(cid: str, user: dict = Depends(auth.get_current_user)):
     await _owned(cid, user)
     docs = await db.ww_results.find({"campaign_id": cid}, {"_id": 0}).sort("created_at", 1).to_list(2000)
     return [{**{k: d.get(k) for k in ("request_id", "family", "declaration", "text", "status", "elapsed", "narration", "created_at")},
-             "image_url": _file_url(d.get("image_path"))} for d in docs]
+             "image_url": _file_url(d.get("image_path")), "video_url": _file_url(d.get("video_path"))} for d in docs]
 
 
 async def _revision(cid: str, trashed=False) -> int:
@@ -500,6 +500,77 @@ async def portrait_upload(cid: str, file: UploadFile = File(...), user: dict = D
     return {"portrait_url": _file_url(path)}
 
 
+# ---------------------------------------------------------------- animated moments (narrator plan, daily cap)
+VIDEO_DAILY_CAP = 3
+
+
+async def _video_allowed(user: dict) -> bool:
+    if user.get("role") == "admin":
+        return True
+    from server import _has_premium_voice
+    return await _has_premium_voice(user)
+
+
+class AnimateIn(BaseModel):
+    style: str = "painted"
+
+
+async def _run_video(job_id: str, user_id: str, cid: str, rid: str, image_path: str, text: str, style: str):
+    import base64
+    from db import get_object
+    import fal_video
+    try:
+        data, ctype = await asyncio.to_thread(get_object, image_path)
+        data_url = f"data:{ctype or 'image/jpeg'};base64,{base64.b64encode(data).decode()}"
+        mp4 = await asyncio.to_thread(fal_video.animate_image, data_url, text, style)
+        path = f"{APP_NAME}/video/{user_id}/{new_id('vid')}.mp4"
+        await asyncio.to_thread(put_object, path, mp4, "video/mp4")
+        await db.files.insert_one({"path": path, "user_id": user_id, "kind": "video", "content_type": "video/mp4", "created_at": now_iso()})
+        await db.ww_results.update_one({"campaign_id": cid, "request_id": rid}, {"$set": {"video_path": path}})
+        await db.video_jobs.update_one({"job_id": job_id}, {"$set": {"status": "done", "video_path": path, "finished_at": now_iso()}})
+    except Exception as e:
+        credit = type(e).__name__ == "InsufficientCreditsError"
+        logger.error(f"video job {job_id} failed: {type(e).__name__}: {str(e)[:200]}")
+        await db.video_jobs.update_one({"job_id": job_id}, {"$set": {
+            "status": "failed", "finished_at": now_iso(),
+            "error": "The app's AI balance is too low for video right now." if credit else "The clip could not be made. Try again later."}})
+
+
+@router.post("/campaigns/{cid}/results/{rid}/animate")
+async def animate(cid: str, rid: str, body: AnimateIn, user: dict = Depends(auth.get_current_user)):
+    from datetime import datetime, timezone
+    await _owned(cid, user)
+    if body.style not in ("painted", "cinematic"):
+        raise HTTPException(status_code=400, detail="Choose painted or cinematic")
+    if not await _video_allowed(user):
+        raise HTTPException(status_code=403, detail="Animated moments are part of the Narrator Plan")
+    d = await _result_doc(cid, rid)
+    if not d.get("image_path"):
+        raise HTTPException(status_code=400, detail="Paint this moment first; the clip animates the painting")
+    if d.get("video_path"):
+        return {"status": "done", "video_url": _file_url(d["video_path"])}
+    running = await db.video_jobs.find_one({"campaign_id": cid, "request_id": rid, "status": "running"}, {"_id": 0})
+    if running:
+        return {"job_id": running["job_id"], "status": "running"}
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    used = await db.video_jobs.count_documents({"user_id": user["user_id"], "day": today, "status": {"$ne": "failed"}})
+    if user.get("role") != "admin" and used >= VIDEO_DAILY_CAP:
+        raise HTTPException(status_code=429, detail=f"You have used today's {VIDEO_DAILY_CAP} clips. More tomorrow.")
+    job = {"job_id": new_id("vjob"), "user_id": user["user_id"], "campaign_id": cid, "request_id": rid, "style": body.style,
+           "status": "running", "day": today, "created_at": now_iso()}
+    await db.video_jobs.insert_one(job)
+    asyncio.create_task(_run_video(job["job_id"], user["user_id"], cid, rid, d["image_path"], d["text"], body.style))
+    return {"job_id": job["job_id"], "status": "running", "remaining_today": max(0, VIDEO_DAILY_CAP - used - 1)}
+
+
+@router.get("/video-jobs/{job_id}")
+async def video_job(job_id: str, user: dict = Depends(auth.get_current_user)):
+    j = await db.video_jobs.find_one({"job_id": job_id, "user_id": user["user_id"]}, {"_id": 0})
+    if not j:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"job_id": job_id, "status": j["status"], "error": j.get("error"), "video_url": _file_url(j.get("video_path"))}
+
+
 # ---------------------------------------------------------------- storybook (engine-committed results only)
 async def build_storybook(cid: str) -> Optional[dict]:
     meta = await db.ww_campaigns.find_one({"campaign_id": cid, "status": {"$nin": ["deleted", "trashed"]}}, {"_id": 0})
@@ -507,7 +578,8 @@ async def build_storybook(cid: str) -> Optional[dict]:
         return None
     docs = await db.ww_results.find({"campaign_id": cid}, {"_id": 0}).sort("created_at", 1).to_list(2000)
     entries = [{"id": d["request_id"], "kind": d.get("family"), "declaration": d.get("declaration"), "text": d["text"],
-                "narration": d.get("narration"), "image_url": _file_url(d.get("image_path"))} for d in docs]
+                "narration": d.get("narration"), "image_url": _file_url(d.get("image_path")),
+                "video_url": _file_url(d.get("video_path"))} for d in docs]
     chapters = [{"title": f"Chapter {i // 8 + 1}", "entries": entries[i:i + 8]} for i in range(0, len(entries), 8)]
     return {"title": meta["name"], "campaign_title": meta.get("entry_title"), "theme": meta.get("theme"),
             "cover_image": meta.get("cover_image"), "portrait_url": _file_url(meta.get("portrait_path")),

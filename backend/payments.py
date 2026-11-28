@@ -1,0 +1,369 @@
+"""Stripe: one-off purchases, the Narrator Plan subscription, invoices/receipts, billing portal and creator payouts (Connect).
+
+Uses the app owner's own Stripe account via STRIPE_API_KEY. Amounts are defined server-side only.
+"""
+import os
+import logging
+from datetime import datetime, timezone
+from typing import Optional
+
+import stripe
+from dotenv import load_dotenv
+from fastapi import APIRouter, HTTPException, Depends, Request
+from pydantic import BaseModel
+
+load_dotenv()
+
+from db import db, now_iso
+import auth
+from seed_data import STORE_ITEMS
+
+logger = logging.getLogger("irgs.payments")
+router = APIRouter(prefix="/api")
+STORE_MAP = {i["id"]: i for i in STORE_ITEMS}
+CREATOR_SHARE = 0.80
+TAX_CODES = {"campaign": "txcd_10302000", "cosmetic": "txcd_10302000", "subscription": "txcd_10103001"}
+
+stripe.api_key = os.environ["STRIPE_API_KEY"]
+SHARED_TEST_KEY = stripe.api_key.startswith("sk_test_emergent")
+if SHARED_TEST_KEY:
+    # The platform's shared test key only supports Checkout, through the Emergent proxy.
+    stripe.api_base = "https://integrations.emergentagent.com/stripe"
+
+
+def _full_account() -> bool:
+    return not SHARED_TEST_KEY
+
+
+async def _tax_enabled() -> bool:
+    doc = await db.app_settings.find_one({"key": "stripe_tax"}, {"_id": 0})
+    return _full_account() and bool(doc and doc.get("value"))
+
+
+class CheckoutIn(BaseModel):
+    item_id: str
+    origin_url: str
+
+
+class OriginIn(BaseModel):
+    origin_url: str
+
+
+class CreatorAssignIn(BaseModel):
+    creator_user_id: Optional[str] = None
+
+
+async def _customer(user: dict) -> Optional[str]:
+    if not _full_account():
+        return None
+    doc = await db.stripe_customers.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    if doc:
+        return doc["customer_id"]
+    c = stripe.Customer.create(email=user.get("email"), name=user.get("name"), metadata={"user_id": user["user_id"]})
+    await db.stripe_customers.insert_one({"user_id": user["user_id"], "customer_id": c.id, "created_at": now_iso()})
+    return c.id
+
+
+async def _creator_account(item_id: str) -> Optional[str]:
+    link = await db.item_creators.find_one({"item_id": item_id}, {"_id": 0})
+    if not link:
+        return None
+    cr = await db.creators.find_one({"user_id": link["creator_user_id"]}, {"_id": 0})
+    return cr["account_id"] if cr and cr.get("charges_enabled") else None
+
+
+@router.post("/payments/checkout")
+async def create_checkout(body: CheckoutIn, user: dict = Depends(auth.get_current_user)):
+    item = STORE_MAP.get(body.item_id)
+    if not item:
+        raise HTTPException(status_code=400, detail="Unknown item")
+    if not body.origin_url.startswith("http"):
+        raise HTTPException(status_code=400, detail="Invalid origin")
+    owned = await db.entitlements.find_one({"user_id": user["user_id"], "item_id": item["id"]}, {"_id": 0})
+    if owned and (not owned.get("expires_at") or datetime.fromisoformat(owned["expires_at"]) > datetime.now(timezone.utc)):
+        raise HTTPException(status_code=400, detail="You already own this")
+    cents = int(round(item["price"] * 100))
+    sub = item["kind"] == "subscription"
+    price_data = {"currency": "usd", "unit_amount": cents,
+                  "product_data": {"name": item["title"], **({"tax_code": TAX_CODES[item["kind"]]} if _full_account() else {})}}
+    if sub:
+        price_data["recurring"] = {"interval": item.get("interval", "month")}
+    if await _tax_enabled():
+        price_data["tax_behavior"] = "exclusive"
+    origin = body.origin_url.rstrip("/")
+    kwargs = dict(
+        mode="subscription" if sub else "payment",
+        line_items=[{"price_data": price_data, "quantity": 1}],
+        success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{origin}/store?checkout=cancelled",
+        metadata={"user_id": user["user_id"], "item_id": item["id"]},
+        client_reference_id=user["user_id"],
+    )
+    cust = await _customer(user)
+    if cust:
+        kwargs["customer"] = cust
+    elif user.get("email"):
+        kwargs["customer_email"] = user["email"]
+    if sub:
+        kwargs["subscription_data"] = {"metadata": {"user_id": user["user_id"], "item_id": item["id"]}}
+    else:
+        kwargs["invoice_creation"] = {"enabled": True, "invoice_data": {"metadata": {"item_id": item["id"]}}}
+        dest = await _creator_account(item["id"]) if _full_account() else None
+        if dest:
+            kwargs["payment_intent_data"] = {"application_fee_amount": cents - int(round(cents * CREATOR_SHARE)),
+                                             "transfer_data": {"destination": dest}, "metadata": {"item_id": item["id"]}}
+    if await _tax_enabled():
+        kwargs["automatic_tax"] = {"enabled": True}
+        kwargs["billing_address_collection"] = "required"
+        if cust:
+            kwargs["customer_update"] = {"address": "auto", "name": "auto"}
+    try:
+        session = stripe.checkout.Session.create(**kwargs)
+    except stripe.error.StripeError as e:
+        logger.error(f"checkout create failed: {e}")
+        raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not start the checkout")
+    await db.payment_transactions.insert_one({
+        "session_id": session.id, "user_id": user["user_id"], "item_id": item["id"], "title": item["title"],
+        "amount": item["price"], "currency": "usd", "mode": kwargs["mode"], "status": "initiated", "payment_status": "pending",
+        "creator_account": (kwargs.get("payment_intent_data") or {}).get("transfer_data", {}).get("destination"),
+        "created_at": now_iso(), "updated_at": now_iso()})
+    return {"checkout_url": session.url, "session_id": session.id}
+
+
+async def _fulfil(session) -> None:
+    """Grant the entitlement once per paid session (shared by polling and webhook)."""
+    s = session if isinstance(session, dict) else session.to_dict()
+    res = await db.payment_transactions.find_one_and_update(
+        {"session_id": s["id"], "payment_status": {"$ne": "paid"}},
+        {"$set": {"status": "completed", "payment_status": "paid", "subscription_id": s.get("subscription"),
+                  "payment_intent_id": s.get("payment_intent"), "invoice_id": s.get("invoice"),
+                  "amount_total": (s.get("amount_total") or 0) / 100, "tax": ((s.get("total_details") or {}).get("amount_tax") or 0) / 100,
+                  "customer_id": s.get("customer"), "updated_at": now_iso()}})
+    if not res:
+        return
+    item = STORE_MAP.get(res["item_id"])
+    expires = None
+    if item["kind"] == "subscription" and s.get("subscription") and _full_account():
+        subn = stripe.Subscription.retrieve(s["subscription"])
+        end = subn.get("current_period_end") or subn["items"]["data"][0].get("current_period_end")
+        expires = datetime.fromtimestamp(end, tz=timezone.utc).isoformat()
+    elif item["kind"] == "subscription":
+        expires = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() + 31 * 86400, tz=timezone.utc).isoformat()
+    await db.entitlements.update_one({"user_id": res["user_id"], "item_id": item["id"]}, {"$set": {
+        "kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"], "order_id": s["id"],
+        "provider": "stripe", "subscription_id": s.get("subscription"), "granted_at": now_iso(), "expires_at": expires,
+        "cancelled": False}}, upsert=True)
+    await db.orders.insert_one({"order_id": s["id"], "user_id": res["user_id"], "item_id": item["id"], "title": item["title"],
+                                "provider": "stripe", "currency": "USD", "amount": (s.get("amount_total") or 0) / 100,
+                                "status": "paid", "mocked": False, "created_at": now_iso()})
+
+
+@router.get("/payments/status/{session_id}")
+async def payment_status(session_id: str):
+    rec = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    if not rec:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    if rec["payment_status"] != "paid":
+        try:
+            s = stripe.checkout.Session.retrieve(session_id)
+            if s.payment_status == "paid" or (s.status == "complete" and s.mode == "subscription"):
+                await _fulfil(s)
+            elif s.status == "expired":
+                await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"status": "expired", "payment_status": "expired"}})
+        except stripe.error.StripeError as e:
+            logger.warning(f"status check failed: {e}")
+        rec = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    return {"session_id": session_id, "status": rec["status"], "payment_status": rec["payment_status"], "title": rec.get("title")}
+
+
+async def _webhook_secret() -> str:
+    doc = await db.app_settings.find_one({"key": "stripe_webhook_secret"}, {"_id": 0})
+    return os.environ.get("STRIPE_WEBHOOK_SECRET") or (doc or {}).get("value", "")
+
+
+@router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    payload, sig = await request.body(), request.headers.get("stripe-signature", "")
+    secret = await _webhook_secret()
+    if not secret:
+        raise HTTPException(status_code=503, detail="Webhook not configured")
+    try:
+        event = stripe.Webhook.construct_event(payload, sig, secret)
+    except (ValueError, stripe.error.SignatureVerificationError):
+        raise HTTPException(status_code=400, detail="Invalid signature")
+    obj, t = event["data"]["object"], event["type"]
+    if t in ("checkout.session.completed", "checkout.session.async_payment_succeeded") and \
+            (obj.get("payment_status") == "paid" or obj.get("mode") == "subscription"):
+        await _fulfil(obj)
+    elif t in ("customer.subscription.updated", "customer.subscription.deleted"):
+        md = obj.get("metadata") or {}
+        end = obj.get("current_period_end") or ((obj.get("items") or {}).get("data") or [{}])[0].get("current_period_end")
+        upd = {"cancelled": bool(obj.get("cancel_at_period_end")) or t.endswith("deleted")}
+        if t.endswith("deleted"):
+            upd["expires_at"] = now_iso()
+        elif end:
+            upd["expires_at"] = datetime.fromtimestamp(end, tz=timezone.utc).isoformat()
+        await db.entitlements.update_one({"user_id": md.get("user_id"), "item_id": md.get("item_id")}, {"$set": upd})
+    elif t == "account.updated":
+        await db.creators.update_one({"account_id": obj["id"]}, {"$set": {
+            "charges_enabled": obj.get("charges_enabled"), "payouts_enabled": obj.get("payouts_enabled"),
+            "details_submitted": obj.get("details_submitted"), "updated_at": now_iso()}})
+    elif t == "charge.refunded":
+        await db.payment_transactions.update_one({"payment_intent_id": obj.get("payment_intent")}, {"$set": {"status": "refunded", "payment_status": "refunded"}})
+    return {"received": True}
+
+
+# ---------------------------------------------------------------- billing page
+@router.get("/billing/summary")
+async def billing_summary(user: dict = Depends(auth.get_current_user)):
+    tx = await db.payment_transactions.find({"user_id": user["user_id"], "payment_status": {"$in": ["paid", "refunded"]}},
+                                            {"_id": 0, "session_id": 1, "title": 1, "amount_total": 1, "tax": 1, "mode": 1,
+                                             "payment_status": 1, "created_at": 1}).sort("created_at", -1).to_list(100)
+    invoices = []
+    cust = await db.stripe_customers.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    if cust and _full_account():
+        try:
+            for inv in stripe.Invoice.list(customer=cust["customer_id"], limit=20).auto_paging_iter():
+                invoices.append({"id": inv.id, "number": inv.number, "status": inv.status, "total": (inv.total or 0) / 100,
+                                 "currency": inv.currency, "created": inv.created, "url": inv.hosted_invoice_url, "pdf": inv.invoice_pdf})
+                if len(invoices) >= 20:
+                    break
+        except stripe.error.StripeError as e:
+            logger.warning(f"invoice list failed: {e}")
+    return {"payments": tx, "invoices": invoices, "portal_available": bool(cust) and _full_account(),
+            "full_account": _full_account()}
+
+
+@router.post("/billing/portal")
+async def billing_portal(body: OriginIn, user: dict = Depends(auth.get_current_user)):
+    cust = await db.stripe_customers.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    if not cust or not _full_account():
+        raise HTTPException(status_code=400, detail="No Stripe billing account yet. Make a purchase first.")
+    try:
+        s = stripe.billing_portal.Session.create(customer=cust["customer_id"], return_url=f"{body.origin_url.rstrip('/')}/billing")
+    except stripe.error.StripeError as e:
+        raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not open billing management")
+    return {"url": s.url}
+
+
+# ---------------------------------------------------------------- creators (Connect, 80% to the creator)
+def _creator_out(c: Optional[dict]) -> dict:
+    if not c:
+        return {"connected": False}
+    return {"connected": True, "account_id": c["account_id"], "charges_enabled": bool(c.get("charges_enabled")),
+            "payouts_enabled": bool(c.get("payouts_enabled")), "details_submitted": bool(c.get("details_submitted"))}
+
+
+async def _refresh_creator(c: dict) -> dict:
+    try:
+        a = stripe.Account.retrieve(c["account_id"])
+        upd = {"charges_enabled": a.charges_enabled, "payouts_enabled": a.payouts_enabled, "details_submitted": a.details_submitted}
+        await db.creators.update_one({"user_id": c["user_id"]}, {"$set": upd})
+        return {**c, **upd}
+    except stripe.error.StripeError as e:
+        logger.warning(f"creator refresh failed: {e}")
+        return c
+
+
+@router.get("/creators/me")
+async def creator_me(user: dict = Depends(auth.get_current_user)):
+    c = await db.creators.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    if c and _full_account():
+        c = await _refresh_creator(c)
+    items = [i["item_id"] async for i in db.item_creators.find({"creator_user_id": user["user_id"]}, {"_id": 0})]
+    sales = await db.payment_transactions.find({"item_id": {"$in": items}, "payment_status": "paid", "creator_account": {"$ne": None}},
+                                               {"_id": 0, "amount_total": 1, "title": 1, "created_at": 1}).to_list(500)
+    return {**_creator_out(c), "available": _full_account(), "share": CREATOR_SHARE,
+            "items": [STORE_MAP[i]["title"] for i in items if i in STORE_MAP],
+            "sales_count": len(sales), "earned": round(sum(s.get("amount_total") or 0 for s in sales) * CREATOR_SHARE, 2)}
+
+
+@router.post("/creators/onboard")
+async def creator_onboard(body: OriginIn, user: dict = Depends(auth.get_current_user)):
+    if not _full_account():
+        raise HTTPException(status_code=503, detail="Creator payouts need the owner's own Stripe account to be connected")
+    c = await db.creators.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    try:
+        if not c:
+            a = stripe.Account.create(type="express", email=user.get("email"),
+                                      capabilities={"card_payments": {"requested": True}, "transfers": {"requested": True}},
+                                      metadata={"user_id": user["user_id"]})
+            c = {"user_id": user["user_id"], "account_id": a.id, "name": user.get("name"), "email": user.get("email"), "created_at": now_iso()}
+            await db.creators.insert_one(dict(c))
+        origin = body.origin_url.rstrip("/")
+        link = stripe.AccountLink.create(account=c["account_id"], refresh_url=f"{origin}/creator?refresh=1",
+                                         return_url=f"{origin}/creator?done=1", type="account_onboarding")
+    except stripe.error.StripeError as e:
+        raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not start creator onboarding")
+    return {"url": link.url}
+
+
+@router.post("/creators/dashboard")
+async def creator_dashboard(user: dict = Depends(auth.get_current_user)):
+    c = await db.creators.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    if not c or not _full_account():
+        raise HTTPException(status_code=400, detail="Connect your Stripe account first")
+    try:
+        return {"url": stripe.Account.create_login_link(c["account_id"]).url}
+    except stripe.error.StripeError as e:
+        raise HTTPException(status_code=400, detail=e.user_message or "Finish Stripe onboarding first")
+
+
+def _admin(user: dict):
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admins only")
+
+
+@router.get("/admin/creators")
+async def admin_creators(user: dict = Depends(auth.get_current_user)):
+    _admin(user)
+    creators = await db.creators.find({}, {"_id": 0}).to_list(500)
+    links = {d["item_id"]: d["creator_user_id"] async for d in db.item_creators.find({}, {"_id": 0})}
+    tax = await db.app_settings.find_one({"key": "stripe_tax"}, {"_id": 0})
+    return {"creators": [{"user_id": c["user_id"], "name": c.get("name"), "email": c.get("email"), **_creator_out(c)} for c in creators],
+            "assignments": links, "full_account": _full_account(), "tax_enabled": bool(tax and tax.get("value"))}
+
+
+@router.put("/admin/store/{item_id}/creator")
+async def assign_creator(item_id: str, body: CreatorAssignIn, user: dict = Depends(auth.get_current_user)):
+    _admin(user)
+    item = STORE_MAP.get(item_id)
+    if not item or item["kind"] == "subscription":
+        raise HTTPException(status_code=400, detail="Creators can be assigned to one-off store items only")
+    if not body.creator_user_id:
+        await db.item_creators.delete_one({"item_id": item_id})
+        return {"item_id": item_id, "creator_user_id": None}
+    if not await db.creators.find_one({"user_id": body.creator_user_id}):
+        raise HTTPException(status_code=404, detail="That person has not connected Stripe as a creator")
+    await db.item_creators.update_one({"item_id": item_id}, {"$set": {"creator_user_id": body.creator_user_id, "updated_at": now_iso()}}, upsert=True)
+    return {"item_id": item_id, "creator_user_id": body.creator_user_id}
+
+
+class FlagIn(BaseModel):
+    enabled: bool
+
+
+@router.put("/admin/stripe/tax")
+async def set_tax(body: FlagIn, user: dict = Depends(auth.get_current_user)):
+    _admin(user)
+    await db.app_settings.update_one({"key": "stripe_tax"}, {"$set": {"value": body.enabled}}, upsert=True)
+    return {"tax_enabled": body.enabled}
+
+
+@router.post("/admin/stripe/webhook")
+async def setup_webhook(body: OriginIn, user: dict = Depends(auth.get_current_user)):
+    _admin(user)
+    if not _full_account():
+        raise HTTPException(status_code=503, detail="Connect your own Stripe key first")
+    url = f"{body.origin_url.rstrip('/')}/api/webhook/stripe"
+    events = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "customer.subscription.updated",
+              "customer.subscription.deleted", "account.updated", "charge.refunded"]
+    try:
+        for ep in stripe.WebhookEndpoint.list(limit=100).auto_paging_iter():
+            if ep.url == url:
+                stripe.WebhookEndpoint.delete(ep.id)
+        ep = stripe.WebhookEndpoint.create(url=url, enabled_events=events, connect=False)
+    except stripe.error.StripeError as e:
+        raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not register the webhook")
+    await db.app_settings.update_one({"key": "stripe_webhook_secret"}, {"$set": {"value": ep.secret, "url": url}}, upsert=True)
+    return {"url": url, "events": events}
