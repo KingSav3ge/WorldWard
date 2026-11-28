@@ -270,6 +270,11 @@
       "sha256": "aafea58ae4737817140479acb20b17bc3d6386ed464b1a7b48c60d79d4d01447"
     },
     {
+      "path": "EMERGENT_HANDOFF.md",
+      "bytes": 4653,
+      "sha256": "084e30f57594a07e488ad2c7418578ce038023d40d7e5cf5b9d10a66861309fb"
+    },
+    {
       "path": "GRANT_PREREQUISITES_ADOPTION.md",
       "bytes": 1496,
       "sha256": "1c640236d14c21f7556e3595f84a12a6e6c6c7b7c7df61e1a4bd65382ce41fa1"
