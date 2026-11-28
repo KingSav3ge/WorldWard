@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Crown } from "lucide-react";
+import { Check, Crown, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
 import { CheckoutDialog } from "@/components/CheckoutDialog";
+import { GiftDialog } from "@/components/GiftDialog";
 import { AdminPayments } from "@/components/AdminPayments";
+import { AdminRefunds } from "@/components/AdminRefunds";
 import { useAuth } from "@/context/AuthContext";
 
-const ItemCard = ({ item, onBuy }) => (
+const ItemCard = ({ item, onBuy, onGift }) => (
   <article className="bg-tome gold-frame flex flex-col overflow-hidden hover-glow" data-testid={`store-item-card-${item.id}`}>
     <img src={item.image} alt={item.title} className="h-44 w-full object-cover" />
     <div className="p-6 flex flex-col gap-3 flex-1">
@@ -18,11 +20,14 @@ const ItemCard = ({ item, onBuy }) => (
       <p className="text-sm text-ash flex-1">{item.description}</p>
       <div className="flex items-center justify-between pt-2">
         <span className="font-mono font-bold text-gold" data-testid={`store-item-price-${item.id}`}>${item.price}{item.interval ? ` / ${item.interval}` : ""}</span>
-        {item.owned ? (
-          <span className="text-emerald text-sm flex items-center gap-1" data-testid={`store-item-owned-${item.id}`}><Check size={14} /> {item.kind === "subscription" ? "Active" : "Owned"}</span>
-        ) : (
-          <Button onClick={() => onBuy(item)} data-testid={`store-buy-btn-${item.id}`}>{item.kind === "subscription" ? "Subscribe" : "Purchase"}</Button>
-        )}
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" className="border-line" onClick={() => onGift(item)} data-testid={`store-gift-btn-${item.id}`}><Gift size={14} className="mr-1" />Gift</Button>
+          {item.owned ? (
+            <span className="text-emerald text-sm flex items-center gap-1" data-testid={`store-item-owned-${item.id}`}><Check size={14} /> {item.kind === "subscription" ? "Active" : "Owned"}</span>
+          ) : (
+            <Button onClick={() => onBuy(item)} data-testid={`store-buy-btn-${item.id}`}>{item.kind === "subscription" ? "Subscribe" : "Purchase"}</Button>
+          )}
+        </div>
       </div>
     </div>
   </article>
@@ -31,6 +36,7 @@ const ItemCard = ({ item, onBuy }) => (
 export default function Store() {
   const qc = useQueryClient();
   const [buying, setBuying] = useState(null);
+  const [gifting, setGifting] = useState(null);
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   useEffect(() => {
@@ -53,7 +59,7 @@ export default function Store() {
         <p className="font-prose text-xl text-ash mt-4">Standard narration is always free. The Narrator Plan adds premium voices and animated moments.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {(data?.items || []).map((i) => <ItemCard key={i.id} item={i} onBuy={setBuying} />)}
+        {(data?.items || []).map((i) => <ItemCard key={i.id} item={i} onBuy={setBuying} onGift={setGifting} />)}
       </div>
       <div className="grid md:grid-cols-2 gap-10">
         <section className="space-y-4">
@@ -86,6 +92,8 @@ export default function Store() {
         </section>
       </div>
       {user?.role === "admin" && <AdminPayments items={data?.items || []} />}
+      {user?.role === "admin" && <AdminRefunds />}
+      <GiftDialog item={gifting} onClose={() => setGifting(null)} />
       <CheckoutDialog item={buying} providers={data?.providers || []} onClose={() => setBuying(null)} onDone={refresh} />
     </div>
   );

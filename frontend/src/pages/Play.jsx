@@ -28,6 +28,12 @@ export default function Play() {
   const [pending, setPending] = useState(readLocal(pendingKey));
   const setDraft = (t) => { setDraftState(t); writeLocal(draftKey, { text: t }); };
   useEffect(() => { localStorage.setItem(LAST_PLAY_KEY, cid); }, [cid]);
+  useEffect(() => {
+    const beat = () => { if (document.visibilityState === "visible") api.post("/ww/heartbeat").catch(() => {}); };
+    beat();
+    const t = setInterval(beat, 60000);
+    return () => clearInterval(t);
+  }, []);
 
   if (error) return <p className="p-12 text-crimson" data-testid="play-error">{errMsg(error)}</p>;
   if (!data) return <p className="p-12 tactical-label">Opening the campaign…</p>;

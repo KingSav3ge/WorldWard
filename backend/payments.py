@@ -56,6 +56,19 @@ async def _tax_enabled() -> bool:
 class CheckoutIn(BaseModel):
     item_id: str
     origin_url: str
+    gift: bool = False
+    months: int = 1
+    recipient_name: str = ""
+    message: str = ""
+
+
+GIFT_MONTHS = {1: 0, 2: 0, 4: 0, 6: 0.10, 9: 0.10, 12: 0.20}
+
+
+def gift_price(item: dict, months: int) -> float:
+    if item["kind"] != "subscription":
+        return item["price"]
+    return round(item["price"] * months * (1 - GIFT_MONTHS[months]), 2)
 
 
 class OriginIn(BaseModel):
@@ -97,13 +110,19 @@ async def create_checkout(body: CheckoutIn, user: dict = Depends(auth.get_curren
         raise HTTPException(status_code=400, detail="Unknown item")
     if not body.origin_url.startswith("http"):
         raise HTTPException(status_code=400, detail="Invalid origin")
-    owned = await db.entitlements.find_one({"user_id": user["user_id"], "item_id": item["id"]}, {"_id": 0})
-    if owned and (not owned.get("expires_at") or datetime.fromisoformat(owned["expires_at"]) > datetime.now(timezone.utc)):
-        raise HTTPException(status_code=400, detail="You already own this")
-    cents = int(round(item["price"] * 100))
-    sub = item["kind"] == "subscription"
+    if body.gift and item["kind"] == "subscription" and body.months not in GIFT_MONTHS:
+        raise HTTPException(status_code=400, detail="Choose 1, 2, 4, 6, 9 or 12 months")
+    if not body.gift:
+        owned = await db.entitlements.find_one({"user_id": user["user_id"], "item_id": item["id"]}, {"_id": 0})
+        if owned and (not owned.get("expires_at") or datetime.fromisoformat(owned["expires_at"]) > datetime.now(timezone.utc)):
+            raise HTTPException(status_code=400, detail="You already own this")
+    months = body.months if body.gift and item["kind"] == "subscription" else None
+    price = gift_price(item, months) if months else item["price"]
+    cents = int(round(price * 100))
+    sub = item["kind"] == "subscription" and not body.gift
+    title = f"Gift: {item['title']}" + (f" · {months} month{'s' if months > 1 else ''}" if months else "") if body.gift else item["title"]
     price_data = {"currency": "usd", "unit_amount": cents,
-                  "product_data": {"name": item["title"], **({"tax_code": TAX_CODES[item["kind"]]} if _full_account() else {})}}
+                  "product_data": {"name": title, **({"tax_code": TAX_CODES[item["kind"]]} if _full_account() else {})}}
     if sub:
         price_data["recurring"] = {"interval": item.get("interval", "month")}
     if await _tax_enabled():
@@ -114,7 +133,8 @@ async def create_checkout(body: CheckoutIn, user: dict = Depends(auth.get_curren
         line_items=[{"price_data": price_data, "quantity": 1}],
         success_url=f"{origin}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
         cancel_url=f"{origin}/store?checkout=cancelled",
-        metadata={"user_id": user["user_id"], "item_id": item["id"]},
+        metadata={"user_id": user["user_id"], "item_id": item["id"], "gift": "1" if body.gift else "",
+                  "months": str(months or "")},
         client_reference_id=user["user_id"],
     )
     cust = await _customer(user)
@@ -141,8 +161,9 @@ async def create_checkout(body: CheckoutIn, user: dict = Depends(auth.get_curren
         logger.error(f"checkout create failed: {e}")
         raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not start the checkout")
     await db.payment_transactions.insert_one({
-        "session_id": session.id, "user_id": user["user_id"], "item_id": item["id"], "title": item["title"],
-        "amount": item["price"], "currency": "usd", "mode": kwargs["mode"], "status": "initiated", "payment_status": "pending",
+        "session_id": session.id, "user_id": user["user_id"], "item_id": item["id"], "title": title,
+        "amount": price, "gift": body.gift, "months": months,
+        "gift_note": {"recipient_name": body.recipient_name.strip()[:60], "message": body.message.strip()[:300]} if body.gift else None, "currency": "usd", "mode": kwargs["mode"], "status": "initiated", "payment_status": "pending",
         "creator_account": (kwargs.get("payment_intent_data") or {}).get("transfer_data", {}).get("destination"),
         "created_at": now_iso(), "updated_at": now_iso()})
     return {"checkout_url": session.url, "session_id": session.id}
@@ -160,6 +181,17 @@ async def _fulfil(session) -> None:
     if not res:
         return
     item = STORE_MAP.get(res["item_id"])
+    if res.get("gift"):
+        import secrets
+        note = res.get("gift_note") or {}
+        await db.gifts.update_one({"session_id": s["id"]}, {"$setOnInsert": {
+            "gift_code": secrets.token_urlsafe(12), "session_id": s["id"], "buyer_id": res["user_id"], "item_id": item["id"],
+            "title": item["title"], "months": res.get("months"), "recipient_name": note.get("recipient_name", ""),
+            "message": note.get("message", ""), "status": "unclaimed", "created_at": now_iso()}}, upsert=True)
+        await db.orders.insert_one({"order_id": s["id"], "user_id": res["user_id"], "item_id": item["id"], "title": res["title"],
+                                    "provider": "stripe", "currency": "USD", "amount": (s.get("amount_total") or 0) / 100,
+                                    "status": "paid", "mocked": False, "gift": True, "created_at": now_iso()})
+        return
     expires = None
     if item["kind"] == "subscription" and s.get("subscription") and _full_account():
         subn = await _s(stripe.Subscription.retrieve, s["subscription"])
@@ -191,7 +223,9 @@ async def payment_status(session_id: str):
         except stripe.error.StripeError as e:
             logger.warning(f"status check failed: {e}")
         rec = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
-    return {"session_id": session_id, "status": rec["status"], "payment_status": rec["payment_status"], "title": rec.get("title")}
+    gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0, "gift_code": 1}) if rec.get("gift") else None
+    return {"session_id": session_id, "status": rec["status"], "payment_status": rec["payment_status"], "title": rec.get("title"),
+            "gift_code": (gift or {}).get("gift_code")}
 
 
 async def _webhook_secret() -> str:

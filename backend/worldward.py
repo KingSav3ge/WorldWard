@@ -581,8 +581,9 @@ async def build_storybook(cid: str) -> Optional[dict]:
                 "narration": d.get("narration"), "image_url": _file_url(d.get("image_path")),
                 "video_url": _file_url(d.get("video_path"))} for d in docs]
     chapters = [{"title": f"Chapter {i // 8 + 1}", "entries": entries[i:i + 8]} for i in range(0, len(entries), 8)]
+    first_video = next((e["video_url"] for e in entries if e.get("video_url")), None)
     return {"title": meta["name"], "campaign_title": meta.get("entry_title"), "theme": meta.get("theme"),
-            "cover_image": meta.get("cover_image"), "portrait_url": _file_url(meta.get("portrait_path")),
+            "cover_image": meta.get("cover_image"), "cover_video": first_video, "portrait_url": _file_url(meta.get("portrait_path")),
             "character": {"name": meta.get("character_name") or "A traveller"}, "turns": len(entries), "chapters": chapters}
 
 
@@ -616,13 +617,15 @@ async def share_card(share_id: str, request: Request):
         title = f"{book['title']} · the story of {book['character']['name']}"
         desc = f"{book['campaign_title']}. A WorldWard storybook of {book['turns']} engine-recorded turns."
         image = book.get("cover_image") or ""
+        video = f"{origin}{book['cover_video']}" if book.get("cover_video") else ""
     else:
-        title, desc, image = "WorldWard storybook", "This storybook is no longer shared.", ""
+        title, desc, image, video = "WorldWard storybook", "This storybook is no longer shared.", "", ""
     t, d, i, u = (escape(x, quote=True) for x in (title, desc, image, target))
     html = (f'<!doctype html><html><head><meta charset="utf-8"><title>{t}</title><meta name="description" content="{d}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="WorldWard">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{u}">'
             f'<meta property="og:image" content="{i}"><meta name="twitter:card" content="summary_large_image">'
+            + (f'<meta property="og:video" content="{escape(video, quote=True)}"><meta property="og:video:type" content="video/mp4">' if video else "") +
             f'<meta http-equiv="refresh" content="0;url={u}"></head><body><a href="{u}">{t}</a></body></html>')
     return RawResponse(content=html, media_type="text/html")
 

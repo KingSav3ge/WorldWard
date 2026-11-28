@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Banknote, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
+import { CreatorStatements } from "@/components/CreatorStatements";
 
 export default function Creator() {
   const { data, refetch } = useQuery({ queryKey: ["creator-me"], queryFn: () => api.get("/creators/me").then((r) => r.data) });
@@ -45,6 +46,7 @@ export default function Creator() {
           <div className="border border-line p-4"><p className="tactical-label">Your share (before tax/fees)</p><p className="text-gold mt-1 font-mono" data-testid="creator-earned">${data.earned.toFixed(2)}</p></div>
         </section>
       )}
+      {data?.connected && <CreatorStatements />}
     </div>
   );
 }

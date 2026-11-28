@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { api } from "@/lib/api";
+import { GiftLink } from "@/components/GiftDialog";
 
 export default function PaymentSuccess() {
   const [params] = useSearchParams();
@@ -17,7 +18,7 @@ export default function PaymentSuccess() {
       try {
         const { data } = await api.get(`/payments/status/${sid}`);
         if (data.payment_status === "paid") {
-          setState({ status: "paid", title: data.title });
+          setState({ status: "paid", title: data.title, gift: data.gift_code });
           ["store", "entitlements", "orders"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
           return;
         }
@@ -42,6 +43,7 @@ export default function PaymentSuccess() {
       <Icon size={44} className={`mx-auto ${cls}`} />
       <h1 className="font-heading text-3xl text-parchment" data-testid="payment-status-title">{title}</h1>
       <p className="text-ash">{body}</p>
+      {state.gift && <GiftLink code={state.gift} />}
       <div className="flex justify-center gap-6 text-sm">
         <Link to="/store" className="text-gold" data-testid="payment-back-store">Back to the Store</Link>
         <Link to="/billing" className="text-ash hover:text-gold" data-testid="payment-billing-link">Billing</Link>

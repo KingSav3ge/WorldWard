@@ -50,7 +50,9 @@ export default function Storybook() {
     <div data-theme={b.theme} className="themed min-h-screen grain" data-testid="storybook-page">
       <div className="relative z-10">
         <header className="relative h-[80vh] min-h-[520px] overflow-hidden" data-testid="story-cover">
-          <img src={b.cover_image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
+          {b.cover_video
+            ? <video src={fileUrl(b.cover_video)} poster={b.cover_image} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-60" data-testid="story-cover-video" />
+            : <img src={b.cover_image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />}
           <div className="absolute inset-0 bg-gradient-to-b from-void/30 via-void/60 to-void" />
           <div className="relative h-full mx-auto max-w-3xl px-6 flex flex-col items-center justify-end pb-16 text-center gap-6">
             {b.portrait_url && <img src={fileUrl(b.portrait_url)} alt={b.character.name} className="h-40 w-32 object-cover gold-frame" data-testid="story-portrait" />}

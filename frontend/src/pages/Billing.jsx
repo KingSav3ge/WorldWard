@@ -3,12 +3,14 @@ import { toast } from "sonner";
 import { ExternalLink, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
+import { GiftLink } from "@/components/GiftDialog";
 
 const money = (n, c = "usd") => `${(n ?? 0).toFixed(2)} ${c.toUpperCase()}`;
 
 export default function Billing() {
   const { data } = useQuery({ queryKey: ["billing"], queryFn: () => api.get("/billing/summary").then((r) => r.data) });
   const { data: ents = [] } = useQuery({ queryKey: ["entitlements"], queryFn: () => api.get("/store/entitlements").then((r) => r.data) });
+  const { data: gifts = [] } = useQuery({ queryKey: ["gifts-mine"], queryFn: () => api.get("/gifts/mine").then((r) => r.data) });
   const plan = ents.find((e) => e.kind === "subscription");
   const portal = async () => {
     try { const { data: d } = await api.post("/billing/portal", { origin_url: window.location.origin }); window.location.href = d.url; }
@@ -42,6 +44,18 @@ export default function Billing() {
             </li>
           ))}
           {data && !data.invoices.length && <li className="text-sm text-dust">No invoices yet.</li>}
+        </ul>
+      </section>
+      <section className="space-y-3">
+        <h2 className="font-heading text-base md:text-lg text-parchment">Gifts you bought</h2>
+        <ul className="space-y-3" data-testid="billing-gifts">
+          {gifts.map((g) => (
+            <li key={g.gift_code} className="border-b border-line pb-3 text-sm space-y-2" data-testid={`billing-gift-${g.gift_code}`}>
+              <p className="text-parchment">{g.title}{g.months ? ` · ${g.months} mo` : ""}{g.recipient_name ? ` for ${g.recipient_name}` : ""} <span className="tactical-label ml-2">{g.status}</span></p>
+              {g.status === "unclaimed" && <GiftLink code={g.gift_code} compact />}
+            </li>
+          ))}
+          {!gifts.length && <li className="text-sm text-dust">No gifts yet. Use the Gift button in the Store.</li>}
         </ul>
       </section>
       <section className="space-y-3">
