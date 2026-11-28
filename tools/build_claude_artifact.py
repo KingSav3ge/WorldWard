@@ -135,6 +135,11 @@ def build_page(output: Path, bundle: dict, pyodide: dict) -> dict:
     styles = '\n'.join(_inline_assets((static / name).read_text(encoding='utf-8'), static) for name in APP_STYLES)
     app_scripts = '\n'.join('<script>' + _script_safe((static / name).read_text(encoding='utf-8')) + '</script>'
                              for name in scripts)
+    # Saves go to the player's Claude account in this build (drafts stay on the device).
+    landing = 'Your world, kept on this device.'
+    if landing not in app_scripts:
+        raise SystemExit('Landing copy changed; update the artifact build')
+    app_scripts = app_scripts.replace(landing, 'Your world, kept in your Claude account.')
     config = {'pyodideIndex': 'pyodide/', 'sqliteWheel': 'sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl',
               'bundle': 'worldward.zip', 'bundleSha256': bundle['sha256'], 'pyodideVersion': PYODIDE_VERSION}
     page = (TEMPLATE / 'page.html').read_text(encoding='utf-8')
