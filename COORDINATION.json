@@ -54,22 +54,17 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "4b94ec7755a950fc97e083d29f51b3772cb12fe1",
+      "commit": "e7987ad3a688481f1ca16ad1e11306b8b8272b29",
       "deliverable": "component_update",
-      "scope": "adopted needs/relief/quay-deadline rules and unexecuted launcher Python check; no Alpha qualification",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-24; source PR unmerged at approval",
-      "source_pr": "https://github.com/KingSav3ge/Fulcrum-Engine/pull/3",
+      "scope": "rise-needs-2 steward inspection and ford crossing (A4-G06, A4-G07), Creator quay-deadline drafts, edition 3.5.1; no Alpha qualification",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-28 for the 3.5.1 join",
       "checks": [
         {
-          "name": "Engine runtime suite: 831 run, 830 pass, one private-save policy skip",
+          "name": "Engine runtime suite: 835 run, 834 pass, one private-save policy skip",
           "status": "passed"
         },
         {
           "name": "qualify_shared_systems 35/35; irgs verify and component integrity verified",
-          "status": "passed"
-        },
-        {
-          "name": "Codex review finding (Elin control/presence) fixed with regression test",
           "status": "passed"
         }
       ]
@@ -96,22 +91,17 @@
     },
     "app": {
       "status": "approved",
-      "commit": "e1c82751520f1db1b9718b16803c285b96d5a3b4",
+      "commit": "44c5c0d4f9bb42e00437d85f96c67b3e91183247",
       "deliverable": "component_update",
-      "scope": "optional Rise needs setup choice and Engine pin 4b94ec7; no Alpha qualification",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-24; source PR unmerged at approval",
-      "source_pr": "https://github.com/KingSav3ge/WORLDWARD-APP-WEB/pull/7",
+      "scope": "rise-needs-2 at Rise setup, Creator needs and quay-deadline options, Engine pin e7987ad, edition 3.5.1; no Alpha qualification",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-28 for the 3.5.1 join",
       "checks": [
         {
-          "name": "App suite against Engine b0f2cfe: 288 run, 281 pass, 7 Windows-only skips; 168 DOM checks",
+          "name": "App suite against Engine e7987ad: 288 run, 281 pass, 7 Windows-only skips; 168 DOM checks",
           "status": "passed"
         },
         {
-          "name": "App component verification with committed Engine pin 4b94ec7",
-          "status": "passed"
-        },
-        {
-          "name": "Chromium isolated-host needs setup and action exposure",
+          "name": "App component verification with committed Engine pin",
           "status": "passed"
         }
       ]
@@ -181,10 +171,11 @@
     "strict_sustained_consumer": "2 passed; held, G10 unqualified"
   },
   "user_direct_join": {
-    "date": "2026-11-24",
-    "engine": "4b94ec7755a950fc97e083d29f51b3772cb12fe1",
-    "app": "e1c82751520f1db1b9718b16803c285b96d5a3b4",
+    "date": "2026-11-28",
+    "edition": "3.5.1",
+    "engine": "e7987ad3a688481f1ca16ad1e11306b8b8272b29",
+    "app": "44c5c0d4f9bb42e00437d85f96c67b3e91183247",
     "catalog": "7ef54aba82d292f1a487e0253d8479abdc78dfda",
-    "note": "User-directed join on WorldWard branch claude/laughing-brown-pkbs04; not a main publication. Native Windows and live-provider checks remain outstanding; launcher change unexecuted."
+    "note": "User-directed 3.5.1 join; native Windows and live-provider checks remain outstanding."
   }
 }
