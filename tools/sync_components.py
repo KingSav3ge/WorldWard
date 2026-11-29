@@ -8,14 +8,9 @@ import tarfile
 from check_integration_gate import from_file, require_ready
 
 ROOT = Path(__file__).resolve().parent.parent
-ENGINE_PATHS = ('fulcrum', 'engine', 'provenance', 'docs/ROADMAP.md', 'docs/CONTINUATION_STATUS.md', 'docs/DEVELOPMENT_LIST.md')
-APP_PATHS = ('app', 'Start-IRGS.cmd')
+ENGINE_PATHS = ('FulcrumEngine', 'docs/engine', 'docs/ROADMAP.md', 'docs/CONTINUATION_STATUS.md', 'docs/DEVELOPMENT_LIST.md')
+APP_PATHS = ('WorldWard', 'Start-WorldWard.cmd')
 CATALOG_PATHS = ('catalog',)
-JOINED_EVIDENCE = {'engine/qualification/operation_register.json', 'engine/OPERATION_COVERAGE.md'}
-
-
-def joined_owned_path(name):
-    return name.startswith(('provenance/qa/', 'provenance/coordination/')) or name in JOINED_EVIDENCE
 
 
 def git(repo, *args):
@@ -39,8 +34,6 @@ def snapshot(repo, prefixes):
         for member in archive:
             if member.isdir():
                 continue
-            if joined_owned_path(member.name):
-                continue  # Current QA reports belong to joined integration.
             path = PurePosixPath(member.name)
             if (not member.isfile() or path.is_absolute() or '..' in path.parts
                     or '\\' in member.name or member.size > 100 * 1024 * 1024
@@ -66,8 +59,7 @@ def sync(engine, app, catalog, apply=False):
     if apply:
         require_ready(ROOT, commits, pins)
     sources = engine_files | app_files | catalog_files
-    old = {name for name in git(ROOT, 'ls-files', '--', *ENGINE_PATHS, *APP_PATHS, *CATALOG_PATHS).decode().splitlines()
-           if not joined_owned_path(name)}
+    old = set(git(ROOT, 'ls-files', '--', *ENGINE_PATHS, *APP_PATHS, *CATALOG_PATHS).decode().splitlines())
     changed = sorted(name for name, data in sources.items()
         if not (ROOT / name).exists() or (ROOT / name).read_bytes() != data)
     removed = sorted(old - sources.keys())

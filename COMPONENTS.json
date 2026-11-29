@@ -5,20 +5,19 @@
   "engine": {
     "repository": "https://github.com/KingSav3ge/Fulcrum-Engine.git",
     "branch": "main",
-    "commit": "2563f9a2f84d06b3df7fbc03184a77455eb1f7a5",
+    "commit": "a69ec9365dbc7fae5e62a0caa2ac49c67c2cf1ce",
     "source_paths": [
-      "IRGS_3_3",
-      "engine",
-      "provenance"
+      "FulcrumEngine",
+      "docs/engine"
     ]
   },
   "app": {
     "repository": "https://github.com/KingSav3ge/WORLDWARD-APP-WEB.git",
     "branch": "main",
-    "commit": "8326f20882bf4d11a454bf58882805607e1460a9",
+    "commit": "cdd8bc5529a35b540c8138b0638d5c80d2f528f4",
     "source_paths": [
-      "IRGS_Web",
-      "Start-IRGS.cmd"
+      "WorldWard",
+      "Start-WorldWard.cmd"
     ],
     "engine_dependency": "Engine submodule, pinned to engine.commit",
     "catalog_dependency": "Catalog submodule, pinned to catalog.commit"
@@ -26,9 +25,9 @@
   "catalog": {
     "repository": "https://github.com/KingSav3ge/WorldWard-Catalog.git",
     "branch": "main",
-    "commit": "cb02e47d011e2de38b136b767279efda728e4b9a",
+    "commit": "4b236253041d729e92ba437e1c626a5fbcf20588",
     "source_paths": [
-      "IRGS_Catalog"
+      "catalog"
     ]
   }
 }

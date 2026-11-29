@@ -26,10 +26,10 @@ _version_module = importlib.util.module_from_spec(_version_spec)
 _version_spec.loader.exec_module(_version_module)
 release_metadata = _version_module.release_metadata
 
-SOURCE_DIRS = {"fulcrum", "app", "catalog", "docs", "engine", "provenance", "tools"}
+SOURCE_DIRS = {"FulcrumEngine", "WorldWard", "catalog", "docs", "tools"}
 ROOT_FILES = {
     ".gitignore", ".gitattributes", "LICENSE", "LICENSE.txt",
-    "Start-IRGS.cmd",
+    "Start-WorldWard.cmd",
 }
 EXCLUDED_PARTS = {
     ".git", ".hg", ".svn", "__pycache__", ".pytest_cache", ".mypy_cache",
@@ -44,7 +44,6 @@ SECRET_CONTENT = re.compile(
     rb"gh[pousr]_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|"
     rb"sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{24,}"
 )
-C2_SOURCE_MANIFEST_SHA256 = "d446cdd6df14b71339dc46f311718ed924d124e6da64f8f891d8bb57e9d330e4"
 
 
 def require(condition: bool, message: str) -> None:
@@ -183,34 +182,6 @@ def check_file_manifest(base: Path, document: dict, *, development: bool = False
     return len(rows)
 
 
-def verify_c2() -> dict:
-    engine = ROOT / "engine"
-    binding = json.loads((engine / "Core/IRGS_Core_3_3_3_E_C2_Binding.json").read_text(encoding="utf-8"))
-    document = safe_path(engine, binding["document"])
-    require(sha256(document) == binding["sha256"], "Applied C2 engine text hash mismatch")
-    require(binding.get("selected_runtime_core") == "3.3", "Unexpected selected runtime Core")
-    require(binding.get("runtime_implemented") is False and binding.get("runtime_deployed") is False,
-            "C2 design status changed; review the development verifier before adoption")
-    source = engine / "design/C2"
-    source_manifest_path = source / "PACKAGE_MANIFEST.json"
-    require(sha256(source_manifest_path) == C2_SOURCE_MANIFEST_SHA256,
-            "Immutable C2 source manifest changed")
-    source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8"))
-    source_count = check_file_manifest(source, source_manifest)
-    cases = json.loads(safe_path(engine, binding["acceptance_inventory"]).read_text(encoding="utf-8"))
-    records = cases.get("cases", [])
-    require(cases.get("case_count") == 121 and len(records) == 121,
-            "C2's preserved required-case inventory must contain 121 cases")
-    identifiers = [case.get("case_id") for case in records]
-    require(all(isinstance(value, str) and value for value in identifiers)
-            and len(set(identifiers)) == 121, "Invalid C2 case identities")
-    require(cases.get("runtime_validation_claimed") is False
-            and all(case.get("status") == "REQUIRED_NOT_EXECUTED" for case in records),
-            "The immutable C2 source is design inventory, not executed acceptance evidence")
-    return {"source_files_verified": source_count, "required_cases": len(records),
-            "acceptance_execution_claimed": False}
-
-
 def verify() -> dict:
     valid_runtime()
     document = json.loads((ROOT / MANIFEST).read_text(encoding="utf-8"))
@@ -221,12 +192,11 @@ def verify() -> dict:
             and document.get("previous_version") == edition["previous_version"],
             "Development manifest edition differs from VERSION.json")
     count = check_file_manifest(ROOT, document, development=True)
-    c2 = verify_c2()
     environment = dict(os.environ)
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
     environment["PYTHONOPTIMIZE"] = "0"
-    command = [sys.executable, "-B", str(ROOT / "fulcrum/runtime/irgs.py"), "verify"]
+    command = [sys.executable, "-B", str(ROOT / "FulcrumEngine/runtime/irgs.py"), "verify"]
     completed = subprocess.run(command, cwd=ROOT, env=environment,
                                capture_output=True, text=True, encoding="utf-8")
     require(completed.returncode == 0, "Selected release integrity failed: "
@@ -234,7 +204,7 @@ def verify() -> dict:
     selected = json.loads(completed.stdout)
     require(selected.get("status") == "verified" and selected.get("core") == "3.3",
             "Selected Core verification returned an unexpected result")
-    app = subprocess.run([sys.executable, "-B", str(ROOT / "app/app_integrity.py")],
+    app = subprocess.run([sys.executable, "-B", str(ROOT / "WorldWard/app_integrity.py")],
                          cwd=ROOT, env=environment, capture_output=True, text=True)
     require(app.returncode == 0, "App release integrity failed: " + app.stdout[-1500:] + app.stderr[-1500:])
     catalog = subprocess.run([sys.executable, "-B", str(ROOT / "catalog/verify_catalog.py")],
@@ -242,7 +212,7 @@ def verify() -> dict:
     require(catalog.returncode == 0, "Catalog integrity failed: " + catalog.stdout + catalog.stderr)
     return {"status": "verified", "version": edition["version"], "previous_version": edition["previous_version"], "development_files": count, "catalog_release": json.loads(catalog.stdout),
             "selected_release": selected, "app_release": json.loads(app.stdout),
-            "c2": c2, "campaigns_modified": False}
+            "campaigns_modified": False}
 
 
 def main() -> None:

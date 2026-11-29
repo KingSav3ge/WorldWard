@@ -2,7 +2,7 @@
 
 Contains exactly the verified portable development inventory (as
 package_development.py) plus the official CPython for Windows, unpacked into
-WorldWard/runtime/python. Start-IRGS.cmd uses that Python first, so no
+WorldWard/runtime/python. Start-WorldWard.cmd uses that Python first, so no
 separate install is needed. The Python package is the NuGet "python" release
 published by the Python Software Foundation, pinned by version and SHA-512.
 Never includes user data, saves or settings.

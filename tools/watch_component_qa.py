@@ -9,6 +9,8 @@ from datetime import datetime,timezone
 from pathlib import Path,PurePosixPath
 
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'tools'))
+from sync_components import ENGINE_PATHS,APP_PATHS,CATALOG_PATHS  # noqa: E402
 
 def now():return datetime.now(timezone.utc).isoformat()
 
@@ -42,22 +44,15 @@ def extract(repo,commit,destination,prefixes=None):
 
 def assemble(args,refs,run):
  candidate=run/'candidate';extract(args.joined,refs['joined'],candidate)
- qa_directory=candidate/'provenance/qa'
- retained_qa={p.relative_to(candidate):p.read_bytes() for p in qa_directory.rglob('*') if p.is_file()}
- for name in ('engine/qualification/operation_register.json','engine/OPERATION_COVERAGE.md'):
-  path=candidate/name
-  if path.is_file():retained_qa[Path(name)]=path.read_bytes()
- for name in ('fulcrum','engine','provenance','app','catalog'):
+ for name in ('FulcrumEngine','docs/engine','WorldWard','catalog'):
   path=candidate/name
   if path.exists():shutil.rmtree(path)
- extract(args.engine,refs['engine'],candidate,['fulcrum','engine','provenance','docs/ROADMAP.md','docs/CONTINUATION_STATUS.md','docs/DEVELOPMENT_LIST.md'])
- extract(args.app,refs['app'],candidate,['app','Start-IRGS.cmd'])
- extract(args.catalog,refs['catalog'],candidate,['catalog'])
+ extract(args.engine,refs['engine'],candidate,list(ENGINE_PATHS))
+ extract(args.app,refs['app'],candidate,list(APP_PATHS))
+ extract(args.catalog,refs['catalog'],candidate,list(CATALOG_PATHS))
  components=json.loads((candidate/'COMPONENTS.json').read_text())
  for name in ('engine','app','catalog'):components[name]['commit']=refs[name]
  (candidate/'COMPONENTS.json').write_text(json.dumps(components,indent=2)+'\n')
- for relative,data in retained_qa.items():
-  path=candidate/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
  check=subprocess.run([sys.executable,'-B','tools/verify_development.py','--refresh'],cwd=candidate,capture_output=True,text=True)
  (run/'assembly.txt').write_text(check.stdout+check.stderr)
  if check.returncode:raise RuntimeError('Assembled component source verification failed: '+(check.stdout+check.stderr)[-2000:])

@@ -1,79 +1,58 @@
-## Requested 5.0 coordination target — 1 November 2026
+# Developing WorldWard
 
-## Finite 3.4.9 Pre-Alpha consolidation — 1 November 2026
+Python 3.12 or newer and Node.js (for the interface checks) are required. Browser
+qualifiers also need Playwright with Chromium. Run every command from the
+repository root.
 
-This increment rounds out the present owner deliveries: Engine reservation/control
-fixes, App Saves and disposable Creator previews, Catalog unselected proposals
-and independent consumers, and coordinator tooling/evidence. Read
-CONSOLIDATION_3_4_9.md for exact selected pins, checks and residuals. Previous
-release field remains 3.3.3; the next joined publication after 3.4.9 is 3.5.0.
+## Checks
 
-No new feature batch is started by this publication. All twelve functional Alpha
-criteria remain unqualified. Keep one Core, nine K owners, six Directors,
-actor-scoped information, original receipts, conserved stock/time and save
-compatibility. Existing owner workspaces remain inaccessible and untouched;
-the separately authored/tested review candidates do not adopt unknown local work.
-Launcher/native Windows qualification, live inference, durable Creator and the
-unselected Rise allowance remain outside this increment. Preserve denied actions,
-original archives, evidence, saves/settings and owner history.
+```bash
+python3 -B tools/verify_development.py
+python3 -B -m unittest discover -s FulcrumEngine/tests
+python3 -B -m unittest discover -s WorldWard/tests
+node WorldWard/tests/test_gameplay_ui.js
+node WorldWard/tests/test_responses.js
+python3 -B -m unittest discover -s tools/tests
+```
 
-Earlier dated plans and results below retain their original scope. The 5.0 target
-uses the original ALPHA_4_0_ACCEPTANCE.json criteria; unselected expansion/council
-proposals are not automatically G02/G05 acceptance prerequisites. Existing owner
-handoffs keep the pinned TARGET_5_0.md link from 3f174ff as their planning source.
+`verify_development.py` checks every source file against `DEVELOPMENT_MANIFEST.json`
+and the Engine, App and Catalog integrity pins. The browser qualifiers in `tools/`
+(`qualify_*.js`) drive the real interface against a temporary host, for example:
 
+```bash
+node tools/qualify_story_flow.js
+```
 
-The user requests the **5.0** iteration. Read [TARGET_5_0.md](docs/TARGET_5_0.md),
-[TARGET_5_0.json](docs/validation/TARGET_5_0.json) and the live COORDINATION.json before new work.
-Published source remains 3.4.8; 5.0.0 is unqualified. Existing Engine/App/Catalog
-owners and source boundaries remain. App PR2 has a relay-reported source
-recommendation and accessible retained evidence, but no component adoption.
-Owner preservation/provisioning is still required. Handoffs are prepared for relay;
-no new owner dispatch or acceptance is claimed. The 3.4.8 coordination snapshot
-is preserved under provenance/qa/completed_cycles/unification-3.4.8.json.
+## Joining a release
 
-# WorldWard development guide — 3.4.8
+1. Develop and test each component in its own repository, then push it.
+2. With the user's approval, record each exact component commit in
+   `COORDINATION.json` (`reviews.engine`, `reviews.app`, `reviews.catalog`).
+3. Preview, then apply, the join:
 
-WorldWard **3.4.8 Pre-Alpha**. Previous release field: **3.3.3**.
-The next joined main publication must increment to **3.4.9**. Functional Alpha
-4.0 is not qualified.
+   ```bash
+   python3 -B tools/sync_components.py --engine ../Fulcrum-Engine --app ../WORLDWARD-APP-WEB --catalog ../WorldWard-Catalog
+   python3 -B tools/sync_components.py --engine ../Fulcrum-Engine --app ../WORLDWARD-APP-WEB --catalog ../WorldWard-Catalog --apply
+   ```
 
-T!DEMARCH Studios is the parent studio; WorldWard is the product and Fulcrum
-Engine the underlying technology. IRGS technical paths and saved identities
-remain compatible. The four repository IDs and exact adopted source pins are
-in COMPONENTS.json and UNIFICATION_3_4_8.md.
+4. Increment `VERSION.json`, add release notes under `docs/releases/`, refresh the
+   manifest with `python3 -B tools/verify_development.py --refresh`, and run all
+   checks above.
 
-This consolidation includes the Rise expansion requirement, all owner work
-orders and the completed proposed Creator handoff. Gameplay source is unchanged
-from 3.4.7. Rise numerical allowances/expansion decisions and Creator
-preview/durable creation remain unimplemented. Proposed terms and accepted
-design documents are not runtime success, NPC consent or release evidence.
+`tools/watch_component_qa.py` and `tools/qa_irgs.py` can test a candidate set of
+published component commits in a disposable assembly, keeping reports outside the
+source tree.
 
-## Continue after unification
+## Packages
 
-After the verified unification checkpoint, resume the existing owners with
-nonoverlapping writes. Engine owns rights/work/permission contracts and the
-Creator durability/restore clarifications. App first reproduces the stale Saves
-revision summary, then may adopt bounded Creator preview; no durable create
-until its contract gaps close. Catalog authors the first fictional Rise cap and
-expansion procedure plus independent cases. Read provenance/coordination/owners/engine/,
-provenance/coordination/owners/app/ and provenance/coordination/owners/catalog/ work orders.
+```bash
+python3 -B tools/package_development.py
+python3 -B tools/package_windows.py
+python3 -B tools/smoke_development.py
+```
 
-The coordinator bridge currently cannot read/resume those chats. Do not create
-replacement owners or claim dispatch. Hold overlapping runtime changes until
-the existing owners can coordinate them.
-
-## Required workflow
-
-Preserve one Core, the existing nine K owners and six Directors, actor
-privacy, resource/capacity conservation, atomic rejection and original-result
-recovery. Use synthetic stores; preserve original archives, saves and settings.
-Every joined push increments the edition and requires exact owner review,
-compatible App pins, integration gate, fresh operation capture, joined
-regression, browser/independent consumers and clean extracted-package checks.
-
-No force push, PR approval, permanent deletion, cross-project file mixing or
-external deployment is authorized in this work. Do not retry or bypass the
-earlier Vercel source-copy denial. DLVA is separate. Preserve existing owner
-threads; reports and instructions do not wake them. Diagnose repository identity
-issues without changing locked cloud configuration.
+The development package holds exactly the verified manifest. The Windows package
+adds the pinned official CPython for Windows in `runtime/python`, so players need
+no separate Python install. `tools/build_claude_artifact.py` builds the in-browser
+edition (Pyodide) from `tools/claude_artifact/`. Write packages outside the
+checkout; none contains saves or settings.
