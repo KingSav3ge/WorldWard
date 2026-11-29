@@ -8,9 +8,9 @@ import tarfile
 from check_integration_gate import from_file, require_ready
 
 ROOT = Path(__file__).resolve().parent.parent
-ENGINE_PATHS = ('IRGS_3_3', 'engine', 'provenance', 'ROADMAP.md', 'CONTINUATION_STATUS.md', 'DEVELOPMENT_LIST.md')
-APP_PATHS = ('IRGS_Web', 'Start-IRGS.cmd')
-CATALOG_PATHS = ('IRGS_Catalog',)
+ENGINE_PATHS = ('fulcrum', 'engine', 'provenance', 'docs/ROADMAP.md', 'docs/CONTINUATION_STATUS.md', 'docs/DEVELOPMENT_LIST.md')
+APP_PATHS = ('app', 'Start-IRGS.cmd')
+CATALOG_PATHS = ('catalog',)
 JOINED_EVIDENCE = {'engine/qualification/operation_register.json', 'engine/OPERATION_COVERAGE.md'}
 
 

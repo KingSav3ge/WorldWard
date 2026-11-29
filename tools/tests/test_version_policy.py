@@ -29,7 +29,7 @@ class VersionPolicyTests(unittest.TestCase):
             root=Path(directory)
             (root/'VERSION.json').write_text(json.dumps({'schema_version':1,
                 'version':'3.4.1','previous_version':'3.3.3','channel':'development'}))
-            self.assertEqual(archive_name(root), 'IRGS_3_4_1_Development.zip')
+            self.assertEqual(archive_name(root), 'WorldWard-3.4.1-Development.zip')
             self.assertEqual(release_metadata(root)['previous_version'], '3.3.3')
             (root/'VERSION.json').write_text('{"schema_version":1,"version":"../oops"}')
             with self.assertRaises(ValueError):archive_name(root)

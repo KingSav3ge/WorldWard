@@ -19,7 +19,7 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parent.parent
-PREFIX = "IRGS_Development/"
+PREFIX = "WorldWard/"
 MAX_UNCOMPRESSED_BYTES = 1024 * 1024 * 1024
 
 
@@ -58,7 +58,7 @@ def extract_safely(archive: Path, destination: Path) -> tuple[Path, int]:
                 raise ValueError("Non-regular archive entry: " + name)
             if entry.flag_bits & 1:
                 raise ValueError("Encrypted archive entries are unsupported")
-            target = (destination / "IRGS_Development" / Path(*parts)).resolve()
+            target = (destination / "WorldWard" / Path(*parts)).resolve()
             if not target.is_relative_to(destination.resolve()):
                 raise ValueError("Archive path escaped the temporary directory")
             if entry.is_dir():
@@ -68,7 +68,7 @@ def extract_safely(archive: Path, destination: Path) -> tuple[Path, int]:
             with target.open("xb") as output:
                 output.write(zipped.read(entry))
             count += 1
-    package = destination / "IRGS_Development"
+    package = destination / "WorldWard"
     if not (package / "DEVELOPMENT_MANIFEST.json").is_file():
         raise ValueError("Development manifest is absent")
     return package, count
@@ -84,7 +84,7 @@ import urllib.request
 
 root = Path(sys.argv[1]).resolve()
 saves = Path(sys.argv[2]).resolve()
-host = root / "IRGS_Web" / "server.py"
+host = root / "app" / "server.py"
 sys.path.insert(0, str(host.parent))
 spec = importlib.util.spec_from_file_location("irgs_packaged_host", host)
 module = importlib.util.module_from_spec(spec)

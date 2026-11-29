@@ -57,9 +57,9 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertNotEqual(core['implementation_sources'], research['implementation_sources'])
 
     def test_fixture_and_content_inputs_are_part_of_evidence_identity(self):
-        for name in ('IRGS_3_3/data/catalog.json', 'IRGS_3_3/data/ast_registry.json',
-                     'IRGS_3_3/data/hyw_1415_opening.json', 'IRGS_3_3/catalog/source_manifest.json',
-                     'IRGS_3_3/release.json', 'IRGS_Web/server.py'):
+        for name in ('fulcrum/data/catalog.json', 'fulcrum/data/ast_registry.json',
+                     'fulcrum/data/hyw_1415_opening.json', 'fulcrum/catalog/source_manifest.json',
+                     'fulcrum/release.json', 'app/server.py'):
             self.assertIn(name, self.inputs)
         self.assertFalse(any('/saves/' in name or '/results/' in name for name in self.inputs))
 
@@ -137,9 +137,9 @@ class OperationCoverageTests(unittest.TestCase):
             register.check_register(overclaim)
 
     def test_output_cannot_target_a_save_or_an_executable(self):
-        for target in (register.ROOT / 'IRGS_Web/saves/overwrite.json',
+        for target in (register.ROOT / 'app/saves/overwrite.json',
                        register.ROOT.parent / 'outside.json',
-                       register.ROOT / 'IRGS_3_3/runtime/core_world.py'):
+                       register.ROOT / 'fulcrum/runtime/core_world.py'):
             with self.subTest(target=target), self.assertRaises(ValueError):
                 register.safe_destination(target, '.json')
 

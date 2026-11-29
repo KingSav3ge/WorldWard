@@ -26,7 +26,7 @@ _version_module = importlib.util.module_from_spec(_version_spec)
 _version_spec.loader.exec_module(_version_module)
 release_metadata = _version_module.release_metadata
 
-SOURCE_DIRS = {"IRGS_3_3", "IRGS_Web", "IRGS_Catalog", "engine", "provenance", "tools"}
+SOURCE_DIRS = {"fulcrum", "app", "catalog", "docs", "engine", "provenance", "tools"}
 ROOT_FILES = {
     ".gitignore", ".gitattributes", "LICENSE", "LICENSE.txt",
     "Start-IRGS.cmd",
@@ -226,7 +226,7 @@ def verify() -> dict:
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
     environment["PYTHONOPTIMIZE"] = "0"
-    command = [sys.executable, "-B", str(ROOT / "IRGS_3_3/runtime/irgs.py"), "verify"]
+    command = [sys.executable, "-B", str(ROOT / "fulcrum/runtime/irgs.py"), "verify"]
     completed = subprocess.run(command, cwd=ROOT, env=environment,
                                capture_output=True, text=True, encoding="utf-8")
     require(completed.returncode == 0, "Selected release integrity failed: "
@@ -234,10 +234,10 @@ def verify() -> dict:
     selected = json.loads(completed.stdout)
     require(selected.get("status") == "verified" and selected.get("core") == "3.3",
             "Selected Core verification returned an unexpected result")
-    app = subprocess.run([sys.executable, "-B", str(ROOT / "IRGS_Web/app_integrity.py")],
+    app = subprocess.run([sys.executable, "-B", str(ROOT / "app/app_integrity.py")],
                          cwd=ROOT, env=environment, capture_output=True, text=True)
     require(app.returncode == 0, "App release integrity failed: " + app.stdout[-1500:] + app.stderr[-1500:])
-    catalog = subprocess.run([sys.executable, "-B", str(ROOT / "IRGS_Catalog/verify_catalog.py")],
+    catalog = subprocess.run([sys.executable, "-B", str(ROOT / "catalog/verify_catalog.py")],
                              capture_output=True, text=True, cwd=ROOT)
     require(catalog.returncode == 0, "Catalog integrity failed: " + catalog.stdout + catalog.stderr)
     return {"status": "verified", "version": edition["version"], "previous_version": edition["previous_version"], "development_files": count, "catalog_release": json.loads(catalog.stdout),

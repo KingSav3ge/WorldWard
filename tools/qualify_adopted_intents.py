@@ -43,7 +43,7 @@ def main():
         components = json.loads((root/'COMPONENTS.json').read_text())
         assert all(components[k]['commit'] == chosen['components'][k] for k in ('engine','app','catalog'))
         subprocess.run([sys.executable,'-B',str(root/'tools/verify_development.py')],cwd=root,check=True,stdout=subprocess.DEVNULL)
-        engine, app, catalog = root/'IRGS_3_3', root/'IRGS_Web', root/'IRGS_Catalog'
+        engine, app, catalog = root/'fulcrum', root/'app', root/'catalog'
         mode = 'joined_or_clean_extracted_source'
     else:
         assert all((args.engine,args.app,args.catalog))
@@ -53,7 +53,7 @@ def main():
             assert not subprocess.check_output(['git','status','--porcelain'],cwd=path).strip()
         for key, name in [('engine','Engine'),('catalog','Catalog')]:
             assert subprocess.check_output(['git','rev-parse','HEAD:'+name],cwd=roots['app'],text=True).strip() == chosen['components'][key]
-        engine, app, catalog = roots['engine']/'IRGS_3_3', roots['app']/'IRGS_Web', roots['catalog']/'IRGS_Catalog'
+        engine, app, catalog = roots['engine']/'fulcrum', roots['app']/'app', roots['catalog']/'catalog'
         mode = 'standalone_exact_clean_sources_and_pins'
     folder = Path(__file__).resolve().parent/'catalog_consumers'
     original = folder/'test_intent_world_draft_cases.py'

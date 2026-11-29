@@ -23,8 +23,8 @@ proposals are not automatically G02/G05 acceptance prerequisites. Existing owner
 handoffs keep the pinned TARGET_5_0.md link from 3f174ff as their planning source.
 
 
-The user requests the **5.0** iteration. Read [TARGET_5_0.md](TARGET_5_0.md),
-[TARGET_5_0.json](TARGET_5_0.json) and the live COORDINATION.json before new work.
+The user requests the **5.0** iteration. Read [TARGET_5_0.md](docs/TARGET_5_0.md),
+[TARGET_5_0.json](docs/validation/TARGET_5_0.json) and the live COORDINATION.json before new work.
 Published source remains 3.4.8; 5.0.0 is unqualified. Existing Engine/App/Catalog
 owners and source boundaries remain. App PR2 has a relay-reported source
 recommendation and accessible retained evidence, but no component adoption.

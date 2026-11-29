@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'IRGS_3_3/runtime')]
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'fulcrum/runtime')]
 from coverage_capture import capture_suite
 from campaign_library import initial_campaign
 from core_world import CoreWorld
@@ -26,7 +26,7 @@ class CaptureSafetyTests(unittest.TestCase):
                 body(example)
         suite = unittest.TestSuite([Example()])
         with patch.object(unittest.TestLoader, 'discover', return_value=suite):
-            return capture_suite(ROOT / 'IRGS_3_3/runtime')
+            return capture_suite(ROOT / 'fulcrum/runtime')
 
     def test_actual_apply_and_detached_probe_are_distinct(self):
         def body(test):
