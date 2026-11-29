@@ -5,7 +5,7 @@ const fs=require('fs'),os=require('os'),path=require('path'),assert=require('ass
 const {spawn,execFileSync}=require('child_process'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const baselineCommit=process.argv[3]==='--baseline'?'7327290fbb057ad320cfeb3a009e4138944b078c':null;
-const baselineScript=baselineCommit?execFileSync('git',['show',baselineCommit+':IRGS_Web/static/app.js'],{cwd:root}):null;
+const baselineScript=baselineCommit?execFileSync('git',['show',baselineCommit+':app/static/app.js'],{cwd:root}):null;
 const reportPath=process.argv[2]?path.resolve(process.argv[2]):null;
 if(reportPath&&reportPath.startsWith(root+path.sep))throw Error('Keep qualification evidence outside source');
 if(reportPath)fs.mkdirSync(path.dirname(reportPath),{recursive:true});
@@ -13,7 +13,7 @@ const folder=fs.mkdtempSync(path.join(reportPath?path.dirname(reportPath):os.tmp
 const metadata=path.join(folder,'host.json');
 const hostCode=[
 'import json,sys','from pathlib import Path',
-"sys.path.insert(0,str(Path(sys.argv[1])/'IRGS_Web'))",
+"sys.path.insert(0,str(Path(sys.argv[1])/'app'))",
 'from server import make_server',
 "folder=Path(sys.argv[2]);server=make_server(0,folder/'saves')",
 "(folder/'host.json').write_text(json.dumps({'port':server.server_port}))",

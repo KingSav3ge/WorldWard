@@ -32,8 +32,8 @@ def main() -> None:
                 data = path.read_bytes()
                 if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
                     raise ValueError("Source changed after verification: " + entry["path"])
-                archive.writestr("IRGS_Development/" + entry["path"], data)
-            archive.writestr("IRGS_Development/" + MANIFEST, (ROOT / MANIFEST).read_bytes())
+                archive.writestr("WorldWard/" + entry["path"], data)
+            archive.writestr("WorldWard/" + MANIFEST, (ROOT / MANIFEST).read_bytes())
         temporary.replace(output)
         checksum = hashlib.sha256(output.read_bytes()).hexdigest()
         checksum_path = output.with_name(output.name + ".sha256")

@@ -33,7 +33,7 @@ def main():
         for key in ['engine','app','catalog']:
             assert json.loads((root/'COMPONENTS.json').read_text())[key]['commit']==selection['components'][key]
         subprocess.run([sys.executable,'-B',str(root/'tools/verify_development.py')],cwd=root,check=True,stdout=subprocess.DEVNULL)
-        engine=root/'IRGS_3_3';app=root/'IRGS_Web';catalog=root/'IRGS_Catalog'
+        engine=root/'fulcrum';app=root/'app';catalog=root/'catalog'
         mode='joined_or_clean_extracted_source'
     else:
         assert all([args.engine,args.app,args.catalog])
@@ -43,7 +43,7 @@ def main():
             assert not subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True).strip()
         for key,name in [('engine','Engine'),('catalog','Catalog')]:
             assert subprocess.check_output(['git','rev-parse','HEAD:'+name],cwd=roots['app'],text=True).strip()==selection['components'][key]
-        engine=roots['engine']/'IRGS_3_3';app=roots['app']/'IRGS_Web';catalog=roots['catalog']/'IRGS_Catalog'
+        engine=roots['engine']/'fulcrum';app=roots['app']/'app';catalog=roots['catalog']/'catalog'
         mode='standalone_exact_clean_components_and_pins'
     original=Path(__file__).parent/'catalog_consumers/test_current_ordinary_cases.py'
     assert digest(original)==selection['consumer_source_sha256']

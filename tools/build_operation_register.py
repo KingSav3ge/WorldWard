@@ -14,22 +14,22 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNTIME = ROOT / 'IRGS_3_3/runtime'
+RUNTIME = ROOT / 'fulcrum/runtime'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from operation_inventory import inventory, owner_classification
 
 
 def source_identity(root=ROOT):
     """Hash code and test inputs; copied historical logs supply no evidence."""
-    paths = set((root / 'IRGS_3_3/runtime').glob('*.py'))
+    paths = set((root / 'fulcrum/runtime').glob('*.py'))
     paths.update(root / 'tools' / name for name in
                  ('operation_inventory.py', 'coverage_capture.py', 'build_operation_register.py',
                   'check_integration_gate.py', 'sync_components.py', 'watch_component_qa.py',
                   'refresh_component_releases.py'))
     paths.update((root / 'tools/tests').glob('test_*.py'))
-    for directory in ('IRGS_3_3/data', 'IRGS_3_3/catalog', 'IRGS_3_3/Core', 'engine/Core'):
+    for directory in ('fulcrum/data', 'fulcrum/catalog', 'fulcrum/Core', 'engine/Core'):
         paths.update(path for path in (root / directory).rglob('*') if path.is_file())
-    release_path = root / 'IRGS_3_3/release.json'
+    release_path = root / 'fulcrum/release.json'
     paths.add(release_path)
     release = json.loads(release_path.read_text(encoding='utf-8'))
     for name in release.get('host_sha256', {}):
@@ -37,15 +37,15 @@ def source_identity(root=ROOT):
         if not path.is_relative_to(root.resolve()):
             raise ValueError('Release-bound test input escapes the project')
         paths.add(path)
-    app_release_path = root / 'IRGS_Web/release.json'
+    app_release_path = root / 'app/release.json'
     paths.add(app_release_path)
     app_release = json.loads(app_release_path.read_text(encoding='utf-8'))
     for name in app_release['files_sha256']:
-        path = (root / 'IRGS_Web' / name).resolve()
-        if not path.is_relative_to((root / 'IRGS_Web').resolve()):
+        path = (root / 'app' / name).resolve()
+        if not path.is_relative_to((root / 'app').resolve()):
             raise ValueError('App release-bound test input escapes the App')
         paths.add(path)
-    catalog_root = root / 'IRGS_Catalog'
+    catalog_root = root / 'catalog'
     catalog_release = catalog_root / 'release.json'
     paths.add(catalog_release)
     for name in json.loads(catalog_release.read_text(encoding='utf-8'))['files_sha256']:
@@ -172,7 +172,7 @@ def check_register(report, *, root=ROOT):
         raise ValueError('Unsupported operation register')
     if report.get('source_sha256') != source_identity(root):
         raise ValueError('Operation evidence is stale: code, tests or capture tools changed')
-    current = inventory(root / 'IRGS_3_3/runtime')
+    current = inventory(root / 'fulcrum/runtime')
     expected = {(row['backend'], row['operation']) for row in current}
     actual = [(row['backend'], row['operation']) for row in report['operations']]
     if len(actual) != len(set(actual)) or set(actual) != expected:

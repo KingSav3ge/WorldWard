@@ -53,7 +53,7 @@ class _Sources:
         return self.trees[filename]
 
     def reference(self, filename, symbol, line, **extra):
-        return {"path": "IRGS_3_3/runtime/" + filename,
+        return {"path": "fulcrum/runtime/" + filename,
                 "symbol": symbol, "line": line, **extra}
 
     def symbol(self, filename, symbol):

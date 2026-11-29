@@ -17,7 +17,7 @@ ROOT = Path('/worldward')
 SAVES = Path('/saves')
 PRIVATE = Path('/private')
 PORT = 8765
-sys.path.insert(0, str(ROOT / 'IRGS_Web'))
+sys.path.insert(0, str(ROOT / 'app'))
 
 import server as host  # noqa: E402  (path set above)
 

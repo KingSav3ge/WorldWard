@@ -38,13 +38,13 @@ PUBLISHED_PYODIDE = ('pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json
                      'sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl')
 APP_STYLES = ('fonts.css', 'style.css', 'themes.css', 'preview.css')
 ASSET_TYPES = {'.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg'}
-INCLUDE_ROOTS = ('IRGS_3_3', 'IRGS_Web', 'IRGS_Catalog')
+INCLUDE_ROOTS = ('fulcrum', 'app', 'catalog')
 TOP_FILES = ('VERSION.json', 'COMPONENTS.json')
 EXCLUDED_DIRS = {'tests', '__pycache__', 'results', 'historical_details', 'static', 'saves', 'trash',
                  'live', 'cache', 'source_documents', 'provenance', 'qualification', 'evidence'}
 EXCLUDED_SUFFIXES = {'.pdf', '.docx', '.zip', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.woff2',
                      '.pyc', '.log', '.tmp', '.bak', '.md', '.ps1', '.cmd', '.sha256', '.patch'}
-KEEP_MD = re.compile(r'^IRGS_3_3/catalog/campaigns/[^/]+/.*\.md$')
+KEEP_MD = re.compile(r'^fulcrum/catalog/campaigns/[^/]+/.*\.md$')
 
 
 def wanted(relative: str) -> bool:
@@ -125,7 +125,7 @@ def _script_safe(text: str) -> str:
 
 
 def build_page(output: Path, bundle: dict, pyodide: dict) -> dict:
-    static = ROOT / 'IRGS_Web' / 'static'
+    static = ROOT / 'app' / 'static'
     index = (static / 'index.html').read_text(encoding='utf-8')
     body = re.search(r'<body[^>]*>(.*)</body>', index, re.S).group(1)
     body = re.sub(r'<script\b[^>]*>.*?</script>', '', body, flags=re.S)

@@ -17,4 +17,4 @@ def release_metadata(root=ROOT):
 
 
 def archive_name(root=ROOT):
-    return 'IRGS_' + release_metadata(root)['version'].replace('.', '_') + '_Development.zip'
+    return 'WorldWard-' + release_metadata(root)['version'] + '-Development.zip'

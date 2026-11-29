@@ -190,9 +190,9 @@ def main():
         raise ValueError('Do not use optimized Python')
     root = args.source_root.resolve()
     global SERVER, CATALOG, EVALUATION
-    CATALOG = root / 'IRGS_Catalog'
-    os.environ.update(IRGS_ENGINE_ROOT=str(root / 'IRGS_3_3'), IRGS_CATALOG_ROOT=str(CATALOG))
-    sys.path.insert(0, str(root / 'IRGS_Web'))
+    CATALOG = root / 'catalog'
+    os.environ.update(IRGS_ENGINE_ROOT=str(root / 'fulcrum'), IRGS_CATALOG_ROOT=str(CATALOG))
+    sys.path.insert(0, str(root / 'app'))
     import server as SERVER
     spec = importlib.util.spec_from_file_location('coordinator_catalog_start_contract', CATALOG / 'start_context_evaluation.py')
     EVALUATION = importlib.util.module_from_spec(spec)

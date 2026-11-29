@@ -44,12 +44,12 @@ def assemble(args,refs,run):
  for name in ('engine/qualification/operation_register.json','engine/OPERATION_COVERAGE.md'):
   path=candidate/name
   if path.is_file():retained_qa[Path(name)]=path.read_bytes()
- for name in ('IRGS_3_3','engine','provenance','IRGS_Web','IRGS_Catalog'):
+ for name in ('fulcrum','engine','provenance','app','catalog'):
   path=candidate/name
   if path.exists():shutil.rmtree(path)
- extract(args.engine,refs['engine'],candidate,['IRGS_3_3','engine','provenance','ROADMAP.md','CONTINUATION_STATUS.md','DEVELOPMENT_LIST.md'])
- extract(args.app,refs['app'],candidate,['IRGS_Web','Start-IRGS.cmd'])
- extract(args.catalog,refs['catalog'],candidate,['IRGS_Catalog'])
+ extract(args.engine,refs['engine'],candidate,['fulcrum','engine','provenance','docs/ROADMAP.md','docs/CONTINUATION_STATUS.md','docs/DEVELOPMENT_LIST.md'])
+ extract(args.app,refs['app'],candidate,['app','Start-IRGS.cmd'])
+ extract(args.catalog,refs['catalog'],candidate,['catalog'])
  components=json.loads((candidate/'COMPONENTS.json').read_text())
  for name in ('engine','app','catalog'):components[name]['commit']=refs[name]
  (candidate/'COMPONENTS.json').write_text(json.dumps(components,indent=2)+'\n')

@@ -2,7 +2,7 @@
 
 Contains exactly the verified portable development inventory (as
 package_development.py) plus the official CPython for Windows, unpacked into
-IRGS_Development/runtime/python. Start-IRGS.cmd uses that Python first, so no
+WorldWard/runtime/python. Start-IRGS.cmd uses that Python first, so no
 separate install is needed. The Python package is the NuGet "python" release
 published by the Python Software Foundation, pinned by version and SHA-512.
 Never includes user data, saves or settings.
@@ -23,7 +23,7 @@ from verify_development import ROOT, MANIFEST, safe_path, verify
 PYTHON_VERSION = '3.13.17'
 PYTHON_SHA512 = 'DmZ5KLtPGVc8bNiPZRM7LgeyQ6XHFvM1tWqma7nsb4IyglbSLDop4joCdqxcam14YhH+q1JIkK0eVmKRlsaynA=='
 PYTHON_URL = f'https://api.nuget.org/v3-flatcontainer/python/{PYTHON_VERSION}/python.{PYTHON_VERSION}.nupkg'
-PREFIX = 'IRGS_Development/'
+PREFIX = 'WorldWard/'
 
 
 def python_package(path: Path | None) -> bytes:

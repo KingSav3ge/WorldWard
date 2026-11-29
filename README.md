@@ -129,17 +129,17 @@ full C2 remain open. Current source replaces superseded generated installations;
 original archives, accurate dated evidence, Git history, saves/config remain.
 
 Current coordinated edition: **3.4.3**; previous release: **3.3.3**.
-Read [release notes](RELEASE_NOTES_3_4_3.md), [changes](CHANGES_3_4_3.md),
-[development](DEVELOPMENT.md), [continuation](CHAT_CONTINUATION.md) and
-[version policy](VERSION_POLICY.md).
+Read [release notes](docs/releases/RELEASE_NOTES_3_4_3.md), [changes](docs/releases/CHANGES_3_4_3.md),
+[development](DEVELOPMENT.md), [continuation](docs/history/CHAT_CONTINUATION.md) and
+[version policy](docs/VERSION_POLICY.md).
 
 Main contains the current complete Engine, App and Catalog in one canonical
 installation. Independent development belongs in [Engine](https://github.com/KingSav3ge/IRGS-Engine),
 [App/Web](https://github.com/KingSav3ge/IRGS-APP-WEB) and
 [Catalog](https://github.com/KingSav3ge/IRGS-Catalog). Exact reviewed commits are
-in COMPONENTS.json. `IRGS_3_3` is the current Core compatibility directory.
+in COMPONENTS.json. `fulcrum` is the current Core compatibility directory.
 
-Run `python -B IRGS_Web/server.py --port 8766`, or `Start-IRGS.cmd` on Windows.
+Run `python -B app/server.py --port 8766`, or `Start-IRGS.cmd` on Windows.
 The host binds to loopback. The development package includes no user campaigns,
 credentials or personal configuration, and does not migrate existing saves.
 

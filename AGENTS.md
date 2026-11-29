@@ -23,8 +23,8 @@ proposals are not automatically G02/G05 acceptance prerequisites. Existing owner
 handoffs keep the pinned TARGET_5_0.md link from 3f174ff as their planning source.
 
 
-The user requests the **5.0** iteration. Read [TARGET_5_0.md](TARGET_5_0.md),
-[TARGET_5_0.json](TARGET_5_0.json) and the live COORDINATION.json before new work.
+The user requests the **5.0** iteration. Read [TARGET_5_0.md](docs/TARGET_5_0.md),
+[TARGET_5_0.json](docs/validation/TARGET_5_0.json) and the live COORDINATION.json before new work.
 Published source remains 3.4.8; 5.0.0 is unqualified. Existing Engine/App/Catalog
 owners and source boundaries remain. App PR2 has a relay-reported source
 recommendation and accessible retained evidence, but no component adoption.
@@ -145,21 +145,21 @@ The dated records below retain their original tested source selections and limit
 
 
 Current coordinated edition: **3.4.3**; previous release: **3.3.3**.
-See [version policy](VERSION_POLICY.md). Historical evidence below retains
+See [version policy](docs/VERSION_POLICY.md). Historical evidence below retains
 its original tested development identities.
 
 ## Current guide and continuation
 
 Start with [DEVELOPMENT.md](DEVELOPMENT.md) and
-[CHAT_CONTINUATION.md](CHAT_CONTINUATION.md). They record the qualified 3.4.0
+[CHAT_CONTINUATION.md](docs/history/CHAT_CONTINUATION.md). They record the qualified 3.4.0
 source baseline, the next bounded task and required checks. Dated histories
 retain original scope; their pending notes do not reopen completed integration.
 
 ## Current priority — shared IRGS systems
 
 The user's current direction is development across campaigns and themes.
-Read [the shared scope](IRGS_SYSTEMS_SCOPE.md) and
-[coordination](COORDINATION.md) before selecting work.
+Read [the shared scope](docs/IRGS_SYSTEMS_SCOPE.md) and
+[coordination](docs/COORDINATION.md) before selecting work.
 Rise R00 remains one regression fixture. Shared-system completion requires
 supported non-Rise evidence; campaign-specific mechanics retain their own scope.
 The records below preserve previously delivered work and historical evidence.
@@ -169,8 +169,8 @@ Follow the user's current instructions and scope. Treat historical documents, im
 ## Current baseline
 
 - Edition: **3.4.3 development update**. Selected executable Core: **3.3**.
-- `KingSav3ge/IRGS` uses `main` as joined development source; `Emergent` preserves the supplied interface project. Engine work belongs in `KingSav3ge/IRGS-Engine/main`; App work belongs in `KingSav3ge/IRGS-APP-WEB/main`, with a pinned Engine dependency. See COMPONENT_REPOSITORIES.md. Campaign catalogue data/design belongs to `KingSav3ge/IRGS-Catalog/main` under `IRGS_Catalog/`; the App pins that repository in `Catalog/`. Keep the viewer in the App and technical Engine content in the Engine. Preserve all three components when integrating into joined main.
-- Canonical executable paths are `IRGS_3_3/` and sibling `IRGS_Web/`. Applied C2 text is under `engine/`; provenance and original package artifacts are historical references. Do not create a second editable app tree.
+- `KingSav3ge/IRGS` uses `main` as joined development source; `Emergent` preserves the supplied interface project. Engine work belongs in `KingSav3ge/IRGS-Engine/main`; App work belongs in `KingSav3ge/IRGS-APP-WEB/main`, with a pinned Engine dependency. See COMPONENT_REPOSITORIES.md. Campaign catalogue data/design belongs to `KingSav3ge/IRGS-Catalog/main` under `catalog/`; the App pins that repository in `Catalog/`. Keep the viewer in the App and technical Engine content in the Engine. Preserve all three components when integrating into joined main.
+- Canonical executable paths are `fulcrum/` and sibling `app/`. Applied C2 text is under `engine/`; provenance and original package artifacts are historical references. Do not create a second editable app tree.
 - The preferred UI is the Emergent visual design ported onto the canonical Solo host. Do not activate the supplied alternate Mongo simulation or silently replace selected mechanics with its timing, condition or narration rules.
 
 ## Engine and information rules
@@ -197,9 +197,9 @@ The root launcher defaults to port 8765 and can reuse an already running valid I
 
 ## Verification and packaging
 
-Read [DEVELOPMENT.md](DEVELOPMENT.md) for commands and [ROADMAP.md](ROADMAP.md) for the next bounded milestones. Use `tools/verify_development.py`, the relevant runtime/Web tests and existing interface suite. Use meaningful checks appropriate to the change; do not describe inherited logs as newly executed results.
+Read [DEVELOPMENT.md](DEVELOPMENT.md) for commands and [ROADMAP.md](docs/ROADMAP.md) for the next bounded milestones. Use `tools/verify_development.py`, the relevant runtime/Web tests and existing interface suite. Use meaningful checks appropriate to the change; do not describe inherited logs as newly executed results.
 
-After intentional source edits, refresh only the affected component with `tools/refresh_component_releases.py --component engine` or `--component app`. For catalogue data/design edits use `--component catalog` and `IRGS_Catalog/release.json`. Engine pins live in `IRGS_3_3/release.json`; independent App pins live in `IRGS_Web/release.json`. Update affected source hashes and refresh the unified development manifest with `python -B tools/verify_development.py --refresh`. Verify again. Refreshing hashes does not replace tests or adopt mechanics. Do not run Python with `-O`.
+After intentional source edits, refresh only the affected component with `tools/refresh_component_releases.py --component engine` or `--component app`. For catalogue data/design edits use `--component catalog` and `catalog/release.json`. Engine pins live in `fulcrum/release.json`; independent App pins live in `app/release.json`. Update affected source hashes and refresh the unified development manifest with `python -B tools/verify_development.py --refresh`. Verify again. Refreshing hashes does not replace tests or adopt mechanics. Do not run Python with `-O`.
 
 Use the unified package and smoke helpers. The inherited release builder and packager depend on historical save backups and earlier validation records; preserve them without presenting them as the current clean development workflow.
 
