@@ -56,7 +56,7 @@ class CatalogBoundaryTests(unittest.TestCase):
 
     def test_explicit_missing_dependency_fails_instead_of_using_joined_content(self):
         command = [sys.executable, '-B', '-c',
-            "import sys;sys.path.insert(0,'app');import catalog_paths"]
+            "import sys;sys.path.insert(0,'WorldWard');import catalog_paths"]
         environment = dict(os.environ, IRGS_CATALOG_ROOT='/nonexistent/synthetic-catalog')
         result = subprocess.run(command, cwd=ROOT, env=environment, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
@@ -68,13 +68,13 @@ class CatalogBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             engine, app, catalog, joined = (base / name for name in ('engine', 'app', 'catalog', 'joined'))
-            refs = {'engine': repository(engine, {'fulcrum/engine.txt': 'engine',
-                'engine/design.md': 'design', 'provenance/source.md': 'source',
+            refs = {'engine': repository(engine, {'FulcrumEngine/engine.txt': 'engine',
+                'docs/engine/API.md': 'engine api', 'tools/engine_only.py': 'not selected',
                 'docs/ROADMAP.md': 'roadmap', 'docs/CONTINUATION_STATUS.md': 'status', 'docs/DEVELOPMENT_LIST.md': 'list'}),
-                'app': repository(app, {'app/view.txt': 'viewer', 'Start-IRGS.cmd': 'launcher'}),
+                'app': repository(app, {'WorldWard/view.txt': 'viewer', 'Start-WorldWard.cmd': 'launcher'}),
                 'catalog': repository(catalog, {'catalog/data.json': 'selected catalogue'}),
                 'joined': repository(joined, {'catalog/obsolete.json': 'old catalogue',
-                    'provenance/qa/current_report.md': 'retained integration QA',
+                    'FulcrumEngine/obsolete.txt': 'old engine', 'docs/JOINED.md': 'joined document',
                     'COMPONENTS.json': json.dumps({n: {} for n in ('engine', 'app', 'catalog')}),
                     # This test exercises assembly, not the separate source verifier.
                     'tools/verify_development.py': "print('{}')"})}
@@ -84,7 +84,10 @@ class CatalogBoundaryTests(unittest.TestCase):
             candidate, commit = watcher.assemble(args, refs, run)
             self.assertEqual((candidate / 'catalog/data.json').read_text(), 'selected catalogue')
             self.assertFalse((candidate / 'catalog/obsolete.json').exists())
-            self.assertEqual((candidate / 'provenance/qa/current_report.md').read_text(), 'retained integration QA')
+            self.assertFalse((candidate / 'FulcrumEngine/obsolete.txt').exists())
+            self.assertEqual((candidate / 'docs/engine/API.md').read_text(), 'engine api')
+            self.assertEqual((candidate / 'docs/JOINED.md').read_text(), 'joined document')
+            self.assertFalse((candidate / 'tools/engine_only.py').exists())
             self.assertEqual(json.loads((candidate / 'COMPONENTS.json').read_text())['catalog']['commit'], refs['catalog'])
             self.assertEqual(git(candidate, 'rev-parse', 'HEAD'), commit)
 
@@ -92,14 +95,12 @@ class CatalogBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             engine, app, catalog, joined = (base / name for name in ('engine', 'app', 'catalog', 'joined'))
-            e = repository(engine, {'fulcrum/source.txt': 'engine',
-                'provenance/source.md': 'selected Engine provenance',
-                'provenance/qa/current_report.md': 'stale component QA',
-                'engine/qualification/operation_register.json': 'stale operation register',
-                'engine/OPERATION_COVERAGE.md': 'stale operation coverage',
-                'provenance/coordination/owners/app/COORDINATOR_WORK_ORDER.md': 'stale component copy'})
+            e = repository(engine, {'FulcrumEngine/source.txt': 'engine',
+                'docs/engine/API.md': 'selected Engine document',
+                'docs/JOINED.md': 'component copy of a joined document',
+                'tools/engine_only.py': 'component tool'})
             c = repository(catalog, {'catalog/data.json': 'current catalog'})
-            repository(app, {'app/view.txt': 'viewer'})
+            repository(app, {'WorldWard/view.txt': 'viewer'})
             git(app, 'clone', '--quiet', '--no-hardlinks', str(engine), 'Engine')
             git(app, 'clone', '--quiet', '--no-hardlinks', str(catalog), 'Catalog')
             for name, commit in (('Engine', e), ('Catalog', c)):
@@ -112,22 +113,17 @@ class CatalogBoundaryTests(unittest.TestCase):
                     'deliverable': 'component_update', 'checks': [{'status': 'passed'}]}
                     for name, commit in commits.items()}}
             repository(joined, {'catalog/old.json': 'obsolete', 'keep.txt': 'retained',
-                'provenance/qa/current_report.md': 'retained QA',
-                'provenance/obsolete.md': 'obsolete Engine provenance',
-                'engine/qualification/operation_register.json': 'current joined register',
-                'engine/OPERATION_COVERAGE.md': 'current joined coverage',
-                'provenance/coordination/owners/app/COORDINATOR_WORK_ORDER.md': 'current joined handoff',
-                'provenance/coordination/target_5_0/ENGINE.md': 'current joined target',
+                'docs/engine/obsolete.md': 'obsolete Engine document',
+                'docs/JOINED.md': 'current joined document',
+                'tools/joined_tool.py': 'current joined tool',
                 'COORDINATION.json': json.dumps(cycle),
                 'COMPONENTS.json': json.dumps({n: {} for n in ('engine', 'app', 'catalog')})})
             with patch.object(sync, 'ROOT', joined):
                 planned = sync.sync(engine, app, catalog)
                 self.assertIn('catalog/old.json', planned['removed_paths'])
-                self.assertIn('provenance/obsolete.md', planned['removed_paths'])
+                self.assertIn('docs/engine/obsolete.md', planned['removed_paths'])
                 self.assertFalse(any(name in planned['changed_paths'] + planned['removed_paths']
-                    for name in ('engine/qualification/operation_register.json', 'engine/OPERATION_COVERAGE.md', 'provenance/qa/current_report.md')))
-                self.assertFalse(any(name.startswith('provenance/coordination/')
-                    for name in planned['changed_paths'] + planned['removed_paths']))
+                    for name in ('docs/JOINED.md', 'tools/joined_tool.py', 'tools/engine_only.py')))
                 self.assertFalse((joined / 'catalog/data.json').exists())
                 cycle['reviews']['catalog']['status'] = 'pending'
                 (joined / 'COORDINATION.json').write_text(json.dumps(cycle))
@@ -145,13 +141,11 @@ class CatalogBoundaryTests(unittest.TestCase):
                 self.assertEqual((joined / 'catalog/data.json').read_text(), 'current catalog')
                 self.assertFalse((joined / 'catalog/old.json').exists())
                 self.assertEqual((joined / 'keep.txt').read_text(), 'retained')
-                self.assertEqual((joined / 'provenance/qa/current_report.md').read_text(), 'retained QA')
-                self.assertEqual((joined / 'provenance/source.md').read_text(), 'selected Engine provenance')
-                self.assertFalse((joined / 'provenance/obsolete.md').exists())
-                self.assertEqual((joined / 'engine/qualification/operation_register.json').read_text(), 'current joined register')
-                self.assertEqual((joined / 'engine/OPERATION_COVERAGE.md').read_text(), 'current joined coverage')
-                self.assertEqual((joined / 'provenance/coordination/owners/app/COORDINATOR_WORK_ORDER.md').read_text(), 'current joined handoff')
-                self.assertEqual((joined / 'provenance/coordination/target_5_0/ENGINE.md').read_text(), 'current joined target')
+                self.assertEqual((joined / 'docs/engine/API.md').read_text(), 'selected Engine document')
+                self.assertFalse((joined / 'docs/engine/obsolete.md').exists())
+                self.assertEqual((joined / 'docs/JOINED.md').read_text(), 'current joined document')
+                self.assertEqual((joined / 'tools/joined_tool.py').read_text(), 'current joined tool')
+                self.assertFalse((joined / 'tools/engine_only.py').exists())
                 self.assertEqual(json.loads((joined / 'COMPONENTS.json').read_text())['catalog']['commit'], c)
                 git(joined, 'add', '.')
                 git(joined, 'commit', '-qm', 'Synthetic integration')

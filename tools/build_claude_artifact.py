@@ -20,7 +20,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / 'claude_artifact'
+TEMPLATE = ROOT / 'tools' / 'claude_artifact'
 PYODIDE_VERSION = '0.29.3'
 # Exact Pyodide files published beside the page (npm pyodide@0.29.3 and the
 # sqlite3 wheel from its GitHub release; wheel hash matches pyodide-lock.json).
@@ -38,13 +38,13 @@ PUBLISHED_PYODIDE = ('pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json
                      'sqlite3-1.0.0-cp313-cp313-pyodide_2025_0_wasm32.whl')
 APP_STYLES = ('fonts.css', 'style.css', 'themes.css', 'preview.css')
 ASSET_TYPES = {'.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg'}
-INCLUDE_ROOTS = ('fulcrum', 'app', 'catalog')
+INCLUDE_ROOTS = ('FulcrumEngine', 'WorldWard', 'catalog')
 TOP_FILES = ('VERSION.json', 'COMPONENTS.json')
 EXCLUDED_DIRS = {'tests', '__pycache__', 'results', 'historical_details', 'static', 'saves', 'trash',
                  'live', 'cache', 'source_documents', 'provenance', 'qualification', 'evidence'}
 EXCLUDED_SUFFIXES = {'.pdf', '.docx', '.zip', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.woff2',
                      '.pyc', '.log', '.tmp', '.bak', '.md', '.ps1', '.cmd', '.sha256', '.patch'}
-KEEP_MD = re.compile(r'^fulcrum/catalog/campaigns/[^/]+/.*\.md$')
+KEEP_MD = re.compile(r'^FulcrumEngine/catalog/campaigns/[^/]+/.*\.md$')
 
 
 def wanted(relative: str) -> bool:
@@ -125,7 +125,7 @@ def _script_safe(text: str) -> str:
 
 
 def build_page(output: Path, bundle: dict, pyodide: dict) -> dict:
-    static = ROOT / 'app' / 'static'
+    static = ROOT / 'WorldWard' / 'static'
     index = (static / 'index.html').read_text(encoding='utf-8')
     body = re.search(r'<body[^>]*>(.*)</body>', index, re.S).group(1)
     body = re.sub(r'<script\b[^>]*>.*?</script>', '', body, flags=re.S)

@@ -1,8 +1,8 @@
 # IRGS AI provider development addendum
 
-Prepared 22 October 2026 from the user's **AI Provider Research & Optimal Deployment Strategy**, dated 20 October. This adds staged engineering requirements to the preserved [master instruction](../engine/design/C2/reference/IRGS_Unified_Master_Codex_Instruction_v1_4_CMRR.md), particularly Part XI AI-01–AI-12. It does not replace that source, the current development priorities, selected rules, campaign canon or component integration policy.
+Prepared 22 October 2026 from the user's **AI Provider Research & Optimal Deployment Strategy**, dated 20 October. This adds staged engineering requirements to the preserved [master instruction](IRGS_Unified_Master_Codex_Instruction_v1_4_CMRR.md), particularly Part XI AI-01–AI-12. It does not replace that source, the current development priorities, selected rules, campaign canon or component integration policy.
 
-The original submission is preserved [byte for byte](../provenance/qa/ai_provider_strategy/USER_ASSESSMENT_2026_10_20.md). The [research review](AI_PROVIDER_REVIEW.md) separates checked provider facts from proposed assignments. The [evaluation cases](../provenance/qa/ai_provider_strategy/EVALUATION_CASES.json) are required scenarios, with no model results yet.
+The original submission is preserved byte for byte. The research review separates checked provider facts from proposed assignments. The evaluation cases are required scenarios, with no model results yet.
 
 ## Current implementation and reconciliation
 
@@ -57,6 +57,6 @@ Vercel, OpenRouter and BLACKBOX are competing access options. Vercel's documente
 
 Execute the versioned evaluation cases for the applicable increment. Include denied information, prompt injection in reference content, unsupported effects, duplicate effects, stale output, timeouts, unavailable providers, exhausted budgets, disallowed fallback, route identity, rate changes, character intent, player agency and memory provenance. A schema-only validator or a mock response does not certify semantic fidelity or persistent autonomous simulation.
 
-On 23 October 2026 the user prioritized completion of the runnable Solo systems. Historical Details is integrated, including the complete original archive. [The Solo completion plan](SOLO_COMPLETION_PLAN.md) and active `solo-runtime-01` work orders now prioritize provider/action contracts, supported execution/recovery and the player round trip. Qualify relevant DEV-06–DEV-11 gaps alongside each delivered operation. Each chat pushes only its component; planning-only commits are not viable implementation deliveries.
+On 23 October 2026 the user prioritized completion of the runnable Solo systems. Historical Details is integrated, including the complete original archive. The Solo completion plan and active `solo-runtime-01` work orders now prioritize provider/action contracts, supported execution/recovery and the player round trip. Qualify relevant DEV-06–DEV-11 gaps alongside each delivered operation. Each chat pushes only its component; planning-only commits are not viable implementation deliveries.
 
 The coordinator reviews exact pushed commits and meaningful checks. Joined product integration still requires the existing three-component gate and compatible App pins. This addendum publishes requirements and research evidence only: no provider calls, paid accounts, new AI gameplay, campaign changes or component source imports are represented as completed work.

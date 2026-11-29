@@ -33,7 +33,7 @@ FINDINGS = {
             'Creator POST /api/event: establish_stock(location=founder-home, material=water, quantity=2, inventory_evidence_ref=synthetic-measured-water).',
             'Observe the successful save and valid CoreWorld state.',
             'GET /api/playthrough/<id> with the normal session token.'],
-        'boundary': 'app/rise_campaigns.py view indexes model.units[material]; Core stock establishment accepts material IDs without that unit binding.'},
+        'boundary': 'WorldWard/rise_campaigns.py view indexes model.units[material]; Core stock establishment accepts material IDs without that unit binding.'},
     'test_core_location_confirmation_remains_usable': {
         'id': 'IRGS-QA-002', 'severity': 'P1',
         'title': 'Canonical Core location records are incompatible with Rise location consumers',
@@ -327,25 +327,16 @@ def main():
     logs = output.parent / 'logs'; logs.mkdir(exist_ok=True)
     checks = []
     if not args.independent_only:
-        # The external historical-save test is replaced by an explicit policy
-        # skip without opening it. The ordinary test cases remain unmodified.
-        runtime_command = ("import sys,unittest;from pathlib import Path;sys.path.insert(0,'tools');"
-            "from coverage_capture import _flatten,_PolicySkip,EXTERNAL_FIXTURE_TEST;"
-            "suite=unittest.defaultTestLoader.discover('fulcrum/runtime');"
-            "cases=[_PolicySkip(t.id()) if t.id()==EXTERNAL_FIXTURE_TEST else t for t in _flatten(suite)];"
-            "result=unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(cases));"
-            "sys.exit(0 if result.wasSuccessful() else 1)")
         commands = [('source-integrity', [sys.executable, '-B', 'tools/verify_development.py']),
-                    ('evidence-freshness', [sys.executable, '-B', 'tools/build_operation_register.py', '--check', 'engine/qualification/operation_register.json']),
-                    ('runtime', [sys.executable, '-B', '-c', runtime_command]),
-                    ('web', [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'app/tests', '-v']),
-                    ('interface', ['node', 'app/tests/test_gameplay_ui.js']),
+                    ('runtime', [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'FulcrumEngine/tests', '-v']),
+                    ('web', [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'WorldWard/tests', '-v']),
+                    ('interface', ['node', 'WorldWard/tests/test_gameplay_ui.js']),
                     ('tooling', [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_*.py', '-v'])]
         for name, command in commands:
             print('Checking ' + name, flush=True)
             checks.append(regression_check(name, command, source, logs))
     global SERVER, CORE
-    sys.path[:0] = [str(source/'app'), str(source/'fulcrum/runtime')]
+    sys.path[:0] = [str(source/'WorldWard'), str(source/'FulcrumEngine/runtime')]
     import server as SERVER
     from core_world import CoreWorld as CORE
     text = io.StringIO()

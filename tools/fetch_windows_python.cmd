@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 rem ---------------------------------------------------------------------------
-rem Add a packaged Python to this WorldWard folder, so Start-IRGS.cmd needs no
+rem Add a packaged Python to this WorldWard folder, so Start-WorldWard.cmd needs no
 rem separate Python install. Downloads the official CPython 3.13.17 for Windows
 rem (NuGet package "python", published by the Python Software Foundation),
 rem checks its SHA-512 and unpacks it into runtime\python. Nothing else changes.

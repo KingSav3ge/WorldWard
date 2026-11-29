@@ -84,7 +84,7 @@ import urllib.request
 
 root = Path(sys.argv[1]).resolve()
 saves = Path(sys.argv[2]).resolve()
-host = root / "app" / "server.py"
+host = root / "WorldWard" / "server.py"
 sys.path.insert(0, str(host.parent))
 spec = importlib.util.spec_from_file_location("irgs_packaged_host", host)
 module = importlib.util.module_from_spec(spec)

@@ -22,7 +22,7 @@ Full joined tests, actual nine-case Catalog play, two-context Chromium and six
 Creator-initialized synthetic profile checks passed. Non-Rise failures, scarce
 dispatch delivery, zero Rise spans, draft editing, stale navigation and durable
 results remain intact. Eight expected private-fixture/platform skips remain.
-See [source and evidence](../../provenance/qa/shared_response_integration_3_4_0_review.json).
+See source and evidence.
 
 Run `python -B IRGS_Web/server.py --port 8766` or the Windows launcher. Default
 AI remains unconfigured. Live/model-quality evaluation, general dialogue,

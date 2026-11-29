@@ -12,7 +12,7 @@ The requested functional Alpha target is now 5.0.0, not a version-only promotion
 TARGET_5_0.md carries forward the original A4 functional criteria; no intervening
 4.0 publication is required.
 [The shared Alpha plan](ALPHA_4_0_PLAN.md) and
-[acceptance register](validation/ALPHA_4_0_ACCEPTANCE.json) define the mandatory gates.
+[acceptance register](ALPHA_4_0_ACCEPTANCE.json) define the mandatory gates.
 Publish the requested Alpha only after the coordinator qualifies the exact all-three set.
 This instruction-only component update leaves VERSION.json at the coordinated edition.
 
