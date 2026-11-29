@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.4",
+  "development_edition": "3.5.5",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -20,8 +20,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 285,
-      "sha256": "4da195a9f666f0f0ded9ce9a16a0bc0e93f0aa802cfb9b8f5c98f93aeb587052"
+      "bytes": 449,
+      "sha256": "05d89b50740ab7812ab22e3fb0d49790e1a527431cfd8d606bf6097e60ce1923"
     },
     {
       "path": "AGENTS.md",
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "e3224750a5ed1f96c7af902801398925953610f9e714923390c7a060f6316239"
+      "sha256": "25b1e12a7baadb1e1b2da59df14639d3c5e63db20cc3f9d78314fd44ad71dab8"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7454,
-      "sha256": "6f1b32baf94a865e9193cd22acb3cbada7305f0c05c1a17dbf35971432689679"
+      "bytes": 7090,
+      "sha256": "d5b39ba7acd395dfe08d55a515bb83e932bcc7e93b678cb9ec6a2a838aa42d60"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -55,18 +55,18 @@
     },
     {
       "path": "FulcrumEngine/Core/IRGS_Core_Engine_v3_3.md",
-      "bytes": 496930,
-      "sha256": "dda2d774f76d96a7441fdf145f2b20abe8ad29b3824831ea419e65ee1fe93d4c"
+      "bytes": 497019,
+      "sha256": "dd80a3c59477fb24141b47cd8633ad70fb1aea637ce6a2f1a1cf70c2e4e63494"
     },
     {
       "path": "FulcrumEngine/DESIGN_INTEGRATION_2026_10_20.md",
-      "bytes": 16773,
-      "sha256": "f4fc917fa96204870dacbbb53b111ef0f2c6689e6191d16dd0c12cf7cf442862"
+      "bytes": 16875,
+      "sha256": "a1a555120026519351a77ae25193cc46f745e6a2a43bda776f597f98914ccc52"
     },
     {
       "path": "FulcrumEngine/IRGS_Core_Engine_v3_3_Unification_Candidate_R8.md",
-      "bytes": 472348,
-      "sha256": "88b727332e523fe6d8cce303c22802ab200d1a5dc5952b04ec3b0dc4162f05cb"
+      "bytes": 472440,
+      "sha256": "c2724f75b7973d3918c4684f17738ef60efe8243168f621d1f8603adaeb73312"
     },
     {
       "path": "FulcrumEngine/README.md",
@@ -375,8 +375,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/genres/fantasy/source/IRGS_Fantasy_Engine_Slim_v1_2_Core3_2.md",
-      "bytes": 109360,
-      "sha256": "6f23144511a6e08af5f6002988a641d513c024bdb01a412829f612e31acc0afe"
+      "bytes": 106680,
+      "sha256": "b53e6d01fa8c01af6247cf2409f064b2149dd10fd3f22374eb71c78d27940977"
     },
     {
       "path": "FulcrumEngine/catalog/genres/fantasy/source/IRGS_Fantasy_Reconciliation_v1_2.csv",
@@ -430,8 +430,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/genres/paf/source/IRGS_PAF_Engine_v2_1_Core3_2.md",
-      "bytes": 109580,
-      "sha256": "d5a826b5116c1de9c1c13e9d46f97956a8b3bc4e2ef55065e4ef4a98c275de3a"
+      "bytes": 107401,
+      "sha256": "293f08601de8504418531c15e6a4a3d5a3d3a5f1601de7956636ab40bb28f24a"
     },
     {
       "path": "FulcrumEngine/catalog/genres/roman/receiving_core_3_3.json",
@@ -440,8 +440,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/genres/roman/source/IRGS_Roman_Republic_Life_Simulation_Engine_Slim_v1_2.md",
-      "bytes": 36441,
-      "sha256": "585746aae3d9a234828390b38bcbe9ef397aff6ea61f61aa7a50f01a7a060437"
+      "bytes": 36727,
+      "sha256": "5f6e0742f0bc69dd9bd76c027000bda0d2b1c8c61120498b394483a0ce0e8318"
     },
     {
       "path": "FulcrumEngine/catalog/genres/roman/source/ROMAN_SUITE_DEPLOYMENT_BINDING.json",
@@ -475,8 +475,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/genres/space/source/IRGS_Space_Exploration_and_Colonization_Foundation_Slim_v0_2_Proposed.md",
-      "bytes": 101670,
-      "sha256": "2bd0476768001ca431eb37dda18c5faa90de236154aede49bfe807de6288a7bb"
+      "bytes": 99686,
+      "sha256": "a3c290917fe04c76384204605b042d6214648d8b24988ebcb67358b29e8a4901"
     },
     {
       "path": "FulcrumEngine/catalog/genres/space/source/content_bindings.json",
@@ -495,18 +495,18 @@
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/AST_Art_Direction_v0_5.md",
-      "bytes": 32911,
-      "sha256": "53f253ec014c82f7787a6fdd6ec72c04b4ede07664e4f69cec4923e9303d00ba"
+      "bytes": 33003,
+      "sha256": "887d5b35121fe4399d6f4a207a08362bc533caabedd3040852ba09bc4c933f7f"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/AST_Content_Library_v0_5.md",
-      "bytes": 50632,
-      "sha256": "6861e0f5fa605907d4a49f8dfe98d4d0cdecfc0c5e287af23ef738e5fc826416"
+      "bytes": 50666,
+      "sha256": "c8b57750afa0490153df39c7eee95c6942c3926745f7b9423bd6f00993839d64"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/AST_Engine_v0_5.md",
-      "bytes": 52528,
-      "sha256": "e4bd22d725d5ee192d0c10a2eeef617680d8dcb9715f0150829918123328415c"
+      "bytes": 52578,
+      "sha256": "06d75c34537bf8d66235b8b51fe35455f939a066955ac42f69cf19e78dc01a38"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/AST_Master_Character_Registry_Archive_Audited_v2.docx",
@@ -520,8 +520,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/CMRR_Chat_Continuity_v0_5.md",
-      "bytes": 8959,
-      "sha256": "dcd8ffad10ec0c78f9a31f9a2703d7f3a30f713df5197406e6ea5739edbfc169"
+      "bytes": 9094,
+      "sha256": "22aa9df5bf6e0141a8a9edefe448282f57ee3ef1d3c62b17a7310a2abe38ed8e"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/IRGS_ChatGPT_Play_Continuity_Adapter_v1_0.md",
@@ -535,8 +535,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/README.md",
-      "bytes": 3503,
-      "sha256": "a4162e4877095dafef3d07ffcf4f0df8ea5305013de262349571e31aeb11da1f"
+      "bytes": 3537,
+      "sha256": "e4d9342393c385464e99336020739f8c015e57519cb1956a333dc0364d0b8dd5"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/asset_references.json",
@@ -555,8 +555,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/libraries/ast/references/Visual_References.md",
-      "bytes": 10087,
-      "sha256": "bb4dcdea5fbad2c63c7f7ca7e0318ecca47fe37dd9824cecffeb901b92afb581"
+      "bytes": 10134,
+      "sha256": "44f013ec7e59534709146b4445866e6fa4b4662543c70811916d79fb2d4c0e10"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/fantasy/FANTASY_RELEASE_VALIDATION.md",
@@ -590,8 +590,8 @@
     },
     {
       "path": "FulcrumEngine/catalog/libraries/fantasy/README.md",
-      "bytes": 1726,
-      "sha256": "070d7c28e11600d2bed97b0c3c00960aba187bace483a0e2f73551ed8c870596"
+      "bytes": 1672,
+      "sha256": "8e6f1c345122d138220718cfb39502fe1014b221dedea12d24634b923f0a60ad"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/fantasy/VERIFY_MANIFEST.json",
@@ -716,7 +716,7 @@
     {
       "path": "FulcrumEngine/catalog/libraries/paf/README.md",
       "bytes": 1355,
-      "sha256": "3a597d8a6b43b0284d0f8ace6574e9ce8e81cbd369041a65d45805837ca4ae22"
+      "sha256": "8a8d60d771160749130a0842d80fc7397ae55458efadfb784bf99e8023cf2303"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/roman/IRGS_Roman_Republic_Content_Library_v1_0_Candidate.md",
@@ -795,13 +795,13 @@
     },
     {
       "path": "FulcrumEngine/catalog/libraries/roman/sources/IRGS_Roman_Republic_Full_v1_0_Historical_Source.md",
-      "bytes": 111871,
-      "sha256": "acaa07520b9f3685d77d3d438ba018dc5567a8153b64e79b81ac9520a9dcc916"
+      "bytes": 111970,
+      "sha256": "0a77a92d7ee6140566baa85f199dc3b4eec9a57544aa0785258d2dfa44bf82a4"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/roman/sources/IRGS_Roman_Republic_Slim_v1_2_Accepted.md",
-      "bytes": 36351,
-      "sha256": "db332fb7542006a8663e437961feb4cb0df6bb9ff6e91b781651e3e27080491d"
+      "bytes": 36726,
+      "sha256": "402c80e30727b086bd4b5289154f29679aac08494ae303734a3f3c26961a1710"
     },
     {
       "path": "FulcrumEngine/catalog/libraries/roman/sources/Roman_v1_2_Native_Content_Bindings_Unchanged.json",
@@ -1361,7 +1361,7 @@
     {
       "path": "FulcrumEngine/release.json",
       "bytes": 43854,
-      "sha256": "ca4209fd0925277880df494d7d2341cd51a1936d1d3c171f33e37dec7852ecec"
+      "sha256": "97d5a8f52d89a564d31d8079273c14f4645b3ee5f9bcd186a603c2d10156ae68"
     },
     {
       "path": "FulcrumEngine/runtime/ast_runtime.py",
@@ -1931,7 +1931,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "48138ea2f26137c47d7d3117d9bbc6c2a7c3f6a29b4556637a473d806ec96978"
+      "sha256": "ac6de361b6cc449720cf29afa73f7cbbbab644e1c7f6056dca1610bb7fabfdf5"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -4049,6 +4049,11 @@
       "sha256": "6e751b9e00fde654c10666e35f99e86d6fad41589a06bfb452fde4452f0eae47"
     },
     {
+      "path": "docs/releases/CHANGES_3_5_5.md",
+      "bytes": 1062,
+      "sha256": "0fea930d0e8ad466887b62c5ec2190a263c2d2b424ce9432e5ebaafc9cf0ad33"
+    },
+    {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",
       "bytes": 7254,
       "sha256": "b149c92262e44407a47a6ad4410b1937e455fa7a5ec5480d15bbb6e4f3b36715"
@@ -4292,6 +4297,11 @@
       "path": "tools/tests/test_integration_gate.py",
       "bytes": 2670,
       "sha256": "63a6b33208ae7f0c9e4baac47e12f09c84fe82877f81297c4acee8396b775a41"
+    },
+    {
+      "path": "tools/tests/test_manifest_tracked.py",
+      "bytes": 808,
+      "sha256": "03bd78aa65d5f74211c6d10245b84f8383b85b6cb5f4e1b9183f36085280c1f3"
     },
     {
       "path": "tools/tests/test_package_windows.py",

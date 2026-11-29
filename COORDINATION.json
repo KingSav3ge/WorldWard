@@ -54,39 +54,39 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "a69ec9365dbc7fae5e62a0caa2ac49c67c2cf1ce",
+      "commit": "ef50bb1107d3decc233e5b75d82a962fd3e38047",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.4 join",
-      "scope": "professional layout: FulcrumEngine/, records removed, tests in FulcrumEngine/tests, docs/engine; edition 3.5.4; document links repointed, links to removed records unlinked",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.5 join",
+      "scope": "hash-pinned source documents restored byte for byte; edition 3.5.5",
       "checks": [
         {
-          "name": "Engine suite FulcrumEngine/tests 835 run, one policy skip; release verification",
+          "name": "Engine suite FulcrumEngine/tests OK (1 skip); release verification; Roman/Fantasy/PAF/Space content lookups",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "4b236253041d729e92ba437e1c626a5fbcf20588",
+      "commit": "11f38643e055baa08f46423eb44a28f65568779e",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.4 join",
-      "scope": "old records removed, consumer tests follow FulcrumEngine/ and WorldWard/; edition 3.5.4; document links repointed, links to removed records unlinked",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.5 join",
+      "scope": "edition 3.5.5; ignore rules for WorldWard/ folders",
       "checks": [
         {
-          "name": "Catalog verification; consumer tests match the 3.5.3 baseline",
+          "name": "Catalog verification",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "cdd8bc5529a35b540c8138b0638d5c80d2f528f4",
+      "commit": "cb30f170443ee7d02c2ab136178278acbddd27a7",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.4 join",
-      "scope": "professional layout: WorldWard/, Start-WorldWard launchers, saves migration from app/ and IRGS_Web/; edition 3.5.4; launcher not executed on Windows; document links repointed, links to removed records unlinked",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.5 join",
+      "scope": "legacy save folders kept ignored; Engine and Catalog 3.5.5 pins; edition 3.5.5",
       "checks": [
         {
-          "name": "App suite 290 run (7 skips), 168 interface checks, response checks; App release verification",
+          "name": "App suite 290 run (7 skips), 168 interface checks; App release verification",
           "status": "passed"
         }
       ]
