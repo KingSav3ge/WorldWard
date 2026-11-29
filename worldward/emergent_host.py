@@ -1,6 +1,6 @@
 """Run the vendored official WorldWard host (Fulcrum Engine) on loopback with a persistent save folder.
 
-The vendored tree (fulcrum/WorldWard, see scripts/vendor_fulcrum.py) is a verified copy of the
+The vendored tree (worldward/, see scripts/vendor_fulcrum.py) is a verified copy of the
 joined WorldWard release without the Historical Grand Archive and reference documents. The
 official release checks expect those files, so startup instead checks every vendored file
 against VENDOR.json, recorded from the fully verified source checkout.
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-ROOT = BASE / 'IRGS_Web'
+ROOT = BASE / 'app'
 
 
 def verify_vendor():
