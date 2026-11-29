@@ -1,12 +1,12 @@
 {
  "component_commits": {
-  "app": "cdd8bc5529a35b540c8138b0638d5c80d2f528f4",
-  "catalog": "4b236253041d729e92ba437e1c626a5fbcf20588",
-  "engine": "a69ec9365dbc7fae5e62a0caa2ac49c67c2cf1ce"
+  "app": "cb30f170443ee7d02c2ab136178278acbddd27a7",
+  "catalog": "11f38643e055baa08f46423eb44a28f65568779e",
+  "engine": "ef50bb1107d3decc233e5b75d82a962fd3e38047"
  },
  "engine": "Fulcrum Engine",
  "files_sha256": {
-  "COMPONENTS.json": "e3224750a5ed1f96c7af902801398925953610f9e714923390c7a060f6316239",
+  "COMPONENTS.json": "25b1e12a7baadb1e1b2da59df14639d3c5e63db20cc3f9d78314fd44ad71dab8",
   "FulcrumEngine/Core/IRGS_Core_3_3_Binding.json": "4051a65303582ca21bbdfed855f28ff121a25705c7251d6c2c119f32b9d2f301",
   "FulcrumEngine/build_suite_catalog.py": "eaccfa38f6ce92fc264ee1db8b29f21414776a20c32feead7eeff3efe0fae389",
   "FulcrumEngine/catalog/campaigns/kira/CONTINUITY_REVIEW.md": "523fe0b4c99bc1dd5011caecd2a6b46eca82b66ec41173c54c3257148daed149",
@@ -173,7 +173,7 @@
   "FulcrumEngine/data/responses/depot_v1/library.json": "8b397ae8cd72cf5ed59c330c0572e34922579726740edbeed9fca957044a6ae4",
   "FulcrumEngine/data/responses/engine_routine_v1.json": "7091a060fdde8aebd233a0ff68dba4480a04fcd7eea3630eb9bd73fa9490603e",
   "FulcrumEngine/data/solo_quay_opening.json": "6af64700fc4fd23193a1bd9df2a8b4e8ef8aca6a0a6471939df86cc4bf11a8f5",
-  "FulcrumEngine/release.json": "ca4209fd0925277880df494d7d2341cd51a1936d1d3c171f33e37dec7852ecec",
+  "FulcrumEngine/release.json": "97d5a8f52d89a564d31d8079273c14f4645b3ee5f9bcd186a603c2d10156ae68",
   "FulcrumEngine/runtime/ast_runtime.py": "d55847c9ffbfa18985b426479daafb5087cc00bba009f8ce86ef1d0646d75fa9",
   "FulcrumEngine/runtime/ast_server.py": "99054f1c2bd3801afe950a31fcf56ef28f2a7d6d48f49e81d375d72dd0a7e327",
   "FulcrumEngine/runtime/campaign_library.py": "71e64a45f0b8a35182b14f2cac2061f5c101752245e32edce48e1042bd657e28",
@@ -229,7 +229,7 @@
   "FulcrumEngine/runtime/supported_intent.py": "35067840a5f6ba254bfbafc405295bf803028ad5a426d622516030f34efbbe07",
   "FulcrumEngine/runtime/temporal_registry.py": "fcb7289c1bc57c867a66a8c837085711241e7d75c0589b35563161fa5fe33ba1",
   "FulcrumEngine/runtime/world_draft.py": "60240e6e94612eae40126c75860252740fa95f89a1a03b9fb6e1ab9dbb3e85db",
-  "VERSION.json": "48138ea2f26137c47d7d3117d9bbc6c2a7c3f6a29b4556637a473d806ec96978",
+  "VERSION.json": "ac6de361b6cc449720cf29afa73f7cbbbab644e1c7f6056dca1610bb7fabfdf5",
   "WorldWard/EMERGENT_INTERFACE_SOURCE.json": "e474edcddab6c2cbd2ea2071254ddcc7e10683b2aed449867a6942824a36dbad",
   "WorldWard/INTERFACE_ASSETS.json": "6b902e6a93385905a8d83214d830a52a228708af83bb0c7409472ac064e6f21c",
   "WorldWard/ai_usage.py": "0cc333781c5f8e73eea8b62c0b2f948208ff345675ff97bb0b242d104390cf34",
@@ -436,7 +436,7 @@
  "omitted": "Historical Grand Archive, reference documents and images, tests, evidence, saves",
  "product": "WorldWard",
  "schema_version": 1,
- "source_commit": "4a25c3167ff468c42bf5b55cd0079eb85aaab0ff",
+ "source_commit": "7ba06d09d146599d22579e248aa4a0eb70fc6ea9",
  "source_repository": "KingSav3ge/WorldWard",
- "version": "3.5.4"
+ "version": "3.5.5"
 }
