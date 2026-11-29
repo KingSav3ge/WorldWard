@@ -365,13 +365,17 @@ class Store:
 
 
 def migrate_legacy_folders():
-    """3.5.3 renamed IRGS_Web to app. A git update leaves untracked saves and settings
-    in the old folder, so move them once, never overwriting anything already here."""
-    legacy = ROOT.parent / 'IRGS_Web'
-    for name in ('saves', 'cache'):
-        old, new = legacy / name, ROOT / name
-        if old.is_dir() and not old.is_symlink() and not new.exists():
-            old.rename(new)
+    """The App folder was IRGS_Web, then app (3.5.3), and is now WorldWard. A git update
+    leaves untracked saves and settings in the old folder, so move them once, newest
+    folder first, never overwriting anything already here."""
+    for legacy_name in ('app', 'IRGS_Web'):
+        legacy = ROOT.parent / legacy_name
+        if legacy == ROOT:
+            continue
+        for name in ('saves', 'cache'):
+            old, new = legacy / name, ROOT / name
+            if old.is_dir() and not old.is_symlink() and not new.exists():
+                old.rename(new)
 
 
 def start_idle_watch(server, seconds, poll=2.0):

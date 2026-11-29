@@ -14,7 +14,7 @@ if [ "$(cd "$DEST" 2>/dev/null && pwd)" != "$VENDOR" ]; then
   # An older setup may point WORLDWARD_ROOT at a separate copy. Refresh it from the
   # vendored tree when the pinned version differs. Saves live elsewhere (WORLDWARD_SAVES).
   if ! cmp -s "$VENDOR/VENDOR.json" "$DEST/VENDOR.json" 2>/dev/null; then
-    if [ -e "$DEST" ] && [ ! -f "$DEST/app/server.py" ] && [ ! -f "$DEST/IRGS_Web/server.py" ]; then
+    if [ -e "$DEST" ] && [ ! -f "$DEST/WorldWard/server.py" ] && [ ! -f "$DEST/app/server.py" ] && [ ! -f "$DEST/IRGS_Web/server.py" ]; then
       echo "Refusing to replace $DEST: it is not a WorldWard host folder." >&2
       exit 1
     fi

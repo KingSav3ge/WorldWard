@@ -1,8 +1,8 @@
 """Vendor the official WorldWard Fulcrum Engine host into this app.
 
 Copies the playable runtime from a verified WorldWard joined checkout into
-worldward/: the Fulcrum Engine runtime and data (fulcrum/), the official
-App host (app/) and the Catalog data (catalog/). Left out:
+worldward/: the Fulcrum Engine runtime and data (FulcrumEngine/), the official
+App host (WorldWard/) and the Catalog data (catalog/). Left out:
 the 512 MB Historical Grand Archive, reference documents and images, tests,
 evidence and saves. VENDOR.json records the exact source commits and a
 SHA-256 for every vendored file; the host checks them at startup.
@@ -19,14 +19,14 @@ from pathlib import Path, PurePosixPath
 
 APP = Path(__file__).resolve().parent.parent
 DEST = APP / 'worldward'
-ROOTS = ('fulcrum', 'app', 'catalog')
+ROOTS = ('FulcrumEngine', 'WorldWard', 'catalog')
 TOP_FILES = ('VERSION.json', 'COMPONENTS.json')
 SKIP_DIRS = {'tests', '__pycache__', 'results', 'historical_details', 'saves', 'trash', 'live', 'cache',
              'source_documents', 'provenance', 'qualification', 'evidence'}
 SKIP_SUFFIXES = {'.pdf', '.docx', '.zip', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.pyc', '.log',
                  '.tmp', '.bak', '.ps1', '.cmd', '.sha256', '.patch'}
 # The official host serves its own interface; keep it complete for debugging on 127.0.0.1.
-KEEP_ANY = ('app/static/',)
+KEEP_ANY = ('WorldWard/static/',)
 
 
 def wanted(relative):
@@ -37,7 +37,7 @@ def wanted(relative):
         return False
     if path.name.startswith('test_') and path.suffix == '.py':
         return False
-    if path.suffix.lower() == '.md' and not relative.startswith('fulcrum/catalog/campaigns/'):
+    if path.suffix.lower() == '.md' and not relative.startswith('FulcrumEngine/catalog/campaigns/'):
         return False
     return path.suffix.lower() not in SKIP_SUFFIXES and '.part' not in path.suffix
 

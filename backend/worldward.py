@@ -1,4 +1,4 @@
-"""WorldWard bridge: every gameplay decision comes from the official Fulcrum Engine host (IRGS_Web).
+"""WorldWard bridge: every gameplay decision comes from the official Fulcrum Engine host (worldward/WorldWard).
 
 This app keeps accounts, ownership, presentation extras (AI narration, suggestions, painting, voice)
 and housekeeping. It never resolves, schedules or invents a game outcome.

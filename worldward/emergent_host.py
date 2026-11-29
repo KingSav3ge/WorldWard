@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-ROOT = BASE / 'app'
+ROOT = BASE / 'WorldWard'
 
 
 def verify_vendor():
