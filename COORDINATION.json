@@ -54,46 +54,39 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "3ce1915b2ab389fe288c55316c1f5f260361b414",
+      "commit": "2563f9a2f84d06b3df7fbc03184a77455eb1f7a5",
       "deliverable": "component_update",
-      "scope": "launcher prefers a packaged runtime\\python (still 3.12+ probed); edition 3.5.2; not executed on Windows",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.2 join",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.3 join",
+      "scope": "restructure (fulcrum/, docs/), fresh-host launcher lifecycle, edition 3.5.3; launcher not executed on Windows",
       "checks": [
         {
-          "name": "Engine runtime suite and irgs verify at this launcher-only change",
+          "name": "Engine runtime suite 835 run, 834 pass, one policy skip; release verification",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "7ef54aba82d292f1a487e0253d8479abdc78dfda",
+      "commit": "cb02e47d011e2de38b136b767279efda728e4b9a",
       "deliverable": "component_update",
-      "scope": "finite portable Pre-Alpha source; no Alpha qualification",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.3 join",
+      "scope": "restructure (catalog/, docs/) keeping recorded identities; edition 3.5.3",
       "checks": [
         {
-          "name": "Exact source/edition/merge tree reviewed; actual main3.4.9",
-          "status": "passed"
-        },
-        {
-          "name": "7 structural tests passed;252-file Catalog integrity verified",
-          "status": "passed"
-        },
-        {
-          "name": "Two bounded baseline journeys passed/strictheld; incompatible App pin negative control rejected before journeys",
+          "name": "Catalog verification; tools/tests identical to main baseline",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "e87e968802fc72bc476f5b962342a97424175ddf",
+      "commit": "8326f20882bf4d11a454bf58882805607e1460a9",
       "deliverable": "component_update",
-      "scope": "Engine pin 3ce1915 and edition 3.5.2; no App source change",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.2 join",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.3 join",
+      "scope": "restructure (app/, docs/), legacy saves migration, idle host shutdown and page check-in, Engine/Catalog pins, edition 3.5.3",
       "checks": [
         {
-          "name": "App component verification with committed Engine pin",
+          "name": "App suite 290 run, 283 pass, 7 Windows-only skips; 168 DOM checks; component verification",
           "status": "passed"
         }
       ]
@@ -164,10 +157,10 @@
   },
   "user_direct_join": {
     "date": "2026-11-29",
-    "edition": "3.5.2",
-    "engine": "3ce1915b2ab389fe288c55316c1f5f260361b414",
-    "app": "e87e968802fc72bc476f5b962342a97424175ddf",
-    "catalog": "7ef54aba82d292f1a487e0253d8479abdc78dfda",
-    "note": "User-directed 3.5.2 join (packaged Windows Python); native Windows launch remains unexecuted."
+    "edition": "3.5.3",
+    "engine": "2563f9a2f84d06b3df7fbc03184a77455eb1f7a5",
+    "app": "8326f20882bf4d11a454bf58882805607e1460a9",
+    "catalog": "cb02e47d011e2de38b136b767279efda728e4b9a",
+    "note": "User-directed 3.5.3 restructure join; native Windows launch remains unexecuted."
   }
 }
