@@ -53,4 +53,4 @@ No public-domain or reuse permission is inferred for the proprietary game collec
 
 ## Qualification
 
-See [CENTURY_STARTS_VALIDATION.json](../docs/validation/CENTURY_STARTS_VALIDATION.json) for current executed checks, source identities, the integration base and evidence limits. These are synthetic temporary-save checks; no existing campaign was opened or migrated. Operation observation remains scoped evidence, not certification of every branch or historical realism.
+See [CENTURY_STARTS_VALIDATION.json](../CENTURY_STARTS_VALIDATION.json) for current executed checks, source identities, the integration base and evidence limits. These are synthetic temporary-save checks; no existing campaign was opened or migrated. Operation observation remains scoped evidence, not certification of every branch or historical realism.

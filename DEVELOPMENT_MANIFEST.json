@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.2",
+  "development_edition": "3.5.3",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -33,12 +33,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 976,
-      "sha256": "7f3ec7026c01ef80cff81d8b133874d49a79493a5c99cdbc2c831cc134e01c50"
+      "sha256": "402c5a21ab2c03da32690dafa84a9b7953485f8fe321dd293dc6cda302628551"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7279,
-      "sha256": "2264bd49ed4d2b19905219eefa078191a7181a7803cee70d0247a329b93e9220"
+      "bytes": 7224,
+      "sha256": "47df4ae3e0a71c21feff40548b645792b2400ed04b87efcffa1c0d2e3817d345"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -58,7 +58,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "08f01943fa332fe1ef707f9bf5b0012f16ac716bacf84cd3320ae4616d7cd322"
+      "sha256": "4a75cedf83683247deda74c9dacc26e5ce1209d2e186c8ffa392e66e0ec7c8c8"
     },
     {
       "path": "app/EMERGENT_INTERFACE_SOURCE.json",
@@ -77,13 +77,13 @@
     },
     {
       "path": "app/PROCESS_BRIDGE.md",
-      "bytes": 8773,
-      "sha256": "1eabde02c959c85263060445de453e7df8dae6d5ece90d3ebda076cb859b1018"
+      "bytes": 8789,
+      "sha256": "7e92a3c5e2bb6b567129da778a7aacd227a3808e88995a2be103776a9afd45f0"
     },
     {
       "path": "app/README.md",
-      "bytes": 27522,
-      "sha256": "c59e275fc0e69b83f2795fcc2a0dfb9ae8256ee3d91273cf08660c69c33024f7"
+      "bytes": 27527,
+      "sha256": "3b3e313c75da6d3107c612d1f576f26d563c22fdb19746c695b252f24cd15c20"
     },
     {
       "path": "app/Start-IRGS.cmd",
@@ -232,8 +232,8 @@
     },
     {
       "path": "app/release.json",
-      "bytes": 9809,
-      "sha256": "f5e9b8afa05364291d8aba0f0df66b35e168fd7d579cf4d3d9e4dc29626e016f"
+      "bytes": 9912,
+      "sha256": "ac0e088073460c120a61b243fd76a28bf62b5cae909decaf3df8e73390aac7cd"
     },
     {
       "path": "app/responses/README.md",
@@ -247,8 +247,8 @@
     },
     {
       "path": "app/server.py",
-      "bytes": 49946,
-      "sha256": "c8e74b8e7f64c305b89608e080f881a0eeb91bc4754916a8fd9f9a851b1257b2"
+      "bytes": 51752,
+      "sha256": "a5e2e48681dea8f5c94504d45fdb101327fc1f65022aab8d75e166c58b759a1d"
     },
     {
       "path": "app/start_preview.py",
@@ -257,8 +257,8 @@
     },
     {
       "path": "app/static/app.js",
-      "bytes": 146299,
-      "sha256": "e7ba0df75e08140736e4aebc9f793cc4491c9884be7d823f249acfacf1a5b205"
+      "bytes": 146869,
+      "sha256": "e93e36b42fa98679a255d19ea326ace5c308b47bda2df100cd0d3a3f03818ddb"
     },
     {
       "path": "app/static/catalogue.js",
@@ -412,8 +412,8 @@
     },
     {
       "path": "app/tests/test_campaign_portfolio.py",
-      "bytes": 9589,
-      "sha256": "bb5c61cfb46b12ff1184d61f179123d2ffc3bcc996573a76cd2010ab7e2aff18"
+      "bytes": 9599,
+      "sha256": "70a63b4fc23382fca3d290acabcec2d0bd6d738a363c376cb66a41228edb8052"
     },
     {
       "path": "app/tests/test_communication_bridge.py",
@@ -471,14 +471,19 @@
       "sha256": "075a628bc9d9bf575c8eb9325c7e3a17761a838f7d97ddd15e55ae69e500a29f"
     },
     {
+      "path": "app/tests/test_host_lifecycle.py",
+      "bytes": 2352,
+      "sha256": "2af7942be81fcde370ace6c30b1cd4777a2cfc0981282e46a308f3bffabc3112"
+    },
+    {
       "path": "app/tests/test_intent_bridge.py",
       "bytes": 13214,
       "sha256": "9bd9eb4549712e4b976a0c747938426735415798720f3ccc7092b1730bd8dcfc"
     },
     {
       "path": "app/tests/test_launcher.py",
-      "bytes": 5463,
-      "sha256": "24c186eaf1e587faab47b5da8abab02e515795011ae4b105c4890fc33233b060"
+      "bytes": 5438,
+      "sha256": "d72d1fc144d2130680756dd4aab8e51fa47f7f5c48c327309c88250fe82dfc7f"
     },
     {
       "path": "app/tests/test_operator_setup.py",
@@ -1752,13 +1757,13 @@
     },
     {
       "path": "catalog/player_start_evaluation.py",
-      "bytes": 11004,
-      "sha256": "51b1d236a4eb8fd0f723083e079a4e9b7701631cb62f761b68d463514f2c8644"
+      "bytes": 11061,
+      "sha256": "612bc2d659d556d5000383cced7fe34413d232c1771ec4efbd4574fe31c919b4"
     },
     {
       "path": "catalog/release.json",
       "bytes": 31305,
-      "sha256": "52cdc3e4917e0e10cd3d660c9be46705360ea24c367db3ff4fec965d2868d5cd"
+      "sha256": "4e061f270ec9b672edb8a979ae2e72b79bbe3abcf84a7df5bd27f039a025bd74"
     },
     {
       "path": "catalog/response_depot_compatibility.py",
@@ -1802,13 +1807,13 @@
     },
     {
       "path": "catalog/start_context_evaluation.py",
-      "bytes": 8714,
-      "sha256": "a548c47c50df3c22dffc47e239eb704774ed5433403747e5525a2f06b7e4d038"
+      "bytes": 8740,
+      "sha256": "12fb66d27abcd60d52fa3d7d35d62f5ef706ef5a3d9669cafef597474992a832"
     },
     {
       "path": "catalog/verify_catalog.py",
-      "bytes": 12325,
-      "sha256": "a9c6c51404acd05f8c711c2cd594685f13b39e498e4512e718c64e74bf6311a8"
+      "bytes": 12404,
+      "sha256": "e118a3a4669fd97bcb7eb677329ef8c0b24810a5b3ed710c9ba56b03ac11881f"
     },
     {
       "path": "catalog/world_authoring_examples.py",
@@ -1867,8 +1872,8 @@
     },
     {
       "path": "docs/CONTINUATION_STATUS.md",
-      "bytes": 43646,
-      "sha256": "8124d8613a09606e1bd0a8440b3e3b7cb4364fb2b63c6297e15a186fec887843"
+      "bytes": 43651,
+      "sha256": "f344e7165264951729759c45bc39db5c14dc34044b4e5e342bbecdd25f06b1f5"
     },
     {
       "path": "docs/COORDINATION.md",
@@ -1882,13 +1887,13 @@
     },
     {
       "path": "docs/DEVELOPMENT_LIST.md",
-      "bytes": 36962,
-      "sha256": "2e445b67b004148d53f1aed007bba78196e53b88066fe908b5981c7d30874cca"
+      "bytes": 36967,
+      "sha256": "9a5a7eb62f3b8c0e39a299efecdbc1b61132241dd7c51041b5ac090006e2caf7"
     },
     {
       "path": "docs/EMERGENT_HANDOFF.md",
       "bytes": 3975,
-      "sha256": "d4c7de3d2190c38afbb41669bddb3c263f32e742309bcadd05c0e5aab1917154"
+      "sha256": "051777fdb161e1d66c3fbb7181189112bed84a4734fba7ce2243596fa12492b6"
     },
     {
       "path": "docs/GRANT_PREREQUISITES_ADOPTION.md",
@@ -1907,8 +1912,8 @@
     },
     {
       "path": "docs/ROADMAP.md",
-      "bytes": 28433,
-      "sha256": "d9a79bf590e89f696c1be11c76238a1782881b53f809dbd23c941c3b0ea6962f"
+      "bytes": 28438,
+      "sha256": "07f1d382161743172df2f8c49175333909d0ddcbeb1e0232cf878f45e9da5b47"
     },
     {
       "path": "docs/SOLO_COMPLETION_PLAN.md",
@@ -2019,6 +2024,11 @@
       "path": "docs/releases/CHANGES_3_5_2.md",
       "bytes": 1027,
       "sha256": "4829fae7a9aac4bbe318930185801ed94e886574ce333c3a865c10170e9d45b5"
+    },
+    {
+      "path": "docs/releases/CHANGES_3_5_3.md",
+      "bytes": 1422,
+      "sha256": "a99bce85519f3f403871c4a110e067de30e18521648bf42b14ec7d6010340044"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",
@@ -2262,8 +2272,8 @@
     },
     {
       "path": "engine/CENTURY_STARTS_IMPLEMENTATION.md",
-      "bytes": 7539,
-      "sha256": "3293b715b75d11b6bbe7f4394b0982f4d72d44b141db6924a2882866197ea2ef"
+      "bytes": 7523,
+      "sha256": "5e4ebef08ce2b1cb3e42ce498b081adfe493ab41897ea2750cba3f093668a1bc"
     },
     {
       "path": "engine/COMMUNICATION_CAPABILITY_API.md",
@@ -2317,8 +2327,8 @@
     },
     {
       "path": "engine/CORE_CONSOLIDATION.md",
-      "bytes": 3318,
-      "sha256": "2a0c2c34a935291c0db317e3a40d0fb4283d5b9b6a2c00269330c9c56d7ccb18"
+      "bytes": 3305,
+      "sha256": "4f9786404dbd5d6b8f2906608b6544849f1b416eb33bd4d10405a8c2bb9e745d"
     },
     {
       "path": "engine/CREATOR_DURABILITY_CASES.md",
@@ -2777,8 +2787,8 @@
     },
     {
       "path": "fulcrum/Start-IRGS-3.3.ps1",
-      "bytes": 8542,
-      "sha256": "34edf7d284342cfcf0b9df1ab0ac7899ca8d10eaf5f1adfe8138abc06e7d8507"
+      "bytes": 10534,
+      "sha256": "ae3c5ac5ba63be6871bdaf004757fc2af5e78cbdd9d956057673b8e56a7efc34"
     },
     {
       "path": "fulcrum/build_release_3_3.py",
@@ -4063,7 +4073,7 @@
     {
       "path": "fulcrum/release.json",
       "bytes": 51131,
-      "sha256": "f7446cd3aed79f158cd5da1093621ed42653f3d44449c4d34ab112cf6dc59043"
+      "sha256": "0c4dcec97c29348267c77a2d8cd8d7239da3bf179fd4596d7c33ca72421ff477"
     },
     {
       "path": "fulcrum/results/completion_audit.json",
@@ -4907,8 +4917,8 @@
     },
     {
       "path": "provenance/century_of_conflict/README.md",
-      "bytes": 2364,
-      "sha256": "da95fa75dfc2f7251449766fe8941c8e2b6701b000d8130f062da2240f12e09e"
+      "bytes": 2348,
+      "sha256": "ceb3196a3f180f685da4bbe0f8de77cc693925f7f47974927c3cbf0ce8a75e66"
     },
     {
       "path": "provenance/century_of_conflict/Thorndike_Chapter_XXVII_OCR_reference.txt",
@@ -6137,8 +6147,8 @@
     },
     {
       "path": "tools/watch_component_qa.py",
-      "bytes": 9566,
-      "sha256": "bc945952fc449c469ab25b3a3c1fc63973b2f448883676a060ba7174716c7bc3"
+      "bytes": 9820,
+      "sha256": "4c03f6e73b17eb685355cea6f92eabd0da4839aa97e15a4de8bc58eceba07de8"
     }
   ]
 }

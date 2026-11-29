@@ -1,6 +1,6 @@
 # Century of Conflict — active integration and preserved submission
 
-The active 22 October continuation is documented in [the implementation record](../../engine/CENTURY_STARTS_IMPLEMENTATION.md), [historical review](HISTORICAL_REVIEW.md) and [current validation](../../docs/validation/CENTURY_STARTS_VALIDATION.json). It integrates the latest shared Core/Rise/Kira work and supplies all 37 starting references with optional bounded local play. The ten primary years and original 1415 snapshot remain intact.
+The active 22 October continuation is documented in [the implementation record](../../engine/CENTURY_STARTS_IMPLEMENTATION.md), [historical review](HISTORICAL_REVIEW.md) and [current validation](../../CENTURY_STARTS_VALIDATION.json). It integrates the latest shared Core/Rise/Kira work and supplies all 37 starting references with optional bounded local play. The ten primary years and original 1415 snapshot remain intact.
 
 The notes below describe the earlier preservation-only publication. Its paused status and limitations are historical evidence, not the current integration status. The preserved payloads remain unchanged.
 

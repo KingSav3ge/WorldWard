@@ -32,7 +32,10 @@ def extract(repo,commit,destination,prefixes=None):
    p=PurePosixPath(m.name)
    if p.is_absolute() or '..' in p.parts or '\\' in m.name or not(m.isfile() or m.isdir()):raise RuntimeError('Unsafe QA archive entry')
    if set(p.parts)&{'saves','trash','live','__pycache__','.git','.aws','.ssh','credentials'}:continue
-   if prefixes and not any(m.name==q or m.name.startswith(q+'/') for q in prefixes):raise RuntimeError('Component path escaped selected scope')
+   name=m.name.rstrip('/')
+   # A selected file such as docs/ROADMAP.md brings its parent folder entry; folders that only
+   # lead to a selected path are allowed, every file must still be inside the selected scope.
+   if prefixes and not any(name==q or name.startswith(q+'/') or (m.isdir() and q.startswith(name+'/')) for q in prefixes):raise RuntimeError('Component path escaped selected scope')
    target=destination.joinpath(*p.parts)
    if m.isdir():target.mkdir(parents=True,exist_ok=True)
    else:target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(archive.extractfile(m).read())

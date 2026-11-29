@@ -895,3 +895,13 @@ $('#export').onclick=()=>{if(!current||busy||loadingCampaign)return;const full=w
 if(typeof addEventListener==='function')addEventListener('hashchange',applyCurrentRoute);
 applyPreferences();syncControls();
 (async()=>{try{const campaigns=await refreshList();await loadFeatureNav({applyRoute:false});const previous=localStorage.getItem('irgs-active'),id=campaigns.find(campaign=>campaign.id===previous)?.id||campaigns[0]?.id;if(id)await openCampaign(id);else{view='home';render();}applyCurrentRoute();}catch(error){notice('Cannot connect to the IRGS host: '+error.message,true);$('#content').innerHTML='<div class="empty">Start the local server and reload this page.</div>';}})();
+
+// Keep the local host alive while this page is open; the launcher stops it about two
+// minutes after the last WorldWard page closes. If it has stopped, say how to restart.
+(function keepHostAlive(){
+  let stopped=false;
+  const ping=()=>fetch('/api/session/ping',{cache:'no-store'}).then(response=>{
+    if(stopped&&response.ok){stopped=false;notice('WorldWard is running again.');}
+  }).catch(()=>{if(!stopped){stopped=true;notice('WorldWard has stopped. Start it again with Start-IRGS.cmd, then reload this page.',true);}});
+  ping();setInterval(ping,20000);
+})();

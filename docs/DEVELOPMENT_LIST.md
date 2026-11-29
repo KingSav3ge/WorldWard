@@ -131,7 +131,7 @@ Stable DEV/C2 completion criteria remain applicable to their stated scope.
 The first readiness/context deliveries have been reviewed. Engine API 1 is
 published; App and Catalog adoption remain open. The coordinator fixed App
 module/test name collisions. Follow [COORDINATOR_WORK_ORDER.md](history/COORDINATOR_WORK_ORDER.md)
-and [the current review](../COORDINATOR_START_REVIEW_2026_10_26.md) before
+and [the current review](history/COORDINATOR_START_REVIEW_2026_10_26.md) before
 selecting work. Earlier records below retain their dated scope. Unified
 3.4.2 remains published; next joined release is 3.4.3 after qualification.
 

@@ -93,20 +93,18 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(paths, ['/api/catalog'])
         self.assertEqual(self.probe(server.server_port), 'Occupied')
 
-    def test_repeated_ready_launches_reuse_without_starting_process_or_browser(self):
+    def test_irgs_answering_listener_that_is_not_server_py_is_never_stopped(self):
+        # Every launch replaces an earlier WorldWard host, but only a process whose
+        # command line names server.py. This fixture answers as IRGS from the test
+        # runner itself, so the launcher must leave it running and refuse to start.
         server, paths = self.fixture(valid=True)
-        # Release verification itself is covered by activation. This fixture
-        # isolates reuse and forbids every process/browser launch explicitly.
         command = ('. ' + ps_quote(CANONICAL) + '; function Confirm-IrgsRelease {};' +
-                   "function Start-Process {throw 'Unexpected second host or browser'};" +
+                   "function Start-Process {throw 'Unexpected host or browser launch'};" +
                    'Start-IrgsWebsite -HostPort ' + str(server.server_port) + ' -OpenBrowser $false -WaitSeconds 2')
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(lambda _: self.powershell(command), range(2)))
-        for result in results:
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('Reusing the existing website', result.stdout)
-        self.assertEqual(len(paths), 8)
-
+        result = self.powershell(command)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Another application is using port', result.stdout + result.stderr)
+        self.assertEqual(self.probe(server.server_port), 'Ready')
 
 if __name__ == '__main__':
     unittest.main()

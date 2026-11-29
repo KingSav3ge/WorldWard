@@ -53,7 +53,7 @@ class CampaignPortfolioTests(unittest.TestCase):
             {'short_story': 18, 'curated': 9, 'full': 6, 'major': 6, 'grand': 4, 'simulation_system': 1})
         self.assertEqual(Counter(e['campaign_type'] for e in entries if e['slate'] == 'launch'),
             {'short_story': 18, 'curated': 6, 'full': 4, 'major': 2, 'grand': 1})
-        self.assertEqual(hashlib.sha256((CATALOG_ROOT.parent / portfolio['source']['path']).read_bytes()).hexdigest(),
+        self.assertEqual(hashlib.sha256((CATALOG_ROOT / portfolio['source']['path'].split('/', 1)[1]).read_bytes()).hexdigest(),
             portfolio['source']['sha256'])
         self.assertEqual([e['catalogue_id'] for e in entries if e['available_slice']], ['MC-01', 'CSS-01'])
         for e in entries:

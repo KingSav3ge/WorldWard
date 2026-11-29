@@ -287,4 +287,4 @@ text sizes. Quick adjustments keep keyboard focus on their control. Navigation,
 Character and Tools drawers close each other; choosing a destination focuses its
 content, while Escape returns to the drawer opener. Reading paper keeps Story
 labels and links legible without changing the campaign palette or world records.
-See [scope and checks](../INTERFACE_REFINEMENT.md).
+See [scope and checks](../docs/INTERFACE_REFINEMENT.md).

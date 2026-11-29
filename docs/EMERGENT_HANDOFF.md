@@ -6,7 +6,7 @@ internal initiative and remains in technical paths, schemas and saves.
 
 ## Where the code is
 
-`main` in all four repositories is the current state (edition 3.5.2). The
+`main` in all four repositories is the current state (edition 3.5.3). The
 Emergent app vendors the host in `fulcrum/WorldWard` (see its `VENDOR.json`);
 refresh it with `python3 scripts/vendor_fulcrum.py /path/to/WorldWard`.
 
@@ -42,7 +42,7 @@ refresh it with `python3 scripts/vendor_fulcrum.py /path/to/WorldWard`.
 - Component ownership: Engine work in Fulcrum-Engine, interface and host work in
   WORLDWARD-APP-WEB (`IRGS_Web/`), campaign data in WorldWard-Catalog. WorldWard
   joins exact reviewed commits; every joined `main` publication increments the
-  edition (next after 3.5.2 is 3.5.3).
+  edition (next after 3.5.3 is 3.5.4).
 - Preserve technical paths, schema and fixture IDs, original archives, saves
   and settings. Never commit keys, saves or personal configuration.
 - No external deployment. The earlier Vercel source-transfer denial stands; do

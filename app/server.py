@@ -9,6 +9,7 @@ import secrets
 import sqlite3
 import sys
 import threading
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -363,12 +364,38 @@ class Store:
         return result
 
 
+def migrate_legacy_folders():
+    """3.5.3 renamed IRGS_Web to app. A git update leaves untracked saves and settings
+    in the old folder, so move them once, never overwriting anything already here."""
+    legacy = ROOT.parent / 'IRGS_Web'
+    for name in ('saves', 'cache'):
+        old, new = legacy / name, ROOT / name
+        if old.is_dir() and not old.is_symlink() and not new.exists():
+            old.rename(new)
+
+
+def start_idle_watch(server, seconds, poll=2.0):
+    """Stop the host when no request has arrived for `seconds` (pages ping every 20 s)."""
+    def watch():
+        while True:
+            time.sleep(poll)
+            if time.monotonic() - server.last_activity > seconds:
+                print('No WorldWard page for a while; stopping the host.', flush=True)
+                server.shutdown()
+                return
+    thread = threading.Thread(target=watch, daemon=True)
+    thread.start()
+    return thread
+
+
 def make_server(port=8765, folder=None, *, reference_library=None, reference_error=None,
                 reference_config=None, reference_manifest=None, reference_manifest_pin=None,
                 reference_cache=None, solo_configuration=None, operator_config_path=None):
     references = HistoricalReferences(config=reference_config, manifest=reference_manifest,
         manifest_pin=reference_manifest_pin, cache=reference_cache,
         library=reference_library, error=reference_error)
+    if folder is None:
+        migrate_legacy_folders()
     store = Store(folder or ROOT / 'saves')
     configuration_error = False
     if operator_config_path is not None:
@@ -400,6 +427,11 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
     build = running_build()
 
     class Handler(BaseHTTPRequestHandler):
+        def handle_one_request(self):
+            # Any request counts as WorldWard being in use (see --exit-when-idle).
+            self.server.last_activity = time.monotonic()
+            return super().handle_one_request()
+
         def reply(self, status, data, content_type='application/json'):
             raw = json.dumps(data, ensure_ascii=False).encode() if content_type == 'application/json' else data
             self.send_response(status)
@@ -431,6 +463,8 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
             path = urlparse(self.path).path
             query = parse_qs(urlparse(self.path).query)
             mode=query.get('mode',['player'])[0]
+            if path == '/api/session/ping':
+                return self.reply(200, {'ok': True})
             try:
                 if path == '/api/creator/drafts/options':
                     self.creator(mode)
@@ -733,6 +767,7 @@ def make_server(port=8765, folder=None, *, reference_library=None, reference_err
                 self.reply(503, {'error':'The save could not be persisted. Recover the request result or retry with the same request identity.'})
 
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    server.last_activity = time.monotonic()
     original_close = server.server_close
     def close():
         solo.close()
@@ -749,6 +784,8 @@ if __name__ == '__main__':
     parser.add_argument('--reference-config', type=Path, default=ROOT / 'cache/reference_sources.json')
     parser.add_argument('--operator-config', type=Path, default=os.environ.get('IRGS_OPERATOR_CONFIG'))
     parser.add_argument('--check-operator-config', action='store_true')
+    parser.add_argument('--exit-when-idle', type=int, metavar='SECONDS',
+                        help='stop when no WorldWard page has made a request for this long (30-86400)')
     args = parser.parse_args()
     if args.check_operator_config:
         try:
@@ -767,7 +804,13 @@ if __name__ == '__main__':
     verify_catalog()
     server = make_server(args.port, reference_config=args.reference_config, operator_config_path=args.operator_config)
     print(f'IRGS ready at http://127.0.0.1:{server.server_port}', flush=True)
+    if args.exit_when_idle is not None:
+        if not 30 <= args.exit_when_idle <= 86400:
+            raise SystemExit('--exit-when-idle must be between 30 and 86400 seconds')
+        start_idle_watch(server, args.exit_when_idle)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
+        pass
+    finally:
         server.server_close()
