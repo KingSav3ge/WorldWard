@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.1",
+  "development_edition": "3.5.2",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -21,8 +21,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 178,
-      "sha256": "7cd8fea9f640d41a34340a68ba8887214cac5d1c1aacd3e1cd1f49c45f18c66d"
+      "bytes": 272,
+      "sha256": "4efb551ccf489ab9e92e7d5fbcd5790aff8fc9986f23fedafea07c2049b94a30"
     },
     {
       "path": "A4_OPERATOR_INTENT_DELIVERY.md",
@@ -160,6 +160,11 @@
       "sha256": "a8abf7ff92fbbad149fcc0e6ab9459dde25cc0640b68d5848e259e6763a02fd3"
     },
     {
+      "path": "CHANGES_3_5_2.md",
+      "bytes": 1027,
+      "sha256": "4829fae7a9aac4bbe318930185801ed94e886574ce333c3a865c10170e9d45b5"
+    },
+    {
       "path": "CHAT_CONTINUATION.md",
       "bytes": 4582,
       "sha256": "8ddd0cb23ccc4147a16d00fc4093636f6228219c080fe0f76cd876ee438341b2"
@@ -182,7 +187,7 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 976,
-      "sha256": "3755e80d50ed09c6d6bab0717a0f01a2657bcea817460728391b1d9ac5b4e414"
+      "sha256": "7f3ec7026c01ef80cff81d8b133874d49a79493a5c99cdbc2c831cc134e01c50"
     },
     {
       "path": "COMPONENT_PUBLISH_VALIDATION.json",
@@ -206,8 +211,8 @@
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7681,
-      "sha256": "56a6bfe71eb9e157920a71ff7b4437c3ebff0120cbddcbb829a943252c16d9a2"
+      "bytes": 7279,
+      "sha256": "2264bd49ed4d2b19905219eefa078191a7181a7803cee70d0247a329b93e9220"
     },
     {
       "path": "COORDINATION.md",
@@ -277,7 +282,7 @@
     {
       "path": "EMERGENT_HANDOFF.md",
       "bytes": 3975,
-      "sha256": "8a707c2b46c97331e26a2177cddc215c3309f746a8f1f1d2faf6940ab889455a"
+      "sha256": "d4c7de3d2190c38afbb41669bddb3c263f32e742309bcadd05c0e5aab1917154"
     },
     {
       "path": "GRANT_PREREQUISITES_ADOPTION.md",
@@ -346,8 +351,8 @@
     },
     {
       "path": "IRGS_3_3/Start-IRGS-3.3.ps1",
-      "bytes": 7900,
-      "sha256": "2a3587331a7443acd2b2d6168712400a14d05a4eef6dd29f1437f0aa7b604e72"
+      "bytes": 8548,
+      "sha256": "ca81ac7d220edbb16d2ff3ded7cb90911f1038d75f29e12451e97ae4ebc75eee"
     },
     {
       "path": "IRGS_3_3/build_release_3_3.py",
@@ -1632,7 +1637,7 @@
     {
       "path": "IRGS_3_3/release.json",
       "bytes": 51131,
-      "sha256": "46935a2eb7378649205e27ed08013d04eb4e666f418499a73578be6e23c0b94f"
+      "sha256": "f7446cd3aed79f158cd5da1093621ed42653f3d44449c4d34ab112cf6dc59043"
     },
     {
       "path": "IRGS_3_3/results/completion_audit.json",
@@ -4237,7 +4242,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "bf4500d65fbe21f1420eabbdd53530705d7957abf71b0257aac41a3c87154a31"
+      "sha256": "08f01943fa332fe1ef707f9bf5b0012f16ac716bacf84cd3320ae4616d7cd322"
     },
     {
       "path": "VERSION_POLICY.md",
@@ -5895,6 +5900,11 @@
       "sha256": "82c86d47af6f3a4a4ebb10fd198913ec6cb221bdf2a2bafd6751af0e48384474"
     },
     {
+      "path": "tools/fetch_windows_python.cmd",
+      "bytes": 2144,
+      "sha256": "20be845c5597fa79aba0648b7f34f9d999a813d264ddc15e270d4f8b6d576f5c"
+    },
+    {
       "path": "tools/inspect_start_adoption.py",
       "bytes": 15726,
       "sha256": "f08ae75f2861384fdeaf9b02751985f02da251446434975504b0e9fab61c419e"
@@ -5908,6 +5918,11 @@
       "path": "tools/package_development.py",
       "bytes": 2371,
       "sha256": "fc42f2d32f6d27281f6977855a0004e0b526d05978ef3054f576d6a45270d8c7"
+    },
+    {
+      "path": "tools/package_windows.py",
+      "bytes": 3898,
+      "sha256": "b0397597cc139b15b861a6010a0f368f2881ed42a7dbcf465d16300fe2a7ee02"
     },
     {
       "path": "tools/qa_irgs.py",
@@ -6088,6 +6103,11 @@
       "path": "tools/tests/test_operation_coverage.py",
       "bytes": 8188,
       "sha256": "49c2d28dce28a335ab835350482ba8a484e0cdba5defbfecf9fdedd166ab7a73"
+    },
+    {
+      "path": "tools/tests/test_package_windows.py",
+      "bytes": 764,
+      "sha256": "72f638a5bbebb43c07fdff5007d97bbfb3d81404cc3ae8cbe4d8031f77380103"
     },
     {
       "path": "tools/tests/test_reference_attachment.py",

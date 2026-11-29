@@ -54,17 +54,13 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "e7987ad3a688481f1ca16ad1e11306b8b8272b29",
+      "commit": "3ce1915b2ab389fe288c55316c1f5f260361b414",
       "deliverable": "component_update",
-      "scope": "rise-needs-2 steward inspection and ford crossing (A4-G06, A4-G07), Creator quay-deadline drafts, edition 3.5.1; no Alpha qualification",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-28 for the 3.5.1 join",
+      "scope": "launcher prefers a packaged runtime\\python (still 3.12+ probed); edition 3.5.2; not executed on Windows",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.2 join",
       "checks": [
         {
-          "name": "Engine runtime suite: 835 run, 834 pass, one private-save policy skip",
-          "status": "passed"
-        },
-        {
-          "name": "qualify_shared_systems 35/35; irgs verify and component integrity verified",
+          "name": "Engine runtime suite and irgs verify at this launcher-only change",
           "status": "passed"
         }
       ]
@@ -91,15 +87,11 @@
     },
     "app": {
       "status": "approved",
-      "commit": "44c5c0d4f9bb42e00437d85f96c67b3e91183247",
+      "commit": "e87e968802fc72bc476f5b962342a97424175ddf",
       "deliverable": "component_update",
-      "scope": "rise-needs-2 at Rise setup, Creator needs and quay-deadline options, Engine pin e7987ad, edition 3.5.1; no Alpha qualification",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-28 for the 3.5.1 join",
+      "scope": "Engine pin 3ce1915 and edition 3.5.2; no App source change",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.2 join",
       "checks": [
-        {
-          "name": "App suite against Engine e7987ad: 288 run, 281 pass, 7 Windows-only skips; 168 DOM checks",
-          "status": "passed"
-        },
         {
           "name": "App component verification with committed Engine pin",
           "status": "passed"
@@ -171,11 +163,11 @@
     "strict_sustained_consumer": "2 passed; held, G10 unqualified"
   },
   "user_direct_join": {
-    "date": "2026-11-28",
-    "edition": "3.5.1",
-    "engine": "e7987ad3a688481f1ca16ad1e11306b8b8272b29",
-    "app": "44c5c0d4f9bb42e00437d85f96c67b3e91183247",
+    "date": "2026-11-29",
+    "edition": "3.5.2",
+    "engine": "3ce1915b2ab389fe288c55316c1f5f260361b414",
+    "app": "e87e968802fc72bc476f5b962342a97424175ddf",
     "catalog": "7ef54aba82d292f1a487e0253d8479abdc78dfda",
-    "note": "User-directed 3.5.1 join; native Windows and live-provider checks remain outstanding."
+    "note": "User-directed 3.5.2 join (packaged Windows Python); native Windows launch remains unexecuted."
   }
 }

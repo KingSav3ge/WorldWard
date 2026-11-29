@@ -13,3 +13,5 @@ node_modules/
 .env.*
 *.pem
 *.key
+# Packaged Windows Python (tools/fetch_windows_python.cmd, tools/package_windows.py)
+runtime/
