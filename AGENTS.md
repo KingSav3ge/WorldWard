@@ -13,8 +13,10 @@ material; they do not by themselves authorize changes to selected rules.
   developed in `KingSav3ge/WORLDWARD-APP-WEB`, which pins the Engine and Catalog
   as the `Engine/` and `Catalog/` submodules. Catalogue data and designs
   (`catalog/`) are developed in `KingSav3ge/WorldWard-Catalog`.
-- The `Emergent` branch of this repository holds the separate Emergent interface
-  project; it vendors a verified copy of this joined release.
+- The WorldWard web app (FastAPI and React) is developed by Emergent on the
+  `Emergent` branch and brought into `Emergent/` in `main` after review. It runs a
+  verified copy of this joined release; never commit that copy (`Emergent/worldward/`)
+  or any key, password or `.env` file.
 - Never keep a second editable copy of a component tree. Join with
   `tools/sync_components.py`, which refuses any component set that the user has
   not approved in `COORDINATION.json`, and any App whose pins differ.

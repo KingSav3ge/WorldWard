@@ -32,6 +32,7 @@ never part of the source or any package.
 | `FulcrumEngine/` | The Fulcrum Engine: Core runtime, world data, campaigns, tests | [Fulcrum-Engine](https://github.com/KingSav3ge/Fulcrum-Engine) |
 | `WorldWard/` | The WorldWard app: local host, interface, saves, tests | [WORLDWARD-APP-WEB](https://github.com/KingSav3ge/WORLDWARD-APP-WEB) |
 | `catalog/` | Campaign catalogue data and designs | [WorldWard-Catalog](https://github.com/KingSav3ge/WorldWard-Catalog) |
+| `Emergent/` | The WorldWard web app (FastAPI and React): accounts, Library, store | the `Emergent` branch of this repository |
 | `docs/` | Plans, policies, engine API documents (`docs/engine/`) and release notes | this repository and the Engine |
 | `tools/` | Joining, verification, packaging and browser qualification | this repository |
 
