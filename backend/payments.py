@@ -16,6 +16,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 from db import db, now_iso
+from billing_rules import charge_refund_status, plan_active
 import auth
 from seed_data import STORE_ITEMS
 
@@ -114,7 +115,7 @@ async def create_checkout(body: CheckoutIn, user: dict = Depends(auth.get_curren
         raise HTTPException(status_code=400, detail="Choose 1, 2, 4, 6, 9 or 12 months")
     if not body.gift:
         owned = await db.entitlements.find_one({"user_id": user["user_id"], "item_id": item["id"]}, {"_id": 0})
-        if owned and (not owned.get("expires_at") or datetime.fromisoformat(owned["expires_at"]) > datetime.now(timezone.utc)):
+        if plan_active(owned):  # includes banked gift days
             raise HTTPException(status_code=400, detail="You already own this")
     months = body.months if body.gift and item["kind"] == "subscription" else None
     price = gift_price(item, months) if months else item["price"]
@@ -199,10 +200,13 @@ async def _fulfil(session) -> None:
         expires = datetime.fromtimestamp(end, tz=timezone.utc).isoformat()
     elif item["kind"] == "subscription":
         expires = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() + 31 * 86400, tz=timezone.utc).isoformat()
+    cur = await db.entitlements.find_one({"user_id": res["user_id"], "item_id": item["id"]}, {"_id": 0})
+    # Banked gift days belong to this subscription; a new purchase starts after they were used.
+    same_sub = bool(cur) and cur.get("subscription_id") == s.get("subscription")
     await db.entitlements.update_one({"user_id": res["user_id"], "item_id": item["id"]}, {"$set": {
         "kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"], "order_id": s["id"],
         "provider": "stripe", "subscription_id": s.get("subscription"), "granted_at": now_iso(), "expires_at": expires,
-        "cancelled": False}}, upsert=True)
+        "cancelled": False, "revoked": False, **({} if same_sub else {"gift_days": 0, "gift_codes": []})}}, upsert=True)
     await db.orders.insert_one({"order_id": s["id"], "user_id": res["user_id"], "item_id": item["id"], "title": item["title"],
                                 "provider": "stripe", "currency": "USD", "amount": (s.get("amount_total") or 0) / 100,
                                 "status": "paid", "mocked": False, "created_at": now_iso()})
@@ -226,6 +230,20 @@ async def payment_status(session_id: str):
     gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0, "gift_code": 1}) if rec.get("gift") else None
     return {"session_id": session_id, "status": rec["status"], "payment_status": rec["payment_status"], "title": rec.get("title"),
             "gift_code": (gift or {}).get("gift_code")}
+
+
+async def reconcile_partial_refunds() -> int:
+    """Correct purchases an earlier webhook marked 'refunded' although only part was refunded."""
+    fixed = 0
+    async for t in db.payment_transactions.find({"payment_status": "refunded", "refunded_amount": {"$gt": 0}}, {"_id": 0}):
+        price = t.get("amount_total") if t.get("amount_total") is not None else t.get("amount", 0)
+        if price and t["refunded_amount"] < price:
+            await db.payment_transactions.update_one({"session_id": t["session_id"], "payment_status": "refunded"},
+                                                     {"$set": {"payment_status": "partially_refunded"}})
+            fixed += 1
+    if fixed:
+        logger.info(f"Corrected {fixed} partially refunded purchase(s)")
+    return fixed
 
 
 async def _webhook_secret() -> str:
@@ -261,7 +279,13 @@ async def stripe_webhook(request: Request):
             "charges_enabled": obj.get("charges_enabled"), "payouts_enabled": obj.get("payouts_enabled"),
             "details_submitted": obj.get("details_submitted"), "updated_at": now_iso()}})
     elif t == "charge.refunded":
-        await db.payment_transactions.update_one({"payment_intent_id": obj.get("payment_intent")}, {"$set": {"status": "refunded", "payment_status": "refunded"}})
+        # A partial refund must stay partial: compare what Stripe refunded with the charge.
+        status, refunded = charge_refund_status(obj.get("amount") or 0, obj.get("amount_refunded") or 0, obj.get("refunded"))
+        tx = await db.payment_transactions.find_one({"payment_intent_id": obj.get("payment_intent")}, {"_id": 0, "session_id": 1})
+        await db.payment_transactions.update_one({"payment_intent_id": obj.get("payment_intent")}, {"$set": {
+            "status": "refunded", "payment_status": status, "refunded_amount": refunded}})
+        if tx:
+            await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": "refunded", "refunded_amount": refunded}})
     return {"received": True}
 
 
@@ -295,9 +319,9 @@ def _register_webhook(url: str, events: list):
 
 @router.get("/billing/summary")
 async def billing_summary(user: dict = Depends(auth.get_current_user)):
-    tx = await db.payment_transactions.find({"user_id": user["user_id"], "payment_status": {"$in": ["paid", "refunded"]}},
+    tx = await db.payment_transactions.find({"user_id": user["user_id"], "payment_status": {"$in": ["paid", "refunded", "partially_refunded"]}},
                                             {"_id": 0, "session_id": 1, "title": 1, "amount_total": 1, "tax": 1, "mode": 1,
-                                             "payment_status": 1, "created_at": 1}).sort("created_at", -1).to_list(100)
+                                             "payment_status": 1, "refunded_amount": 1, "created_at": 1}).sort("created_at", -1).to_list(100)
     invoices = []
     cust = await db.stripe_customers.find_one({"user_id": user["user_id"], "mode": MODE}, {"_id": 0})
     if cust and _full_account():

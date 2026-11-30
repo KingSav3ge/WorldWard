@@ -69,9 +69,9 @@ export default function RiseSetup() {
   );
   const needs = (
     <div className="flex items-start gap-3 border border-line p-4" data-testid="rise-needs-toggle-row">
-      <Switch checked={d.needs_profile === "rise-needs-1"} onCheckedChange={(v) => setD({ ...d, needs_profile: v ? "rise-needs-1" : "" })} data-testid="rise-needs-switch" />
-      <div><p className="text-parchment">Ordinary needs (new in 3.5.0)</p>
-        <p className="text-xs text-dust">Unfed people cannot work until fed; four hours of work requires rest; Steward Elin may lend grain after a shortfall in return for footpath upkeep. Adds: feed household, rest, request relief, path upkeep.</p></div>
+      <Switch checked={d.needs_profile === "rise-needs-2"} onCheckedChange={(v) => setD({ ...d, needs_profile: v ? "rise-needs-2" : "" })} data-testid="rise-needs-switch" />
+      <div><p className="text-parchment">Ordinary needs (updated in 3.5.1)</p>
+        <p className="text-xs text-dust">Unfed people cannot work until fed; four hours of work requires rest; Steward Elin may lend grain after a shortfall in return for footpath upkeep. She checks every day: upkeep overdue by two days suspends shelter building until it is done. A timber bundle carried across the ford counts as an hour of upkeep, but hungry or tired you may lose it. Adds: feed household, rest, request relief, path upkeep, carry timber across the ford.</p></div>
     </div>
   );
   const groups = [

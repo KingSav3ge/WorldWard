@@ -1,62 +1,57 @@
-# WorldWard on the Fulcrum Engine (3.5.0)
+# WorldWard: move to the latest main and adopt Claude's handoff
 
-The current IRGS app keeps its look, accounts, library, Chronicle and store, but every gameplay decision moves to the official WorldWard Fulcrum Engine (3.5.0 Pre-Alpha). The app presents the engine's choices and results, and AI only narrates and suggests.
+The WorldWard app keeps its accounts, Library, play surface, Chronicle, Store, Stripe payments, gifts, refunds, creator payouts and animated moments. Its game engine is replaced with the newest official WorldWard release from the `main` branch, and the app is brought in line with the new work Claude has written for Emergent.
 
 ## Who it's for
-- The owner (T!DEMARCH Studios), who plays and develops WorldWard privately in the Emergent preview.
-- Invited testers who sign in to the same preview to try the official engine with the Emergent interface.
+- The owner (T!DEMARCH Studios), who develops and plays WorldWard in the Emergent preview.
+- Invited testers, who sign in to the preview to try the newest engine.
+- Creators, who are paid through Stripe for store items assigned to them.
 
 ## Core features and experience
-- **Official engine decides everything.** Every action is a listed attempt. The player reviews it, then confirms or withdraws it. Only the engine's result is recorded. Rejected attempts change nothing.
-- **Playable starts come from the engine.** These are the 1415 Hundred Years' War starts (Henry V, John, the observation start, the courier opening and the quay openings, including the new 180-second **quay-deadline** opening) and the fictional **Rise** founding slice.
-- **Rise needs profile (new in 3.5.0).** At Rise setup the player can turn on hunger and fatigue, Steward Elin's limited grain relief and its footpath-upkeep duty. This adds four actions: feed household, rest, request relief and path upkeep.
-- **Character and start setup.** This keeps Quick / Guided / Detailed creation, mapped onto the engine's own setup choices. The player sees the start-mode review before play begins.
-- **Speech and offers.** Speak, Offer, Counteroffer, Accept, Decline and Withdraw appear when the engine allows them. Spoken words are shown as testimony. An offer never counts as consent or a transfer until the engine records one.
-- **AI narration and suggestions.** AI rewrites the engine's committed result as readable prose, labelled as narration. It can also suggest one of the listed actions, which the player still reviews. AI never commits or invents an outcome.
-- **One continuous story surface.** Entries read from oldest to newest, with the current choices and the editable response form below the newest entry. Drafts survive a reload.
-- **Saves.** Saves use the engine's own save and restore, including recovery of the original result after a lost reply. Archive and Trash stay as campaign housekeeping.
-- **Chronicle and Storybook.** These are built only from engine-committed results. Share links still work, inside the preview.
-- **Library.** It shows the playable starts, the 44 concept previews and the 37 dated Century references, with the wishlist. Concepts are clearly marked as not playable.
-- **Kept as they are.** Accounts (Google and email/password, admin login), the store with SIMULATED checkout, voice read-aloud of narration, portrait and scene painting.
+- **Newest engine from main.** The app runs the latest WorldWard release from `KingSav3ge/WorldWard` main, and it picks up the newest main every time the app restarts. The app's screen shows the engine edition it is running.
+- **Claude's handoff is the guide.** The handoff notes in the repository decide what changes in the app. Examples include new playable starts, new actions or rules, new setup choices, and any wording or labels the engine requires. Existing screens adapt to show them. The engine still makes every game decision; the app adds no rules of its own.
+- **Fresh start.** All existing test campaigns, their results, narrations, paintings, clips and storybook links are cleared. Play starts again on the new version.
+- **Everything else stays.** Accounts, the Library with concepts and wishlist, Quick/Guided/Detailed setup, review-before-confirm play, AI narration and suggestions, read-aloud, painting, animated moments, the Chronicle, storybooks, the Store, Stripe checkout, the Narrator Plan, Billing, gifts, refunds, creator payouts with statements, and the mobile menu.
+- **Fixes from the last test round:**
+  - A partial refund stays marked "partially refunded" when Stripe confirms it.
+  - Partially refunded purchases still appear on the Billing page.
+  - A gifted Narrator Plan is labelled as a gift, not "simulated".
+  - When a friend who already pays for the Narrator Plan claims a gifted plan, the gift months start after their paid period ends.
 
 ## User flow
-1. Sign in.
-2. In the Library, pick a playable start (a 1415 opening or Rise).
-3. Choose Quick, Guided or Detailed setup. For Rise, optionally turn on the needs profile.
-4. Review the start and confirm it. The opening scene appears.
-5. Pick a listed action, or ask AI for a suggestion. Review the attempt, then confirm or withdraw it.
-6. Read the engine's result, with optional AI narration and read-aloud.
-7. Save, restore, archive or trash campaigns. Read the Chronicle, or share a Storybook link.
+1. Sign in. The Library shows the starts the new engine offers.
+2. Pick a start and choose Quick, Guided or Detailed setup. Review the start the engine describes, then confirm it.
+3. Play by picking listed actions or asking AI for a suggestion. Review each attempt, then confirm or withdraw it.
+4. Read the engine's result, with optional AI narration, read-aloud, a painting or an animated clip.
+5. Manage campaigns, read the Chronicle, or share a storybook.
+6. Buy, gift or subscribe in the Store. Manage payments on the Billing page; creators manage payouts on the Creator page.
 
 ## UI/UX feel
-- The current "Oxblood & Bone" ledger look stays, along with the genre skins (manuscript for 1415, and a settlement look for Rise).
-- Status labels are always visible: "Engine result", "AI narration", "Testimony", "Proposed (not yet accepted)". Engine fact and AI prose are never mixed.
-- Review is always a calm, explicit step before anything is committed.
+- The "Oxblood & Bone" ledger look stays, along with the genre skins. Any new start gets a fitting existing skin.
+- Engine facts, AI narration, testimony and proposed offers stay clearly labelled and separate.
+- Reviewing an attempt is always a calm, explicit step before anything is committed.
 
 ## Implementation phases
-**Phase 1: MVP, built now**
-- Run the official Fulcrum Engine 3.5.0 host behind the app as the only source of gameplay decisions.
-- Turn off and remove this app's own simulation: its intent and timing rules, Living Characters, Let time pass and the condition rules.
-- Connect the Library, setup, play, saves, Chronicle and Storybook to the engine. This includes the Rise needs profile and the quay-deadline opening.
-- AI narration of committed results, and AI suggestions limited to listed actions, both clearly labelled.
-- Clear all existing campaigns, characters and saves made on the old engine.
-- Preview only: no public deployment.
+**Phase 1 (built now)**
+- Pull the latest WorldWard main and follow its Emergent handoff notes.
+- Run the new engine as the only source of game decisions, refreshing to the newest main on each restart.
+- Adapt the Library, setup, play, Chronicle and storybook to whatever the new release adds or changes.
+- Clear all old test campaigns and their media.
+- Fix the four refund and gift issues listed above.
+- Re-test the whole app on the new engine.
 
-**Phase 2: integrations**
-- Stripe checkout (alongside or instead of the simulated providers), AI video moments, richer voices, more image-model choices, and the upgrade to the newer Emergent sign-in.
+**Phase 2**
+- Richer narrator voices, more image-model choices and the upgrade to the newer Emergent sign-in.
+- Take live payments once Stripe activates the account, with Stripe calculating tax at checkout.
 
-**Phase 3: growth**
-- Creator / World Builder preview using the engine's authoring contracts.
-- More engine content as new editions are published, for example 3.5.1.
-- Marketplace and admin AI-network console.
+**Phase 3**
+- A Creator Workshop / World Builder using the engine's authoring tools, so creators can publish campaigns and be paid automatically.
+- Marketplace and the admin AI-network console.
 
 ## Assumptions
-- The engine is pinned to the handoff branch `claude/laughing-brown-pkbs04`: Engine `4b94ec7`, App `e1c8275`, Catalog `7ef54ab`. It moves to `main` once those pull requests merge.
-- Only starts the engine actually supports are playable. This app's invented campaigns (Rome, Eldoria, Meridian) are removed from play.
-- Living Characters and "Let time pass" are removed, because they are this app's own mechanics. Time passes only through engine actions such as travel, with pause and resume.
-- The engine's rules, wording and save format are left unchanged. The app layer adds no new mechanics.
-- Accounts, store, wishlist, voice and painting stay on this app's side, because they make no gameplay decisions.
-- Painting and voice only use engine-committed text. AI narration and suggestions use the existing Universal Key.
-- Each signed-in user's campaigns are private to that user.
-- The store stays SIMULATED. Premium flags are kept, but no current playable start is behind a paywall.
-- No keys, saves or personal settings are committed to the WorldWard repositories, and nothing is published outside the preview.
+- `KingSav3ge/WorldWard` main is the single source of truth. If the handoff notes conflict with how the app works today, the handoff notes win, except for accounts, payments and privacy.
+- Always pulling the newest main means an untested engine change can reach the preview after a restart. If the newest main fails its own integrity checks at startup, the app keeps running the last version that started correctly and says so on screen.
+- Clearing campaigns also removes their narrations, paintings, clips and shared storybook links. Accounts, purchases, gifts, wishlists and creator settings are kept.
+- Stripe stays in test mode in the preview, with your live key saved for publishing. Tax calculation stays off until Stripe Tax is set up in your Stripe Dashboard.
+- PayPal, Paystack, Razorpay and ElevenLabs stay simulated.
+- Nothing is written back to the WorldWard repositories and nothing is published outside the preview.

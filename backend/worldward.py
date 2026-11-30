@@ -1,4 +1,4 @@
-"""WorldWard bridge: every gameplay decision comes from the official Fulcrum Engine host (IRGS_Web).
+"""WorldWard bridge: every gameplay decision comes from the official Fulcrum Engine host (worldward/WorldWard).
 
 This app keeps accounts, ownership, presentation extras (AI narration, suggestions, painting, voice)
 and housekeeping. It never resolves, schedules or invents a game outcome.
@@ -42,6 +42,32 @@ async def _probe() -> Optional[dict]:
             return r.json() if r.status_code == 200 else None
     except httpx.HTTPError:
         return None
+
+
+REFRESH_STATUS = Path(SAVES).parent / "refresh_status.json"
+
+
+async def refresh_engine():
+    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts."""
+    try:
+        await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/refresh_worldward.sh"], timeout=900)
+    except Exception as e:
+        logger.error(f"engine refresh failed: {e}")
+    st = refresh_status()
+    if st.get("state") == "updated":
+        subprocess.run(["pkill", "-f", "emergent_host.py"])
+        _state["token"] = _state["library"] = None
+        await asyncio.sleep(2)
+        logger.info(f"Engine updated to main {st.get('detail')}")
+    await ensure_host()
+
+
+def refresh_status() -> dict:
+    import json
+    try:
+        return json.loads(REFRESH_STATUS.read_text())
+    except (OSError, ValueError):
+        return {}
 
 
 async def ensure_host():
@@ -179,13 +205,13 @@ class RiseCreateIn(BaseModel):
 @router.get("/status")
 async def status():
     await _token()
-    return {"ready": True, "build": _state.get("build")}
+    return {"ready": True, "build": _state.get("build"), "refresh": refresh_status()}
 
 
 @router.get("/library")
 async def library(user: dict = Depends(auth.get_current_user)):
     lib = await _library()
-    return {**lib, "build": _state.get("build"), "covers": {"historical": HYW_COVER, "rise": RISE_COVER}}
+    return {**lib, "build": _state.get("build"), "refresh": refresh_status(), "covers": {"historical": HYW_COVER, "rise": RISE_COVER}}
 
 
 @router.get("/starts/{entry_id}/options")

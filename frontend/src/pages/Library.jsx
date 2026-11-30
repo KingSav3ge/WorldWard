@@ -63,7 +63,8 @@ export default function Library() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { data, isLoading, isError } = useQuery({ queryKey: ["ww-library"], queryFn: () => api.get("/ww/library").then((r) => r.data), retry: 2 });
-  const hyw = data?.historical?.[0];
+  const hyw = data?.historical?.find((c) => c.id === "hundred-years-war");
+  const worlds = (data?.historical || []).filter((c) => c.launch_capability === "reference_only");
   const e1415 = useMemo(() => hyw?.periods.flatMap((p) => p.entries).find((e) => e.year === 1415), [hyw]);
   const rise = data?.rise?.templates?.find((t) => t.id === "R00");
 
@@ -74,6 +75,7 @@ export default function Library() {
         <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl text-parchment">Choose where your story begins</h1>
         <p className="font-prose text-xl text-ash mt-5">Every action you take is checked and recorded by the Fulcrum Engine. AI only helps you read and choose.</p>
         {data?.build && <p className="mt-3 text-xs font-mono text-dust" data-testid="engine-build-label">WorldWard {data.build.edition} · {data.build.classification?.replace("_", "-")}</p>}
+        {data?.refresh?.state === "failed" && <p className="mt-2 text-xs text-crimson" data-testid="engine-refresh-warning">The newest WorldWard main could not be used ({data.refresh.detail}). Still running the last version that started correctly.</p>}
       </section>
 
       <section className="space-y-4">
@@ -97,6 +99,21 @@ export default function Library() {
         </section>
       )}
       {hyw && <CenturyReferences campaign={hyw} />}
+      {worlds.length > 0 && (
+        <section className="border-t border-line pt-10 space-y-4" data-testid="reference-worlds">
+          <h2 className="font-heading text-base md:text-lg text-parchment">Worlds in development</h2>
+          <div className="grid md:grid-cols-2 gap-5">
+            {worlds.map((w) => (
+              <article key={w.id} className="bg-tome gold-frame p-5 space-y-2" data-testid={`reference-world-${w.id}`}>
+                <p className="tactical-label">{w.period} · not yet playable</p>
+                <h3 className="font-heading text-xl text-parchment">{w.title}</h3>
+                <p className="text-sm text-ash">{w.summary}</p>
+                <p className="text-xs text-dust">{w.readiness}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {user && <ConceptLibrary isAdmin={user.role === "admin"} />}
     </div>
   );
