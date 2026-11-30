@@ -371,7 +371,7 @@ async def startup():
     await db.login_attempts.create_index("identifier")
     await db.ww_campaigns.create_index("campaign_id", unique=True)
     await db.ww_results.create_index([("campaign_id", 1), ("request_id", 1)], unique=True)
-    asyncio.create_task(worldward.ensure_host())
+    asyncio.create_task(worldward.refresh_engine())
     await db.shares.create_index("share_id", unique=True)
     await db.payment_transactions.create_index("session_id", unique=True)
     await db.play_minutes.create_index([("user_id", 1), ("minute", 1)], unique=True)

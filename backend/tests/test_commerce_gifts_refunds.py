@@ -152,6 +152,8 @@ def test_statements_with_sale(admin):
 
 # ---- storybook cover video
 def test_storybook_cover_video(admin):
+    if requests.get(f"{API}/ww/campaigns/{CID}", headers=admin, timeout=T).status_code == 404:
+        pytest.skip("Fixture campaign was cleared by the 3.5.5 reset; needs a campaign with an animated result")
     r = requests.post(f"{API}/ww/campaigns/{CID}/shares", headers=admin, timeout=T, json={"mode": "live"})
     assert r.status_code in (200, 201), r.text
     sh = r.json().get("share_id")

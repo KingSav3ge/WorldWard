@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the WorldWard 3.5.5 upgrade, the 4 refund/gift fixes and the requested regressions, on both backend and frontend. Backend: test_billing_rules.py and test_commerce_gifts_refunds.py pass 16 of 17. The one failure is test_storybook_cover_video, which uses a campaign ID that was removed by the campaign reset. The test is out of date; the app is not at fault. The engine regression suites (test_worldward_engine.py and test_ww_fixes_and_stripe.py) pass 33 of 33 after the edition assertion was changed from 3.5.0 to 3.5.5. The new test_refund_gift_banking.py passes 4 of 4: charge_refund_status(299,239,False) returns partially_refunded; reconcile_partial_refunds corrects a doc marked refunded with refunded_amount < amount_total and leaves a fully refunded one alone; a banked gift returns banked=true and gift_days=60, with effective_expires_at equal to expires_at + 60 days and the Stripe expires_at unchanged; gift.friend's plan has provider 'gift'. Frontend: every requested flow works. Library shows 'WorldWard 3.5.5 · pre-alpha', the 1415 and Rise cards, the Century references (37 dated starts), 'Worlds in development' with World of Kira (not playable, no buttons), the concepts and the wishlist toggle; there is no refresh warning (refresh state is 'current'). Admin shows ww-no-campaigns. The full 1415 flow works: quick setup, the quay-deadline opening, the review listing 3 actions, confirm, the opening on Play, 'Look around the quay', the review dialog, confirm, the engine result (20 s elapsed), AI narration labelled 'AI NARRATION · NOT ENGINE FACT', and the Chronicle. Rise with needs rise-needs-2 works: the review has an Ordinary needs section, and the listed actions include Feed your household, Rest, Ask Elin for relief, Work on the footpath and Carry timber across the ford. gift.friend's Billing page shows 'Ends 1/27/2027 · gift' without 'simulated'. Admin's Billing page lists the partially refunded portrait purchase. The admin refunds row shows 'PARTIALLY REFUNDED · $2.39'. Gift dialog prices are 5.99 / 11.98 / 23.96 / 32.35 (10% off) / 48.52 (10% off) / 57.50 (20% off). Stripe card checkout redirects to checkout.stripe.com (nothing was paid). The creator page loads, and the mobile menu at 390px opens and closes on navigation.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/webhook/stripe (charge.refunded)", "issue": "A partial refund still sets payment_transactions.status='refunded' and orders.status='refunded'. Only payment_status is partial-aware, so Store order history shows a partial refund as fully refunded."},
+      {"endpoint": "payments._fulfil (new Stripe subscription checkout)", "issue": "Paying for a new subscription (subscription_id differs) resets gift_days to 0 and replaces expires_at with the Stripe period end. A user whose Stripe plan ended while banked gift days were in use, or a user on a gift-only plan who starts paying, loses the gift time they have left. The comment 'a new purchase starts after they were used' does not match what the code does."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Billing > Card payments", "issues": ["Shows the raw status 'PARTIALLY_REFUNDED' with an underscore and does not show the refunded amount. Use the admin panel's wording: 'partially refunded · $2.39'."]},
+      {"screen": "Chronicle", "issues": ["The first 'Established · received evidence' card shows raw JSON ({\"calendar\": \"julian\", \"date\": \"1415-08-11\", ...}) instead of a readable date."]},
+      {"screen": "1415 start review", "issues": ["Grammar: '3 listed actions and 1 process starts are offered' should read '1 process start is offered'."]},
+      {"screen": "Rise setup", "issues": ["The needs switch label says 'Ordinary needs (updated in 3.5.1)' while the engine is 3.5.5; check whether the label is still correct.", "The Rise play scene title shows 'commons' in lowercase."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_refund_gift_banking.py", "/app/backend/tests/test_billing_rules.py", "/app/backend/tests/test_commerce_gifts_refunds.py", "/app/backend/tests/test_worldward_engine.py", "/app/backend/tests/test_ww_fixes_and_stripe.py", "/app/test_reports/pytest/pytest_billing.xml", "/app/test_reports/pytest/pytest_ww.xml"],
+  "action_items": [
+    "Update test_commerce_gifts_refunds.py::test_storybook_cover_video: its hard-coded CID was deleted by the campaign reset. Have it create its own campaign, or skip when the campaign is missing.",
+    "charge.refunded: set orders.status (and payment_transactions.status) to 'partially_refunded' when the refund is partial.",
+    "_fulfil: keep the remaining gift time (gift_days and any remaining gift expires_at) when a new Stripe subscription replaces an ended or gift-only entitlement.",
+    "Billing: show payment_status as readable text and include the refunded amount for partial refunds."
+  ],
+  "critical_code_review_comments": [
+    "payments.py charge.refunded always writes status='refunded' to the transaction and the order, whatever the partial status says.",
+    "payments.py _fulfil resets gift_days and gift_codes and overwrites expires_at for a new subscription_id, which can drop gift time that has not been used yet.",
+    "reconcile_partial_refunds fixes only payment_transactions; orders that were already marked 'refunded' for a partial refund stay that way.",
+    "commerce.claim_gift marks the gift claimed before the entitlement update. If that write fails, the gift is consumed and nothing is granted; there is no rollback."
+  ],
+  "updated_files": ["/app/backend/tests/test_refund_gift_banking.py (new)", "/app/backend/tests/test_worldward_engine.py (edition assertion 3.5.0 -> 3.5.5)"],
+  "success_rate": {"backend": "98% (53/54; the 1 failure is an out-of-date test)", "frontend": "100%"},
+  "seed_data_creation": "None kept. Created and then removed: 2 admin TEST_ campaigns (1415 and Rise; trashed and deleted forever); 5 campaigns from the regression suite for test_ww_edb3f00c (trashed and deleted); the users test_ww_edb3f00c@example.com, test_co_6036e9@example.com (plus its 1 unpaid Stripe checkout transaction) and test_bank_* (with its entitlement and gift); the reconcile test docs cs_TEST_*. Nothing was paid on Stripe and no refunds were created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: export REACT_APP_BACKEND_URL=...; cd /app/backend; python -m pytest -n 0 tests/<file>. -p no:xdist does not work because pytest.ini adds -n. Gift claim endpoint: POST /api/gifts/{code}/claim. Login token is in localStorage 'irgs_token'. On Play, clicking a listed action fills the composer; click composer-review-button to open action-review-dialog. Narration appears only after clicking 'Narrate (AI)'. Engine refresh status file: /app/worldward_data/refresh_status.json."
+}

@@ -16,7 +16,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 from db import db, now_iso
-from billing_rules import charge_refund_status, plan_active
+from billing_rules import charge_refund_status, plan_active, plan_expiry
 import auth
 from seed_data import STORE_ITEMS
 
@@ -203,10 +203,18 @@ async def _fulfil(session) -> None:
     cur = await db.entitlements.find_one({"user_id": res["user_id"], "item_id": item["id"]}, {"_id": 0})
     # Banked gift days belong to this subscription; a new purchase starts after they were used.
     same_sub = bool(cur) and cur.get("subscription_id") == s.get("subscription")
+    keep_days = 0
+    if cur and not same_sub and item["kind"] == "subscription":
+        # Unused gift time (a gift-only plan or banked gift days) carries over to the new subscription.
+        now = datetime.now(timezone.utc)
+        end = plan_expiry(cur)
+        if end and end > now:
+            paid_end = now if cur.get("provider") == "gift" else max(now, datetime.fromisoformat(cur["expires_at"]))
+            keep_days = max(0, (end - paid_end).days)
     await db.entitlements.update_one({"user_id": res["user_id"], "item_id": item["id"]}, {"$set": {
         "kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"], "order_id": s["id"],
         "provider": "stripe", "subscription_id": s.get("subscription"), "granted_at": now_iso(), "expires_at": expires,
-        "cancelled": False, "revoked": False, **({} if same_sub else {"gift_days": 0, "gift_codes": []})}}, upsert=True)
+        "cancelled": False, "revoked": False, **({} if same_sub else {"gift_days": keep_days, "gift_codes": cur.get("gift_codes", []) if keep_days and cur else []})}}, upsert=True)
     await db.orders.insert_one({"order_id": s["id"], "user_id": res["user_id"], "item_id": item["id"], "title": item["title"],
                                 "provider": "stripe", "currency": "USD", "amount": (s.get("amount_total") or 0) / 100,
                                 "status": "paid", "mocked": False, "created_at": now_iso()})
@@ -283,9 +291,9 @@ async def stripe_webhook(request: Request):
         status, refunded = charge_refund_status(obj.get("amount") or 0, obj.get("amount_refunded") or 0, obj.get("refunded"))
         tx = await db.payment_transactions.find_one({"payment_intent_id": obj.get("payment_intent")}, {"_id": 0, "session_id": 1})
         await db.payment_transactions.update_one({"payment_intent_id": obj.get("payment_intent")}, {"$set": {
-            "status": "refunded", "payment_status": status, "refunded_amount": refunded}})
+            "status": status, "payment_status": status, "refunded_amount": refunded}})
         if tx:
-            await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": "refunded", "refunded_amount": refunded}})
+            await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": status, "refunded_amount": refunded}})
     return {"received": True}
 
 

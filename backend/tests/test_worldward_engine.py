@@ -100,7 +100,7 @@ def hyw(player):
 class TestLibrary:
     def test_status(self):
         r = requests.get(f"{API}/ww/status", timeout=T)
-        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.0"
+        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.5"
 
     def test_library(self, admin):
         d = requests.get(f"{API}/ww/library", headers=admin, timeout=T).json()
