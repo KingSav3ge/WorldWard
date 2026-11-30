@@ -20,7 +20,10 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
   - On the shared test key `sk_test_emergent` (proxy) only Checkout works; Connect, portal, invoices list, tax and webhook registration require the owner's own STRIPE_API_KEY (secrets card).
 
 - 2026-11-28 (latest): Gifts (`backend/commerce.py` + payments gift checkout; buyer shares a /gift/{code} link; plan gifts 1/2/4/6/9/12 months, 10% off 6–9, 20% off 12, no renewal), play-time heartbeat (`/api/ww/heartbeat`, db.play_minutes), admin refunds (price − 20% per full hour played since purchase; studio covers it, no reverse_transfer; access revoked), creator monthly statements (CSV + PDF via reportlab), animated storybook cover (cover_video + og:video). Iteration 10 test report: /app/test_reports/iteration_10.json (review before next work).
-  - PAUSED by user to save to GitHub; Claude may push new work to the repo — re-read the repo/branch before continuing.
+  - 2026-11-30: Adopted Claude's Emergent-branch work (KingSav3ge/IRGS branch `Emergent` bb3b6c2): vendored engine in `/app/worldward` (VENDOR.json, WorldWard 3.5.5 = main 7ba06d0; layout FulcrumEngine/ WorldWard/ catalog/), `scripts/vendor_fulcrum.py`, new `scripts/worldward_host.py` (vendor hash checks), `backend/billing_rules.py` (gift-day banking after a paid period, partial-refund status, plan expiry), webhook partial-refund fix + startup reconcile, Billing gift label, Rise needs toggle → `rise-needs-2`.
+  - Added `scripts/refresh_worldward.sh` + `worldward.refresh_engine()`: on each backend start, fetch newest WorldWard main into /app/upstream_ww/WorldWard, vendor into /app/worldward_data/stage, trial-start on :8799, swap in only on success (previous copy kept in worldward_data/worldward.prev); status in worldward_data/refresh_status.json, shown in Library when failed. WORLDWARD_ROOT=/app/worldward.
+  - Cleared all old campaigns/results/clips/shares/media. Library now lists reference-only worlds (World of Kira).
+  - Iteration 11 (3.5.5 regression) passed; follow-ups fixed: charge.refunded sets partially_refunded on orders/transactions, new Stripe subscription keeps unused gift time (gift_days carry-over), Billing shows readable refund status + amount, storybook-cover test skips when its fixture campaign is gone.
 
 ## User choices
 - Engine move first, then Stripe.

@@ -65,7 +65,7 @@ export default function Billing() {
             <li key={p.session_id} className="flex gap-3 border-b border-line pb-2 text-sm">
               <span className="text-parchment flex-1">{p.title}</span>
               <span className="font-mono text-ash">{money(p.amount_total)}{p.tax ? ` (tax ${money(p.tax)})` : ""}</span>
-              <span className="tactical-label">{p.payment_status}</span>
+              <span className="tactical-label" data-testid={`billing-payment-status-${p.session_id}`}>{{ paid: "Paid", refunded: "Refunded", partially_refunded: "Partly refunded" }[p.payment_status] || p.payment_status}{p.refunded_amount ? ` · ${money(p.refunded_amount)} back` : ""}</span>
             </li>
           ))}
           {data && !data.payments.length && <li className="text-sm text-dust">No card payments yet.</li>}
