@@ -54,23 +54,23 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "ef50bb1107d3decc233e5b75d82a962fd3e38047",
+      "commit": "24815f6df6987f22895df4a21245d50a0e9097d8",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.5 join",
-      "scope": "hash-pinned source documents restored byte for byte; edition 3.5.5",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-30 for the 3.5.6 join",
+      "scope": "edition 3.5.6 only; web app joins main",
       "checks": [
         {
-          "name": "Engine suite FulcrumEngine/tests OK (1 skip); release verification; Roman/Fantasy/PAF/Space content lookups",
+          "name": "Engine release verification",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "11f38643e055baa08f46423eb44a28f65568779e",
+      "commit": "3bf36807448922dd3a2b20464f62c348562e7480",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.5 join",
-      "scope": "edition 3.5.5; ignore rules for WorldWard/ folders",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-30 for the 3.5.6 join",
+      "scope": "edition 3.5.6 only; web app joins main",
       "checks": [
         {
           "name": "Catalog verification",
@@ -80,13 +80,13 @@
     },
     "app": {
       "status": "approved",
-      "commit": "cb30f170443ee7d02c2ab136178278acbddd27a7",
+      "commit": "712104d759ed95b5a471eceeda9b27b1baa6a9b5",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-29 for the 3.5.5 join",
-      "scope": "legacy save folders kept ignored; Engine and Catalog 3.5.5 pins; edition 3.5.5",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-11-30 for the 3.5.6 join",
+      "scope": "edition 3.5.6 only; web app joins main",
       "checks": [
         {
-          "name": "App suite 290 run (7 skips), 168 interface checks; App release verification",
+          "name": "App suite OK (7 skips); App release verification",
           "status": "passed"
         }
       ]

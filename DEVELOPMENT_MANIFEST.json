@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.5",
+  "development_edition": "3.5.6",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -20,23 +20,23 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 449,
-      "sha256": "05d89b50740ab7812ab22e3fb0d49790e1a527431cfd8d606bf6097e60ce1923"
+      "bytes": 605,
+      "sha256": "60126143e721ea810e7dbf808f8b615e46ab7248d1bdbc36f71560548da10a1e"
     },
     {
       "path": "AGENTS.md",
-      "bytes": 4068,
-      "sha256": "228575d7b22ec504104b2e218946464bc7f5cac9dbf208f3205fc8f836cb4f4b"
+      "bytes": 4210,
+      "sha256": "f1f2b34aa1ed5e82d45845587e2a9b90dafa1d43ededa4bcd9e5c5b7e1946ecc"
     },
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "25b1e12a7baadb1e1b2da59df14639d3c5e63db20cc3f9d78314fd44ad71dab8"
+      "sha256": "796829966da60d3997c7896f8c71b522569e4e854c5e05cc3b4edbcf2c8dc627"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7090,
-      "sha256": "d5b39ba7acd395dfe08d55a515bb83e932bcc7e93b678cb9ec6a2a838aa42d60"
+      "bytes": 6903,
+      "sha256": "badc8423bdcb8b05600c53ee89c856301c407243fdf916748353349784e703b9"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1920,8 +1920,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 2418,
-      "sha256": "e9d9a17198d265035adecea8da66ab2a1d8c189ee3a8af8c50a8ffe89d8b1994"
+      "bytes": 2547,
+      "sha256": "c460df5ec35aa203f3e85d67d3834187c0b2ff502291581664d4e23eeea2a3aa"
     },
     {
       "path": "Start-WorldWard.cmd",
@@ -1931,7 +1931,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "ac6de361b6cc449720cf29afa73f7cbbbab644e1c7f6056dca1610bb7fabfdf5"
+      "sha256": "5a9ba2af3b10a74721a2b2cb64fd274bfefb326a06aa21e843edaf8baae5f196"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -4052,6 +4052,11 @@
       "path": "docs/releases/CHANGES_3_5_5.md",
       "bytes": 1062,
       "sha256": "0fea930d0e8ad466887b62c5ec2190a263c2d2b424ce9432e5ebaafc9cf0ad33"
+    },
+    {
+      "path": "docs/releases/CHANGES_3_5_6.md",
+      "bytes": 622,
+      "sha256": "78416d20bcbbefe58dad8daf089a65a15d15e5044d13b10940e2f04e150f94fb"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",

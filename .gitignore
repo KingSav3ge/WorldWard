@@ -23,3 +23,8 @@ IRGS_Web/saves/
 IRGS_Web/cache/
 fulcrum/live/
 fulcrum/backups/
+# Emergent web app: generated engine copy and local data
+Emergent/worldward/
+Emergent/worldward_data/
+Emergent/frontend/node_modules/
+Emergent/backend/.env
