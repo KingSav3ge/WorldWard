@@ -54,36 +54,36 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "2ef630f133fdecc65afa98f4d337bc3b94a005fd",
+      "commit": "32a20f9d5aafe2d79388df5ffcd04d42a3e0a622",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9 join",
-      "scope": "living-world engine foundations (materials, money, people, production, livestock, demography, construction, governance, labour, measures, abilities, logs, community work); no gameplay change; edition 3.5.9",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9.1 join",
+      "scope": "cooked meals (opt-in cook-split-1); adopted labour-1 wages; edition 3.5.9.1",
       "checks": [
         {
-          "name": "Engine suite 944 run OK; release verification",
+          "name": "Engine suite 953 run OK (1 skip); release verification",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "0f220b947a27b8a9e452e4003a13732f0552811e",
+      "commit": "9c3cd4095eac974e95f1fd198699535b5059b390",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9 join",
-      "scope": "edition 3.5.9 only",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9.1 join",
+      "scope": "Arise writing (The Initiation, Bellwether Steps, Pressure Falling v2), SCP continuation drafts with CC BY-SA 3.0 attribution, optional response depot v2; edition 3.5.9.1",
       "checks": [
         {
-          "name": "Catalog verification",
+          "name": "Catalog verification; content and response unit checks",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "b9268de6bd4636c3fe09139f0f3aeeb3884ccbee",
+      "commit": "c3c5b0ae738a344f8cf0ef28c07eeca265cc89b6",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9 join",
-      "scope": "component pins; edition 3.5.9",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9.1 join",
+      "scope": "point-release build identity; component pins; edition 3.5.9.1",
       "checks": [
         {
           "name": "App suite OK (7 skips); 168 interface checks; release verification",
