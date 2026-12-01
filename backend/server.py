@@ -3,9 +3,10 @@ import os
 import asyncio
 import logging
 from datetime import datetime, timezone
+import re
 from typing import Optional, List
 
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Form, Depends
 from fastapi.responses import Response as RawResponse, JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -269,14 +270,16 @@ async def tts(body: TTSIn, user: dict = Depends(auth.get_current_user)):
 
 
 @api.post("/voice/stt")
-async def stt(file: UploadFile = File(...), user: dict = Depends(auth.get_current_user)):
+async def stt(file: UploadFile = File(...), language: Optional[str] = Form(None), user: dict = Depends(auth.get_current_user)):
+    if language and not re.fullmatch(r"[a-z]{2}", language):
+        raise HTTPException(status_code=400, detail="Language must be a two-letter code such as en or fr")
     data = await file.read(25 * 1024 * 1024 + 1)
     if not data:
         raise HTTPException(status_code=400, detail="Empty recording")
     if len(data) > 25 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Recording too large (max 25MB)")
     try:
-        text = await ai.stt_transcribe(data, file.filename or "audio.webm")
+        text = await ai.stt_transcribe(data, file.filename or "audio.webm", language or None)
     except Exception as e:
         logger.error(f"stt failed: {e}")
         raise HTTPException(status_code=422, detail="Could not transcribe that recording, please try again")

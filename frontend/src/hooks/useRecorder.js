@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, errMsg } from "@/lib/api";
+import { voicePref } from "@/lib/voice";
 
 export const useRecorder = (onText) => {
   const recRef = useRef(null);
@@ -17,6 +18,8 @@ export const useRecorder = (onText) => {
         setState("transcribing");
         const fd = new FormData();
         fd.append("file", new Blob(chunks, { type: "audio/webm" }), "action.webm");
+        const lang = voicePref("language");
+        if (lang) fd.append("language", lang);
         try {
           const { data } = await api.post("/voice/stt", fd);
           onText(data.text);

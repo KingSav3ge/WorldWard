@@ -1,15 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Clapperboard, Feather, ImageIcon, Volume2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { api, errMsg, fileUrl } from "@/lib/api";
 import { elapsedLabel, STATUS_LABEL } from "@/lib/ww";
+import { playAudio, useVoicePref } from "@/lib/voice";
 
 const play = async (text) => {
   try {
     const { data } = await api.post("/voice/tts", { text, engine: "openai", voice: "fable" }, { timeout: 90000 });
-    new Audio(`data:audio/mp3;base64,${data.audio_base64}`).play();
-  } catch (e) { toast.error(errMsg(e, "Read-aloud is unavailable")); }
+    await playAudio(data.audio_base64);
+  } catch (e) {
+    // Browsers may block sound that starts without a tap; say so instead of failing silently.
+    toast.error(e?.name === "NotAllowedError" ? "Your browser blocked automatic sound. Tap Read aloud once to allow it." : errMsg(e, "Read-aloud is unavailable"));
+  }
 };
+
+// Reads each newly recorded engine result aloud; results already on screen are never re-read.
+const useAutoRead = (results, on) => {
+  const seen = useRef(null);
+  useEffect(() => {
+    const ids = results.map((r) => r.request_id);
+    if (seen.current === null) { seen.current = new Set(ids); return; }
+    const fresh = results.filter((r) => !seen.current.has(r.request_id));
+    ids.forEach((id) => seen.current.add(id));
+    if (on && fresh.length) play(fresh.map((r) => r.text).join("\n\n"));
+  }, [results, on]);
+};
+
+const AutoReadToggle = ({ on, setOn }) => (
+  <label className="flex items-center gap-3 text-xs text-dust cursor-pointer" data-testid="auto-read-toggle-label">
+    <Switch checked={on} onCheckedChange={setOn} data-testid="auto-read-toggle" />
+    <Volume2 size={13} className={on ? "text-gold" : ""} /> Read new results aloud
+  </label>
+);
 
 const Tool = ({ onClick, icon: Icon, label, busy, testid }) => (
   <button onClick={onClick} disabled={busy} data-testid={testid} className="inline-flex items-center gap-1.5 text-xs text-dust hover:text-gold disabled:opacity-50 transition-colors">
@@ -82,8 +106,11 @@ const ResultEntry = ({ cid, r, onChange }) => {
 export const StoryFeed = ({ cid, view, results, onChange }) => {
   const blocks = view.opening?.blocks || [];
   const receipts = view.settlement?.receipts || [];
+  const [autoRead, setAutoRead] = useVoicePref("autoRead", false);
+  useAutoRead(results, autoRead);
   return (
     <div className="space-y-8" data-testid="story-feed" aria-label="Your story, oldest to newest">
+      <AutoReadToggle on={autoRead} setOn={setAutoRead} />
       {(blocks.length > 0 || receipts.length > 0) && (
         <section className="space-y-2" data-testid="feed-opening">
           <p className="tactical-label">Opening · received records</p>

@@ -5,10 +5,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
 import { useRecorder } from "@/hooks/useRecorder";
+import { useVoicePref, VOICE_LANGUAGES } from "@/lib/voice";
 
 export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview, blocked }) => {
   const [suggesting, setSuggesting] = useState(false);
   const [hint, setHint] = useState(null);
+  const [lang, setLang] = useVoicePref("language", "");
   const draftRef = useRef(draft);
   draftRef.current = draft;
   // Speech is only typed into the editable draft; the player still reviews and confirms.
@@ -61,6 +63,10 @@ export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview
           {mic.state === "transcribing" ? <Loader2 size={16} className="animate-spin" /> : mic.state === "recording" ? <Square size={14} /> : <Mic size={16} />}
           <span className="ml-2 text-xs">{mic.state === "recording" ? "Stop" : mic.state === "transcribing" ? "Writing it down…" : "Speak"}</span>
         </Button>
+        <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language you speak in" title="Language you speak in"
+          className="h-10 bg-tome border border-line px-2 text-xs text-ash max-w-[11rem]" data-testid="composer-voice-language">
+          {VOICE_LANGUAGES.map(([code, label]) => <option key={code || "auto"} value={code}>{code ? `Speaking ${label}` : label}</option>)}
+        </select>
         <select value={capId} onChange={(e) => setCapId(e.target.value)} className="h-10 bg-tome border border-line px-3 text-sm text-parchment max-w-full" data-testid="composer-capability-select">
           <option value="">Choose an action to review…</option>
           {listed.map((c) => <option key={c.capability_id} value={c.capability_id}>{c.title}</option>)}
