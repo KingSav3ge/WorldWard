@@ -1,0 +1,32 @@
+{
+  "summary": "Iteration 16: tested Voice Language (STT language hint; composer select stored in localStorage) and the Read Aloud toggle (auto-read of new engine results). STT API: new pytest has 11/11 passing (en, fr, auto, empty -> auto, 5 invalid codes -> 400, empty file -> 400, no auth -> 401). Full regression: 97 passed, 1 skipped. UI: the language select has 21 options ('Detect automatically' plus 'Speaking X'). The choice is saved as ww.voice.language and survives a reload. The Speak button is visible. The toggle is off by default, and ww.voice.autoRead survives a reload. With the toggle on, confirming a listed action made exactly 1 POST /voice/tts with the new result text. With it off, there were 0 calls. A reload made 0 calls. The manual Read aloud button made 1 call. The composer draft survives a reload, and the Review -> Confirm flow works. One real bug: if /results responds after /campaigns, every existing result is read aloud on page load.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/voice/stt", "issue": "The regex accepts any two lowercase letters. A code Whisper does not support (e.g. 'zz', 'xx') passes validation and then fails upstream, so the user gets 422 'Could not transcribe' instead of 400. Validate against the supported language list."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "StoryFeed useAutoRead", "issue": "Reproduced. Play.jsx uses `results = []` as the default while the results query is loading, and StoryFeed mounts as soon as the campaign query resolves. useAutoRead then records an EMPTY 'seen' set on the first render. When the results arrive, every existing result counts as 'fresh' and is read aloud on page load. Repro: autoRead on, delay GET /ww/campaigns/:cid/results by 3s (page.route), reload, and 1 TTS POST fires with the old results. Real users with slow networks or a cold cache will hit this. Fix: seed only after the results query succeeds, e.g. pass `resultsReady={isSuccess}` and skip the effect until it is true, or render StoryFeed only when results data !== undefined.", "selector": "[data-testid='auto-read-toggle']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter16_voice_language.py", "/app/backend/tests/iter16_ui_fixture.py", "/app/test_reports/pytest/pytest_iter16.xml"],
+  "action_items": [
+    "Fix the auto-read race: do not initialise useAutoRead's seen set from the placeholder [] while the results query is loading (use isSuccess / data !== undefined).",
+    "Optional: validate the STT language against VOICE_LANGUAGES / Whisper-supported codes so unsupported codes return 400."
+  ],
+  "critical_code_review_comments": [
+    "Play.jsx `const { data: results = [] }` creates a new [] on every render while loading, so the useAutoRead effect re-runs on each render. It is harmless now, but it is the root of the race above.",
+    "The autoplay-blocked toast (NotAllowedError) could not be observed: headless Chrome allowed playback and no toast appeared. The code path looks correct.",
+    "playAudio's `current` is module-level, so leaving the Play page does not stop a reading in progress. Consider pausing it on unmount."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter16_voice_language.py", "/app/backend/tests/iter16_ui_fixture.py"],
+  "success_rate": {"backend": "100%", "frontend": "90% (one race bug on initial load)"},
+  "seed_data_creation": "Created a TEST_hyw campaign (0e801008ea32da90dd71f98f22cd5b55) for delivered@resend.dev and played 2 'look around' actions. It was trashed and deleted afterwards. localStorage ww.voice was set only in the test browser.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Log in to the UI by setting localStorage irgs_token from POST /api/auth/login. Create a campaign with `python tests/iter16_ui_fixture.py create` and remove it with `delete <cid>`. To verify the race fix: with ww.voice.autoRead=true, route **/api/ww/campaigns/*/results with a 3s delay, reload, and expect 0 POST /voice/tts. Review confirm testid: action-review-confirm. Listed action: listed-action-look-quay."
+}
