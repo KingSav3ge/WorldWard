@@ -5,7 +5,7 @@
   "engine": {
     "repository": "https://github.com/KingSav3ge/Fulcrum-Engine.git",
     "branch": "main",
-    "commit": "b60db693b2e1d51309a021bf0e513fcaf406aeab",
+    "commit": "2ef630f133fdecc65afa98f4d337bc3b94a005fd",
     "source_paths": [
       "FulcrumEngine",
       "docs/engine"
@@ -14,7 +14,7 @@
   "app": {
     "repository": "https://github.com/KingSav3ge/WORLDWARD-APP-WEB.git",
     "branch": "main",
-    "commit": "319aec0419d0695f81970c0fcab8bec163d83257",
+    "commit": "b9268de6bd4636c3fe09139f0f3aeeb3884ccbee",
     "source_paths": [
       "WorldWard",
       "Start-WorldWard.cmd"
@@ -25,7 +25,7 @@
   "catalog": {
     "repository": "https://github.com/KingSav3ge/WorldWard-Catalog.git",
     "branch": "main",
-    "commit": "1b09ec75754f8b8d15e416fbc68937425f25e335",
+    "commit": "0f220b947a27b8a9e452e4003a13732f0552811e",
     "source_paths": [
       "catalog"
     ]
