@@ -16,7 +16,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 from db import db, now_iso
-from billing_rules import charge_refund_status, days_between, plan_active, plan_expiry
+from billing_rules import charge_refund_status, days_between, gift_days, plan_active, plan_expiry
 import auth
 from seed_data import STORE_ITEMS
 
@@ -254,6 +254,33 @@ async def reconcile_partial_refunds() -> int:
     return fixed
 
 
+async def end_access(session_id: str) -> bool:
+    """End what a refunded purchase granted, exactly once (admin refund or Stripe Dashboard refund)."""
+    t = await db.payment_transactions.find_one_and_update({"session_id": session_id, "access_ended": {"$ne": True}},
+                                                          {"$set": {"access_ended": True, "access_ended_at": now_iso()}})
+    if not t:
+        return False
+    if t.get("subscription_id") and _full_account():
+        try:
+            await _s(stripe.Subscription.cancel, t["subscription_id"])
+        except stripe.error.StripeError as e:
+            logger.warning(f"subscription cancel failed: {e}")
+    gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0})
+    holder = (gift or {}).get("claimed_by") if gift else t["user_id"]
+    if gift:
+        await db.gifts.update_one({"session_id": session_id}, {"$set": {"status": "refunded"}})
+    if holder:
+        key = {"user_id": holder, "item_id": t["item_id"]}
+        ent = await db.entitlements.find_one(key, {"_id": 0})
+        if gift and gift["gift_code"] in ((ent or {}).get("gift_codes") or []):
+            # A banked gift: remove only its days, never the recipient's own paid plan.
+            days = min(gift_days(gift.get("months") or 0), float(ent.get("gift_days") or 0))
+            await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
+        elif ent and (gift or ent.get("order_id") == session_id or ent.get("subscription_id") == t.get("subscription_id")):
+            await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
+    return True
+
+
 def _subscription_of_payment(pi: str) -> Optional[str]:
     """Subscription charges carry no session payment intent; find the subscription through its invoice."""
     pays = stripe.InvoicePayment.list(payment={"type": "payment_intent", "payment_intent": pi}, limit=1).data
@@ -320,6 +347,8 @@ async def stripe_webhook(request: Request):
             await db.payment_transactions.update_one({"session_id": tx["session_id"]}, {"$set": {
                 "status": status, "payment_status": status, "refunded_amount": refunded, "refund_payment_intent": obj.get("payment_intent")}})
             await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": status, "refunded_amount": refunded}})
+            # Any refund, including one made in the Stripe Dashboard, ends access (once).
+            await end_access(tx["session_id"])
     return {"received": True}
 
 

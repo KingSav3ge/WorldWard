@@ -48,17 +48,41 @@ REFRESH_STATUS = Path(SAVES).parent / "refresh_status.json"
 
 
 async def refresh_engine():
-    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts."""
+    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts.
+    If the swapped-in engine then fails to serve, the previous engine is put back and restarted."""
     try:
         await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/refresh_worldward.sh"], timeout=900)
     except Exception as e:
         logger.error(f"engine refresh failed: {e}")
     st = refresh_status()
     if st.get("state") == "updated":
+        before = (await _probe() or {}).get("campaigns")
         subprocess.run(["pkill", "-f", "emergent_host.py"])
         _state["token"] = _state["library"] = None
         await asyncio.sleep(2)
-        logger.info(f"Engine updated to main {st.get('detail')}")
+        await ensure_host()
+        after = await _probe()
+        if not after or (before is not None and len(after.get("campaigns") or []) != len(before)):
+            await _roll_back(st.get("detail"))
+        else:
+            logger.info(f"Engine updated to main {st.get('detail')}")
+    await ensure_host()
+
+
+async def _roll_back(commit: Optional[str]):
+    import json
+    prev = Path(SAVES).parent / "worldward.prev"
+    logger.error(f"Engine main {commit} did not serve the saved campaigns; restoring the previous engine")
+    subprocess.run(["pkill", "-f", "emergent_host.py"])
+    _state["token"] = _state["library"] = None
+    await asyncio.sleep(2)
+    if prev.is_dir():
+        failed = Path(SAVES).parent / "worldward.failed"
+        subprocess.run(["rm", "-rf", str(failed)])
+        ROOT.rename(failed)
+        prev.rename(ROOT)
+    REFRESH_STATUS.write_text(json.dumps({"state": "failed", "detail": f"main {commit} failed after the swap; the previous engine was restored",
+                                          "checked_at": now_iso()}))
     await ensure_host()
 
 
@@ -226,6 +250,16 @@ async def whats_new(user: dict = Depends(auth.get_current_user)):
         return {"version": ed, "notes": None, "show": False}
     seen = (await db.users.find_one({"user_id": user["user_id"]}, {"_id": 0, "whats_new_seen": 1}) or {}).get("whats_new_seen")
     return {"version": ed, "notes": f.read_text(), "show": seen != ed}
+
+
+@router.get("/release-notes")
+async def release_notes(user: dict = Depends(auth.get_current_user)):
+    """Official notes for every edition this app has run, newest first."""
+    out = []
+    for f in NOTES_DIR.glob("CHANGES_*.md"):
+        ver = f.stem[len("CHANGES_"):].replace("_", ".")
+        out.append({"version": ver, "notes": f.read_text()})
+    return sorted(out, key=lambda n: [int(x) if x.isdigit() else 0 for x in n["version"].split(".")], reverse=True)
 
 
 @router.post("/whats-new/dismiss")

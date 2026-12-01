@@ -25,12 +25,21 @@ const parse = (md) => {
   return blocks.filter((b) => b.kind !== "gap");
 };
 
+export const notesTitle = (md, version) => parse(md).find((b) => b.kind === "title")?.text || `WorldWard ${version}`;
+
+export const NotesBody = ({ md, testid }) => (
+  <ul className="space-y-2 text-sm text-ash list-disc pl-5" data-testid={testid}>
+    {parse(md).filter((b) => b.kind !== "title").map((b, i) => b.kind === "li"
+      ? <li key={i}>{inline(b.text)}</li>
+      : <li key={i} className="-ml-5 list-none">{inline(b.text)}</li>)}
+  </ul>
+);
+
 export const WhatsNew = () => {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["ww-whats-new"], queryFn: () => api.get("/ww/whats-new").then((r) => r.data) });
   if (!data?.show || !data.notes) return null;
-  const blocks = parse(data.notes);
-  const title = blocks.find((b) => b.kind === "title")?.text || `WorldWard ${data.version}`;
+  const title = notesTitle(data.notes, data.version);
   const close = async () => {
     qc.setQueryData(["ww-whats-new"], { ...data, show: false });
     await api.post("/ww/whats-new/dismiss").catch(() => {});
@@ -41,11 +50,7 @@ export const WhatsNew = () => {
       <button onClick={close} className="absolute top-4 right-4 text-dust hover:text-gold transition-colors" aria-label="Close what's new" data-testid="whats-new-close-btn"><X size={18} /></button>
       <p className="tactical-label mb-2 flex items-center gap-2"><Sparkles size={14} className="text-gold" /> What's new in {data.version}</p>
       <h2 className="font-heading text-base md:text-lg text-parchment mb-3" data-testid="whats-new-title">{title}</h2>
-      <ul className="space-y-2 text-sm text-ash list-disc pl-5" data-testid="whats-new-body">
-        {blocks.filter((b) => b.kind !== "title").map((b, i) => b.kind === "li"
-          ? <li key={i}>{inline(b.text)}</li>
-          : <li key={i} className="-ml-5 list-none">{inline(b.text)}</li>)}
-      </ul>
+      <NotesBody md={data.notes} testid="whats-new-body" />
       <p className="mt-4 text-[11px] text-dust">From the official WorldWard release notes.</p>
     </motion.aside>
   );

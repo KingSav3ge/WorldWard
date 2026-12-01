@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from db import db, now_iso
 from billing_rules import gift_days, paid_plan_running, plan_expiry, valid_month
 import auth
-from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account
+from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account, end_access
 
 logger = logging.getLogger("irgs.commerce")
 router = APIRouter(prefix="/api")
@@ -166,30 +166,13 @@ async def admin_refund(session_id: str, body: Optional[RefundIn] = None, user: d
                      refund_application_fee=False, metadata={"session_id": session_id, "hours_played": str(row["hours_played"])})
         except stripe.error.StripeError as e:
             raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not refund this payment")
-    if first and t.get("subscription_id"):
-        try:
-            await _s(stripe.Subscription.cancel, t["subscription_id"])
-        except stripe.error.StripeError as e:
-            logger.warning(f"subscription cancel failed: {e}")
     total = round((t.get("refunded_amount") or 0) + amount, 2)  # add to any earlier refund
     full = total >= row["amount"]
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {
         "payment_status": "refunded" if full else "partially_refunded", "status": "refunded", "refunded_amount": total,
         "refunded_at": now_iso(), "refund_hours": row["hours_played"]}})
     await db.orders.update_one({"order_id": session_id}, {"$set": {"status": "refunded", "refunded_amount": total}})
-    gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0})
-    holder = (gift or {}).get("claimed_by") if gift else t["user_id"]
-    if gift:
-        await db.gifts.update_one({"session_id": session_id}, {"$set": {"status": "refunded"}})
-    if holder and first:
-        key = {"user_id": holder, "item_id": t["item_id"]}
-        ent = await db.entitlements.find_one(key, {"_id": 0})
-        if gift and gift["gift_code"] in ((ent or {}).get("gift_codes") or []):
-            # A banked gift: remove only its days, never the recipient's own paid plan.
-            days = min(gift_days(gift.get("months") or 0), float(ent.get("gift_days") or 0))
-            await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
-        else:
-            await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
+    await end_access(session_id)
     return {"refunded": amount, "refunded_total": total, "hours_played": row["hours_played"], "full": full}
 
 
