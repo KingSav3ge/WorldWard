@@ -89,3 +89,34 @@ These need rules the user adopts in the engine first, so leave them alone:
 - Resolving open-ended or free-text actions.
 - General conflict, and NPC behaviour beyond Elin and Oren.
 - New campaigns.
+
+## Your claims in the wider plan (1 December 2026)
+
+The full list is `docs/engine/NEEDS_LIST.md` in the Fulcrum Engine. The web app
+(Emergent) owns:
+
+- **Views:** household (people, needs, health, stats and skills, work, stores and
+  ledger with decimals, animals), people (relationship, what you know of them),
+  map, market (prices, barter by value) and council (offices, minutes,
+  petitions).
+- **The free-text composer:**
+  - The player writes speech and actions.
+  - Your AI interpreter turns them into the engine's interpretation format.
+  - The engine asks one short question when unclear and confirms risky actions.
+    Only the attempt is sent; what the player hopes happens is never treated as
+    fact.
+  - The engine decides what actually happens, including other characters'
+    reactions and interruptions.
+  - You write the scene from the result, keeping the player's spoken words as
+    written.
+- **Narration and voice** for engine-decided NPC speech.
+- **The what-happened summary and time controls** in the interface.
+- **Onboarding:** a guided first day.
+- **Settings:** difficulty, pacing, accessibility.
+- **Playtesting** the web app with your test agent after each engine release, with
+  a short report of broken flows and confusing moments.
+- The items above in this work order.
+
+The engine APIs for the new views, free text and summaries arrive in coming
+releases. Build against them as they land, and keep presenting only what the
+engine returns.
