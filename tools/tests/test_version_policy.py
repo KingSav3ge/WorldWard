@@ -18,9 +18,14 @@ class VersionPolicyTests(unittest.TestCase):
     def test_patch_rollover_and_candidate_requirements(self):
         for old, new, allowed in [('3.4.0','3.4.1',True), ('3.4.1','3.4.1',False),
                 ('3.4.1','3.4.3',False), ('3.4.9','3.5.0',True),
-                ('3.4.9','3.4.10',False), ('3.4.1','4.0.0',False)]:
+                ('3.4.9','3.4.10',False), ('3.4.1','4.0.0',False),
+                ('3.5.9','3.5.9.1',True), ('3.5.9.1','3.5.9.2',True), ('3.5.9.2','3.6.0',True),
+                ('3.5.8','3.5.8.1',True), ('3.5.8.1','3.5.9',True), ('3.5.9','3.5.9.2',False),
+                ('3.5.9.1','3.5.9.1',False), ('3.5.9.1','3.5.10',False)]:
             with self.subTest(old=old, new=new):
                 self.assertEqual(permitted({'version':old}, {'version':new}), allowed)
+        with self.assertRaises(ValueError):  # a point release starts at .1
+            permitted({'version':'3.5.9'}, {'version':'3.5.9.0'})
         self.assertTrue(permitted({'version':'3.4.1'}, {'version':'4.0.0-candidate.1',
             'channel':'candidate', 'candidate_assessment_ref':'MILESTONE.md'}))
 

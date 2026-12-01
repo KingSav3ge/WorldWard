@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.9",
+  "development_edition": "3.5.9.1",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "ce4836269b5215eab60254135968aaaf5984624d54428e20cff3445b93b91270"
+      "sha256": "05142f9811c82ac4b41e918f9be36e72e8331d8139acbb7b9569bd5524d2b9f2"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7077,
-      "sha256": "56b3e12b48d0f19e7367d240716bc4181f34af7d1355c299b0b17783ec6fb188"
+      "bytes": 7179,
+      "sha256": "388104a30d84754a79cd001d02aa89630ca9d29c94c7a3e20b90f12aacdf2036"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1144,6 +1144,11 @@
       "sha256": "1652c5597a6d0ac32d67acd9e9ac4924871e8bdbc768bf596d955efae4e950f9"
     },
     {
+      "path": "FulcrumEngine/data/cooking.json",
+      "bytes": 3911,
+      "sha256": "3223f865c9f043d93b323df1b61146856b995c213f87128a3ffed13a68869a19"
+    },
+    {
       "path": "FulcrumEngine/data/currencies.json",
       "bytes": 1703,
       "sha256": "85d2949680bac2680b527a596f8f753b6508a4b862e327a0d6c52e2c9882398d"
@@ -1365,8 +1370,8 @@
     },
     {
       "path": "FulcrumEngine/data/labour.json",
-      "bytes": 2225,
-      "sha256": "ad52b6ae7a9c7ed16ea7cb42c836678c9b89db3ed8ffdf1f55f6006e1b8e47e9"
+      "bytes": 2325,
+      "sha256": "c1cad034fa69c6d6ce1968fe60a2ad479a1016dd7aa00865b43d0c0bd6b445e2"
     },
     {
       "path": "FulcrumEngine/data/logs.json",
@@ -1375,8 +1380,8 @@
     },
     {
       "path": "FulcrumEngine/data/materials.json",
-      "bytes": 21290,
-      "sha256": "03ee5cf5779cd9e2d00f45563bfde73f35f320aa6d9d776ab4aef4e7f4679296"
+      "bytes": 22728,
+      "sha256": "d385c0f9afde55d7846ea94440563bbe38d12221e7e53967cba70f15637c7b11"
     },
     {
       "path": "FulcrumEngine/data/measures.json",
@@ -1385,8 +1390,8 @@
     },
     {
       "path": "FulcrumEngine/data/production.json",
-      "bytes": 6767,
-      "sha256": "2a4ee44a30c99638bf21c2bce35ad0612dc307aeaa377f9c4463e45e1808e172"
+      "bytes": 8034,
+      "sha256": "001cbe0af1ed3cbb6d194dca18ecd9d72debfe461b044535a2d7188957a9c338"
     },
     {
       "path": "FulcrumEngine/data/responses/PROVENANCE.json",
@@ -1415,8 +1420,8 @@
     },
     {
       "path": "FulcrumEngine/release.json",
-      "bytes": 46508,
-      "sha256": "0916d951335876a6873f3f21578d1184b10af09161e7678ac765aea6a36f4d91"
+      "bytes": 46695,
+      "sha256": "9cdf84e64f0d27203d4ab73e2b722faaacade148601e583023ff314f0bf707b6"
     },
     {
       "path": "FulcrumEngine/runtime/abilities.py",
@@ -1482,6 +1487,11 @@
       "path": "FulcrumEngine/runtime/content_library.py",
       "bytes": 3984,
       "sha256": "c6ff6af053ce50e17eeaf86620e6199be41765ab63b202741e6c429503205eae"
+    },
+    {
+      "path": "FulcrumEngine/runtime/cooking.py",
+      "bytes": 9927,
+      "sha256": "f6fdedbf623d94e61f28da74c04775d1a3929aed8d3d20d2513d6ba6476cb9b8"
     },
     {
       "path": "FulcrumEngine/runtime/core_world.py",
@@ -1565,8 +1575,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/materials.py",
-      "bytes": 12752,
-      "sha256": "b82d9b8f2f4c7ffeb7f116664aa5dae0107474598085c4484ff2a7a0a0bd281d"
+      "bytes": 13316,
+      "sha256": "7fcf846144f8ca8ebbd3fdbd92769cb5a7fdbeaf040c93f7df63581838b871a7"
     },
     {
       "path": "FulcrumEngine/runtime/measures.py",
@@ -1590,8 +1600,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/people.py",
-      "bytes": 52082,
-      "sha256": "d52dca98423c381409f41c912068761aa3d899eeb5eacb90ee0ceef9f7ad9221"
+      "bytes": 52642,
+      "sha256": "a4e5422c776f027a45350a27bf0e753ee08ccfaf030e66906e846717e33ce4e7"
     },
     {
       "path": "FulcrumEngine/runtime/phase_contract.py",
@@ -1610,8 +1620,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/production.py",
-      "bytes": 21055,
-      "sha256": "56bcbb44c34e320aa171a0588295e4e4ca7ae9be31849729de41f341b1a0e514"
+      "bytes": 21209,
+      "sha256": "ea8393f32ab4be1189e1c9f39f2872094516271cb4bbdcd2091529218b7ed496"
     },
     {
       "path": "FulcrumEngine/runtime/r5_audit.py",
@@ -1832,6 +1842,11 @@
       "path": "FulcrumEngine/tests/test_continuing_npc_control.py",
       "bytes": 12047,
       "sha256": "9b5c1e3c628ca5fd5b1547b05ff7ea896c0d09377fb6085ff1b53b2720fdfb13"
+    },
+    {
+      "path": "FulcrumEngine/tests/test_cooking.py",
+      "bytes": 5482,
+      "sha256": "c5404f81c96bb3c1bbfa2d7b63d96c61ecbcb5b3db41da198f7645852cba4225"
     },
     {
       "path": "FulcrumEngine/tests/test_core_domains.py",
@@ -2120,8 +2135,8 @@
     },
     {
       "path": "VERSION.json",
-      "bytes": 107,
-      "sha256": "a7e3edcbc89a4008299bdbd87b090c4bee09a19e575c02effcf857abd476b40a"
+      "bytes": 109,
+      "sha256": "573c2a4a8e3af74de8e39e599b666840d57f0900271649ef78ccadac001cb57f"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -2180,8 +2195,8 @@
     },
     {
       "path": "WorldWard/build_identity.py",
-      "bytes": 1356,
-      "sha256": "66a4b3561163dacd0ccd1c391d73fa868ccef24e0107669157ca78d57947c57a"
+      "bytes": 1371,
+      "sha256": "8413ca4fcf7c97e51fee839ce91967899c47826e4a5dd6d58a87e9f1a1184b93"
     },
     {
       "path": "WorldWard/campaign_portfolio.py",
@@ -2296,7 +2311,7 @@
     {
       "path": "WorldWard/release.json",
       "bytes": 10026,
-      "sha256": "0b49aa688358faec0dc14f81feea5949c6a1f3961653178402b4c19699459b32"
+      "sha256": "43873b016de22553525fd6fa701e6c2b6b64aedd5213cfe58bfabd2b1e6eecb0"
     },
     {
       "path": "WorldWard/responses/README.md",
@@ -2639,6 +2654,66 @@
       "sha256": "be96eedd5972a001507c4fff0554f1842367b0e32481f4bc0e42ac0bf0071459"
     },
     {
+      "path": "catalog/content/arise_2026_12_01/CHECKS.md",
+      "bytes": 4278,
+      "sha256": "6c23d2a38f2dd596437f1b43da951452fb0be078a8647d09fa67f82a22d09166"
+    },
+    {
+      "path": "catalog/content/arise_2026_12_01/README.md",
+      "bytes": 4916,
+      "sha256": "f024f16c627f3e46ad63b797eb70d0cbca1dcf65d7f0ccf027f79333288ff2d8"
+    },
+    {
+      "path": "catalog/content/curated/CC-06-bellwether-steps-v1/README.md",
+      "bytes": 1321,
+      "sha256": "4a68ed079d4286317f8631332e100db429a5f2c1a5c91866d0f5f6a0b9597cb5"
+    },
+    {
+      "path": "catalog/content/curated/CC-06-bellwether-steps-v1/author-notes.md",
+      "bytes": 12565,
+      "sha256": "3e98341e276a0ed576f22327f228b4a28f6d7af340395502648c5133e6cba3bc"
+    },
+    {
+      "path": "catalog/content/curated/CC-06-bellwether-steps-v1/scenes.md",
+      "bytes": 16468,
+      "sha256": "5094925382c48c8ba404d67faf5ff64aa177112b3b2e0097187a59134883103d"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-06-the-initiation-v1/README.md",
+      "bytes": 2058,
+      "sha256": "de6237336f2c00cd3b7aec0c1b5b3d46ff50d1bdffff2471ac0ff4583eb3efe6"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-06-the-initiation-v1/author-notes.md",
+      "bytes": 15092,
+      "sha256": "039c4c84b60de3995c6e198a44a92659927f31fc2531b635a62646bfcbbcc581"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-06-the-initiation-v1/scenes.md",
+      "bytes": 23030,
+      "sha256": "c788d7509051bef3a2d719632b55b0e790de226862c5456e7f6f59855ce5bc60"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-17-pressure-falling-v1.md",
+      "bytes": 7976,
+      "sha256": "31d82477cc54ab4c6a3b2587c05075f7f41ef1f00e03278cc36ae72fb851c77b"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-17-pressure-falling-v2/README.md",
+      "bytes": 1382,
+      "sha256": "a889bf0ceba63a6b27716180cb2efe03965603484efa0d5418317cb2137a04ed"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-17-pressure-falling-v2/author-notes.md",
+      "bytes": 7771,
+      "sha256": "c0acc944b50ada7d5e1f867932d8e9be456867259fc28f0faef729d93d566a1a"
+    },
+    {
+      "path": "catalog/content/short_stories/SS-17-pressure-falling-v2/scenes.md",
+      "bytes": 12648,
+      "sha256": "b12cb2630ffa7e9de899125a433c72d24a6e55ab3d36c24e5a35e20eada82273"
+    },
+    {
       "path": "catalog/data/campaign_listings.json",
       "bytes": 1062,
       "sha256": "cb8c6e6e41de99af971264f39f2772c6b2fdc41f74ca617f52045659968ab092"
@@ -2662,6 +2737,96 @@
       "path": "catalog/design/campaign_catalogue/README.md",
       "bytes": 4240,
       "sha256": "7ed6fbd8fb1f195168ae08d60e8d00d18c8969886b16cbbb042df08bc6e8b7f6"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/ATTRIBUTION.md",
+      "bytes": 1781,
+      "sha256": "43ab2fe0e55435d1026e1f033aceb7b9ad63688cdf16473ed7819e0716f0a598"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/CHANGES-v2.md",
+      "bytes": 1528,
+      "sha256": "e192f3f566219fc21d481b89f9d917a68ece440a3d973ae02e1eceb63a03fc1b"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/CONTINUATION_V2.md",
+      "bytes": 1764,
+      "sha256": "765c17a0614592b9fe275f6cd49f1c2f1049d97d78fbdcf6839fc58d5f0b568a"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/README.md",
+      "bytes": 1793,
+      "sha256": "b17724afb2a7d0ab76e3d762c8cbfc527bddeb85848637da528d8d331c1bc15f"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/beyond-the-file/README.md",
+      "bytes": 4646,
+      "sha256": "de7ff60899fad5775f344d516952f07375e65fd364c0ca1792ede871ec0fdce0"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/beyond-the-file/author-notes.md",
+      "bytes": 5514,
+      "sha256": "0214818a0ee46dfa1d75793f390da9689e0863b265389e55cf96939f7749216a"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/beyond-the-file/continuation-v2-author-notes.md",
+      "bytes": 6717,
+      "sha256": "a0c2d61753a8dc50ba6908788e41cd6f598978108243d77bcaa97520b3fe49c9"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/beyond-the-file/continuation-v2.md",
+      "bytes": 6778,
+      "sha256": "24ead9aeae752086c4edf266b05d4a9ebecd8c4939285e028ce4b2fea42bb2bf"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/character-creation.md",
+      "bytes": 7678,
+      "sha256": "7811b2950073d9ad7bc5d4db14bac31f933c24caffb1cd13abe605aca84b365e"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/kestrel-watch/README.md",
+      "bytes": 4408,
+      "sha256": "67e18eeec2576e6b546294ed1e77d4ec66d1f072123ac09746a58ed7452164a0"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/kestrel-watch/author-notes.md",
+      "bytes": 4203,
+      "sha256": "43587987d73672a655cc88c5d95dbe5ef1c60b914e73e2dc74e35ee6950610d1"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/kestrel-watch/continuation-v2-author-notes.md",
+      "bytes": 5803,
+      "sha256": "10c9c6a501d4652f00aa1c15adaaef1130df6687ca336ba0ed8238b4f36b8850"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/kestrel-watch/continuation-v2.md",
+      "bytes": 5820,
+      "sha256": "5eee3aa6acfbbea82239ea0b48fb3c9a4f613b29cfa9bbf5454ee77776dab715"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/last-confirmed/README.md",
+      "bytes": 5394,
+      "sha256": "a4477688431ca2de33b050310c616e468b08a8f1737896f29b9e58fea5ca5fa0"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/last-confirmed/author-notes.md",
+      "bytes": 4551,
+      "sha256": "135ac8136ed538d1de123f76482883baea09a85404f1bc7f8df9b0ea525b6761"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/last-confirmed/continuation-v2-author-notes.md",
+      "bytes": 7385,
+      "sha256": "7f48c8019b383000a3f49f94f7a86ad68331f19dad787fc4ae9540219c7121a1"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/last-confirmed/continuation-v2.md",
+      "bytes": 8384,
+      "sha256": "0d0331b5e8f47810ae357ab6e875dafc2ccf090d918c34dd16831938a668e548"
+    },
+    {
+      "path": "catalog/design/campaign_drafts/scp_foundation_v1/source-guide.md",
+      "bytes": 5814,
+      "sha256": "d6de0a88149467f2dd2ce2d9374bd169619c6bdc123076256b53a16c4c111399"
     },
     {
       "path": "catalog/design/catalogue_v0_5/DECISION_REGISTER.md",
@@ -3830,8 +3995,8 @@
     },
     {
       "path": "catalog/release.json",
-      "bytes": 31305,
-      "sha256": "4e061f270ec9b672edb8a979ae2e72b79bbe3abcf84a7df5bd27f039a025bd74"
+      "bytes": 35648,
+      "sha256": "417c5e84d47e50d9f46f42c0b8f74e91557a7dcf70b24a006ad00760faadb1d8"
     },
     {
       "path": "catalog/response_depot_compatibility.py",
@@ -3849,6 +4014,16 @@
       "sha256": "8b397ae8cd72cf5ed59c330c0572e34922579726740edbeed9fca957044a6ae4"
     },
     {
+      "path": "catalog/responses/depot_v2/README.md",
+      "bytes": 1854,
+      "sha256": "220433de0e5b47ac50c212dd9091d726e914ca10bcf0f60e58b947ff0bda4046"
+    },
+    {
+      "path": "catalog/responses/depot_v2/library.json",
+      "bytes": 123377,
+      "sha256": "7ecf12db7b09d45d97b3c889438b768648fd910e48dfc57c420dfc89c7cb047c"
+    },
+    {
       "path": "catalog/responses/routine_v1/README.md",
       "bytes": 9011,
       "sha256": "124fa04ff5f1e6ba045fb0ea95c29b5e0149df2918518ccaae7d77f75dc584eb"
@@ -3860,8 +4035,8 @@
     },
     {
       "path": "catalog/scripted_responses.py",
-      "bytes": 12530,
-      "sha256": "7584bf10e29b8077ed84c7c4581d006327de3fd850a5e33b099577437b44f313"
+      "bytes": 12734,
+      "sha256": "83912b3851dde442bc4f71d240108f52c251e9d488332e7332409fe9ad57fa75"
     },
     {
       "path": "catalog/solo_evaluation.py",
@@ -3880,8 +4055,8 @@
     },
     {
       "path": "catalog/verify_catalog.py",
-      "bytes": 12404,
-      "sha256": "e118a3a4669fd97bcb7eb677329ef8c0b24810a5b3ed710c9ba56b03ac11881f"
+      "bytes": 12577,
+      "sha256": "fda6b4653704705d74ff78f63f5be551db2b6cfad3766f3785f29f96eefda9ba"
     },
     {
       "path": "catalog/world_authoring_examples.py",
@@ -3955,8 +4130,8 @@
     },
     {
       "path": "docs/VERSION_POLICY.md",
-      "bytes": 2456,
-      "sha256": "c85ff60a9e91baaf1ad203309cd3f8ab0f533a668a976084b999d189011f41cd"
+      "bytes": 2876,
+      "sha256": "c86e96758998834ba10cbe8aab5861288e0d498b367e9bbef28e345876d2d92e"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -4085,8 +4260,8 @@
     },
     {
       "path": "docs/engine/LIVING_WORLD_DESIGN.md",
-      "bytes": 50591,
-      "sha256": "a00be0cd8ce626e6a422b2f654f4908744d59e03506df4932e7ab9d3ecfcf1a9"
+      "bytes": 54909,
+      "sha256": "478edc9e34fa018cbf11746b8ddc6beb6bf49c190eda18848859bd1d78e867c8"
     },
     {
       "path": "docs/engine/NEEDS_AND_RELIEF_RULES.md",
@@ -4095,8 +4270,8 @@
     },
     {
       "path": "docs/engine/NEEDS_LIST.md",
-      "bytes": 23276,
-      "sha256": "b9468c86e9f591f24102ee79f8083d7ffb7b38dc2118e07331b0f9087206119f"
+      "bytes": 23286,
+      "sha256": "f529a813d2d67a41358dec034fb6515ee4b51a4f1a8c8129455e9738e7657bd4"
     },
     {
       "path": "docs/engine/OFFER_AND_DRAFT_EXTENSION.md",
@@ -4274,6 +4449,11 @@
       "sha256": "c2ad0db411d7403a1ed6183fb6fe546a5006d3d002246432a740567c12653d89"
     },
     {
+      "path": "docs/releases/CHANGES_3_5_9_1.md",
+      "bytes": 2329,
+      "sha256": "519b573b8ce5dfa0dc492b79360422aa8b978125352e798663181db8a825fd24"
+    },
+    {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",
       "bytes": 7254,
       "sha256": "b149c92262e44407a47a6ad4410b1937e455fa7a5ec5480d15bbb6e4f3b36715"
@@ -4340,8 +4520,8 @@
     },
     {
       "path": "tools/check_publication_version.py",
-      "bytes": 2246,
-      "sha256": "6dd4bd2c2176949c8c1bd52d7c2762d0d6e5e0139332aeb6b6d5885dc80debba"
+      "bytes": 2573,
+      "sha256": "5b6f1ca3f14b1a019f0663102d585ae7c24f3dd7c6b43517128c7da7964e78f0"
     },
     {
       "path": "tools/claude_artifact/README.md",
@@ -4535,8 +4715,8 @@
     },
     {
       "path": "tools/tests/test_version_policy.py",
-      "bytes": 3055,
-      "sha256": "befd940701b5596da3f99b1f0913b8bb6ae68ba1c656dbdc1e035e82073d002b"
+      "bytes": 3461,
+      "sha256": "06c17dc86bb514da584520f99d5be5cc061bbbae18dc1802274801fc408bf84e"
     },
     {
       "path": "tools/verify_components.py",
@@ -4550,8 +4730,8 @@
     },
     {
       "path": "tools/versioning.py",
-      "bytes": 750,
-      "sha256": "f54a62e1251ab7f66a4eefd1f9db8f1d6813ee1adc8af57e5a413de8d8677303"
+      "bytes": 765,
+      "sha256": "13774603a6f630ce1b4d5456fc9d2fe10b47316070de40d9294a095c23190cef"
     },
     {
       "path": "tools/watch_component_qa.py",

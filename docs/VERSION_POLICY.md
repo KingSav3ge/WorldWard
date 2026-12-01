@@ -1,6 +1,6 @@
 # IRGS publication versions
 
-The coordinated edition is **3.4.9 Pre-Alpha** (metadata channel: development).
+The coordinated edition is **3.5.9.1 Pre-Alpha** (metadata channel: development).
 The previous release version is **3.3.3**, as directed by the user. Earlier
 3.4.0 commits and validation
 records are development history and retain their actual tested identities.
@@ -21,6 +21,14 @@ including guide-only or QA-only publications. The next edition is 3.5 (canonical
 milestone satisfying the functional Alpha gates may be assessed as the requested
 5.0.0 Alpha candidate; record its evidence and limits.
 Keep all four repository VERSION.json editions aligned for a coordinated release.
+
+## Point releases
+
+Adopted by the user on 1 December 2026. A release may add a fourth number instead
+of moving to the next edition: 3.5.9, then 3.5.9.1, 3.5.9.2 and so on. Point
+numbers start at 1 and go up by one. After any point release the next release may
+be the following point release or the next edition (3.5.9.2 -> 3.6.0). The patch
+rollover is unchanged: 3.5.9 is followed by 3.5.9.1 or 3.6.0, never 3.5.10.
 Independent Core compatibility, schemas, content and fixture versions retain
 their own meanings. Never relabel historical tests as new execution.
 

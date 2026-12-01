@@ -11,7 +11,7 @@ def release_metadata(root=ROOT):
     if document.get('schema_version') != 1:
         raise ValueError('Unsupported edition metadata')
     for key in ('version', 'previous_version'):
-        if not isinstance(document.get(key), str) or not re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', document[key]):
+        if not isinstance(document.get(key), str) or not re.fullmatch(r'\d+\.\d+\.\d+(?:\.[1-9]\d*)?(?:-[A-Za-z0-9.-]+)?', document[key]):
             raise ValueError('Invalid edition ' + key)
     return document
 
