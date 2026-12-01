@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.6",
+  "development_edition": "3.5.7",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -20,8 +20,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 605,
-      "sha256": "60126143e721ea810e7dbf808f8b615e46ab7248d1bdbc36f71560548da10a1e"
+      "bytes": 631,
+      "sha256": "4ee63f67fb68a0f272dd9318e7b21910562acd8b18138a052ab6e5d5a3ffa3b8"
     },
     {
       "path": "AGENTS.md",
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "796829966da60d3997c7896f8c71b522569e4e854c5e05cc3b4edbcf2c8dc627"
+      "sha256": "d3315ac5c1e9d042299ad37555f54f044553176979f5b054050370bac5bcc82e"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 6903,
-      "sha256": "badc8423bdcb8b05600c53ee89c856301c407243fdf916748353349784e703b9"
+      "bytes": 6891,
+      "sha256": "6cd104d21f1bc219f0bdfb99767aa40ba252254f76167ed6ebe580c031fe16d0"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1931,7 +1931,7 @@
     {
       "path": "VERSION.json",
       "bytes": 107,
-      "sha256": "5a9ba2af3b10a74721a2b2cb64fd274bfefb326a06aa21e843edaf8baae5f196"
+      "sha256": "1d483a1e308556fcc6674cb46c03a908d77a136c9f230f8b0c858ee3b8f19ea9"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -4057,6 +4057,11 @@
       "path": "docs/releases/CHANGES_3_5_6.md",
       "bytes": 622,
       "sha256": "78416d20bcbbefe58dad8daf089a65a15d15e5044d13b10940e2f04e150f94fb"
+    },
+    {
+      "path": "docs/releases/CHANGES_3_5_7.md",
+      "bytes": 851,
+      "sha256": "fe40f472203022cbc56d9c206c3e20e9272508008009e737690d807111303eda"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",

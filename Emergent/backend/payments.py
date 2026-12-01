@@ -10,14 +10,15 @@ from typing import Optional
 
 import stripe
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends, Request
 from pydantic import BaseModel
 
 load_dotenv()
 
 from db import db, now_iso
-from billing_rules import charge_refund_status, plan_active, plan_expiry
+from billing_rules import charge_refund_status, days_between, gift_days, plan_active, plan_expiry
 import auth
+import emails
 from seed_data import STORE_ITEMS
 
 logger = logging.getLogger("irgs.payments")
@@ -210,7 +211,7 @@ async def _fulfil(session) -> None:
         end = plan_expiry(cur)
         if end and end > now:
             paid_end = now if cur.get("provider") == "gift" else max(now, datetime.fromisoformat(cur["expires_at"]))
-            keep_days = max(0, (end - paid_end).days)
+            keep_days = days_between(paid_end, end)
     await db.entitlements.update_one({"user_id": res["user_id"], "item_id": item["id"]}, {"$set": {
         "kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"], "order_id": s["id"],
         "provider": "stripe", "subscription_id": s.get("subscription"), "granted_at": now_iso(), "expires_at": expires,
@@ -254,13 +255,68 @@ async def reconcile_partial_refunds() -> int:
     return fixed
 
 
+async def end_access(session_id: str) -> bool:
+    """End what a refunded purchase granted, exactly once (admin refund or Stripe Dashboard refund)."""
+    t = await db.payment_transactions.find_one_and_update({"session_id": session_id, "access_ended": {"$ne": True}},
+                                                          {"$set": {"access_ended": True, "access_ended_at": now_iso()}})
+    if not t:
+        return False
+    if t.get("subscription_id") and _full_account():
+        try:
+            await _s(stripe.Subscription.cancel, t["subscription_id"])
+        except stripe.error.StripeError as e:
+            logger.warning(f"subscription cancel failed: {e}")
+    gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0})
+    holder = (gift or {}).get("claimed_by") if gift else t["user_id"]
+    if gift:
+        await db.gifts.update_one({"session_id": session_id}, {"$set": {"status": "refunded"}})
+    if holder:
+        key = {"user_id": holder, "item_id": t["item_id"]}
+        ent = await db.entitlements.find_one(key, {"_id": 0})
+        if gift and gift["gift_code"] in ((ent or {}).get("gift_codes") or []):
+            # A banked gift: remove only its days, never the recipient's own paid plan.
+            days = min(gift_days(gift.get("months") or 0), float(ent.get("gift_days") or 0))
+            await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
+            await db.entitlements.update_one({**key, "gift_days": {"$lt": 1e-6}}, {"$set": {"gift_days": 0}})
+        elif ent and (gift or ent.get("order_id") == session_id
+                      or (t.get("subscription_id") and ent.get("subscription_id") == t["subscription_id"])):
+            await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
+    return True
+
+
+def _subscription_of_payment(pi: str) -> Optional[str]:
+    """Subscription charges carry no session payment intent; find the subscription through its invoice."""
+    pays = stripe.InvoicePayment.list(payment={"type": "payment_intent", "payment_intent": pi}, limit=1).data
+    if not pays:
+        return None
+    inv = stripe.Invoice.retrieve(pays[0].invoice)
+    parent = (inv.get("parent") or {}).get("subscription_details") or {}
+    return parent.get("subscription") or inv.get("subscription")
+
+
+async def _refunded_tx(pi: Optional[str]) -> Optional[dict]:
+    if not pi:
+        return None
+    tx = await db.payment_transactions.find_one({"$or": [{"payment_intent_id": pi}, {"refund_payment_intent": pi}]}, {"_id": 0, "session_id": 1})
+    if tx or not _full_account():
+        return tx
+    try:
+        sub = await _s(_subscription_of_payment, pi)
+    except stripe.error.StripeError as e:
+        logger.warning(f"refund lookup failed: {e}")
+        return None
+    if not sub:
+        return None
+    return await db.payment_transactions.find_one({"subscription_id": sub}, {"_id": 0, "session_id": 1}, sort=[("created_at", -1)])
+
+
 async def _webhook_secret() -> str:
     doc = await db.app_settings.find_one({"key": "stripe_webhook_secret"}, {"_id": 0})
     return os.environ.get("STRIPE_WEBHOOK_SECRET") or (doc or {}).get("value", "")
 
 
 @router.post("/webhook/stripe")
-async def stripe_webhook(request: Request):
+async def stripe_webhook(request: Request, tasks: BackgroundTasks):
     payload, sig = await request.body(), request.headers.get("stripe-signature", "")
     secret = await _webhook_secret()
     if not secret:
@@ -289,11 +345,14 @@ async def stripe_webhook(request: Request):
     elif t == "charge.refunded":
         # A partial refund must stay partial: compare what Stripe refunded with the charge.
         status, refunded = charge_refund_status(obj.get("amount") or 0, obj.get("amount_refunded") or 0, obj.get("refunded"))
-        tx = await db.payment_transactions.find_one({"payment_intent_id": obj.get("payment_intent")}, {"_id": 0, "session_id": 1})
-        await db.payment_transactions.update_one({"payment_intent_id": obj.get("payment_intent")}, {"$set": {
-            "status": status, "payment_status": status, "refunded_amount": refunded}})
+        tx = await _refunded_tx(obj.get("payment_intent"))
         if tx:
+            await db.payment_transactions.update_one({"session_id": tx["session_id"]}, {"$set": {
+                "status": status, "payment_status": status, "refunded_amount": refunded, "refund_payment_intent": obj.get("payment_intent")}})
             await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": status, "refunded_amount": refunded}})
+            # Any refund, including one made in the Stripe Dashboard, ends access (once).
+            await end_access(tx["session_id"])
+            tasks.add_task(emails.send_refund_receipts, tx["session_id"])
     return {"received": True}
 
 

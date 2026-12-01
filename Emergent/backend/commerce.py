@@ -3,19 +3,23 @@ import csv
 import io
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 import stripe
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends
 from fastapi.responses import Response
+from pydantic import BaseModel
 
 from db import db, now_iso
 from billing_rules import gift_days, paid_plan_running, plan_expiry, valid_month
 import auth
-from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account
+import emails
+from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account, end_access
 
 logger = logging.getLogger("irgs.commerce")
 router = APIRouter(prefix="/api")
 REFUND_STEP = 0.20  # each completed hour played since purchase removes 20% of the price
+REFUNDABLE = ("paid", "partially_refunded")
 
 
 # ---------------------------------------------------------------- play time (real minutes on the Play screen)
@@ -49,6 +53,19 @@ async def my_gifts(user: dict = Depends(auth.get_current_user)):
         .sort("created_at", -1).to_list(100)
 
 
+@router.get("/public/gifts/{code}")
+async def gift_public_preview(code: str):
+    """What a friend sees before signing in: no account details, only the gift itself."""
+    g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})
+    if not g:
+        raise HTTPException(status_code=404, detail="This gift link is not valid")
+    item = STORE_MAP.get(g["item_id"], {})
+    buyer = await db.users.find_one({"user_id": g["buyer_id"]}, {"_id": 0, "name": 1})
+    return {"title": g["title"], "months": g.get("months"), "message": g.get("message"), "recipient_name": g.get("recipient_name"),
+            "from": (buyer or {}).get("name") or "A friend", "status": "claimed" if g["status"] == "claimed" else g["status"],
+            "kind": item.get("kind"), "description": item.get("description"), "image": item.get("image")}
+
+
 @router.get("/gifts/{code}")
 async def gift_preview(code: str, user: dict = Depends(auth.get_current_user)):
     g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})
@@ -60,7 +77,7 @@ async def gift_preview(code: str, user: dict = Depends(auth.get_current_user)):
 
 
 @router.post("/gifts/{code}/claim")
-async def claim_gift(code: str, user: dict = Depends(auth.get_current_user)):
+async def claim_gift(code: str, tasks: BackgroundTasks, user: dict = Depends(auth.get_current_user)):
     g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})
     if not g:
         raise HTTPException(status_code=404, detail="This gift link is not valid")
@@ -70,6 +87,7 @@ async def claim_gift(code: str, user: dict = Depends(auth.get_current_user)):
                                               {"$set": {"status": "claimed", "claimed_by": user["user_id"], "claimed_at": now_iso()}})
     if not done:
         raise HTTPException(status_code=400, detail=f"This gift is already {g['status']}")
+    tasks.add_task(emails.notify_gift_claimed, code)
     item = STORE_MAP[g["item_id"]]
     key = {"user_id": user["user_id"], "item_id": item["id"]}
     cur = await db.entitlements.find_one(key, {"_id": 0})
@@ -102,11 +120,15 @@ async def _payment_row(t: dict) -> dict:
     hours = await hours_played(player, paid_at) if player else 0.0
     price = t.get("amount_total") if t.get("amount_total") is not None else t.get("amount", 0)
     buyer = await db.users.find_one({"user_id": t["user_id"]}, {"_id": 0, "email": 1, "name": 1})
-    left = round(price - (t.get("refunded_amount") or 0), 2)
+    done = t.get("refunded_amount") or 0
+    left = max(0.0, round(price - done, 2))
+    refundable = t["payment_status"] in REFUNDABLE and left > 0
+    # The hours-played rule caps the total refund; earlier refunds count towards it.
+    suggested = max(0.0, round(min(left, refund_amount(price, hours) - done), 2)) if refundable else 0
     return {"session_id": t["session_id"], "title": t.get("title"), "buyer": (buyer or {}).get("email"), "amount": price,
             "paid_at": paid_at, "hours_played": hours, "gift": bool(t.get("gift")), "gift_status": (gift or {}).get("status"),
-            "status": t["payment_status"], "refunded_amount": t.get("refunded_amount") or 0,
-            "suggested_refund": min(left, refund_amount(price, hours)) if t["payment_status"] == "paid" else 0}
+            "status": t["payment_status"], "refunded_amount": done, "remaining": left, "refundable": refundable,
+            "suggested_refund": suggested}
 
 
 @router.get("/admin/payments")
@@ -129,48 +151,44 @@ def _refund_target(t: dict) -> dict:
     raise HTTPException(status_code=400, detail="Stripe has no refundable payment for this purchase")
 
 
+class RefundIn(BaseModel):
+    amount: Optional[float] = None
+
+
 @router.post("/admin/payments/{session_id}/refund")
-async def admin_refund(session_id: str, user: dict = Depends(auth.get_current_user)):
+async def admin_refund(session_id: str, tasks: BackgroundTasks, body: Optional[RefundIn] = None, user: dict = Depends(auth.get_current_user)):
     _admin(user)
     if not _full_account():
         raise HTTPException(status_code=503, detail="Refunds need your own Stripe key")
     t = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
-    if not t or t["payment_status"] != "paid":
-        raise HTTPException(status_code=400, detail="Only a paid purchase can be refunded")
+    if not t or t["payment_status"] not in REFUNDABLE:
+        raise HTTPException(status_code=400, detail="Only a paid or partly refunded purchase can be refunded")
     row = await _payment_row(t)
-    amount = row["suggested_refund"]
+    if not row["refundable"]:
+        raise HTTPException(status_code=400, detail="Nothing is left to refund on this purchase")
+    first = t["payment_status"] == "paid"
+    amount = row["suggested_refund"] if body is None or body.amount is None else round(body.amount, 2)
+    if amount < 0 or amount > row["remaining"] or (not first and amount <= 0):
+        raise HTTPException(status_code=400, detail=f"Enter an amount between $0.01 and ${row['remaining']:.2f}")
     if amount > 0:
         target = await _s(_refund_target, t)
+        if not t.get("payment_intent_id"):
+            # Lets the charge.refunded webhook find subscription purchases.
+            await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"refund_payment_intent": target["payment_intent"]}})
         try:
             # The studio covers the refund: the creator's transfer is never reversed.
             await _s(stripe.Refund.create, **target, amount=int(round(amount * 100)), reverse_transfer=False,
                      refund_application_fee=False, metadata={"session_id": session_id, "hours_played": str(row["hours_played"])})
         except stripe.error.StripeError as e:
             raise HTTPException(status_code=502, detail=e.user_message or "Stripe could not refund this payment")
-    if t.get("subscription_id"):
-        try:
-            await _s(stripe.Subscription.cancel, t["subscription_id"])
-        except stripe.error.StripeError as e:
-            logger.warning(f"subscription cancel failed: {e}")
     total = round((t.get("refunded_amount") or 0) + amount, 2)  # add to any earlier refund
     full = total >= row["amount"]
     await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {
         "payment_status": "refunded" if full else "partially_refunded", "status": "refunded", "refunded_amount": total,
         "refunded_at": now_iso(), "refund_hours": row["hours_played"]}})
     await db.orders.update_one({"order_id": session_id}, {"$set": {"status": "refunded", "refunded_amount": total}})
-    gift = await db.gifts.find_one({"session_id": session_id}, {"_id": 0})
-    holder = (gift or {}).get("claimed_by") if gift else t["user_id"]
-    if gift:
-        await db.gifts.update_one({"session_id": session_id}, {"$set": {"status": "refunded"}})
-    if holder:
-        key = {"user_id": holder, "item_id": t["item_id"]}
-        ent = await db.entitlements.find_one(key, {"_id": 0})
-        if gift and gift["gift_code"] in ((ent or {}).get("gift_codes") or []):
-            # A banked gift: remove only its days, never the recipient's own paid plan.
-            days = min(gift_days(gift.get("months") or 0), int(ent.get("gift_days") or 0))
-            await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
-        else:
-            await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
+    await end_access(session_id)
+    tasks.add_task(emails.send_refund_receipts, session_id)
     return {"refunded": amount, "refunded_total": total, "hours_played": row["hours_played"], "full": full}
 
 

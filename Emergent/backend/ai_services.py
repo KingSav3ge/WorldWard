@@ -6,6 +6,7 @@ it never mutates authoritative world state (that is the engine's job).
 """
 import os
 import io
+from typing import Optional
 import json
 import base64
 import logging
@@ -229,12 +230,13 @@ async def tts_speak(text: str, voice: str = "fable") -> str:
     return audio_b64
 
 
-async def stt_transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> str:
-    """OpenAI Whisper transcription of a spoken action."""
+async def stt_transcribe(audio_bytes: bytes, filename: str = "audio.webm", language: Optional[str] = None) -> str:
+    """OpenAI Whisper transcription of a spoken action; a known language improves accuracy."""
     from emergentintegrations.llm.openai import OpenAISpeechToText
 
     stt = OpenAISpeechToText(api_key=EMERGENT_LLM_KEY)
     buf = io.BytesIO(audio_bytes)
     buf.name = filename
-    resp = await stt.transcribe(file=buf, model="whisper-1", response_format="json")
+    extra = {"language": language} if language else {}
+    resp = await stt.transcribe(file=buf, model="whisper-1", response_format="json", **extra)
     return resp.text if hasattr(resp, "text") else str(resp)

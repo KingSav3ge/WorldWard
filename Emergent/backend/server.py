@@ -2,21 +2,23 @@ import io
 import os
 import asyncio
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+import re
 from typing import Optional, List
 
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Form, Depends
 from fastapi.responses import Response as RawResponse, JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from db import db, client, now_iso, new_id, init_storage, get_object
+from db import db, client, now_iso, init_storage, get_object
 from billing_rules import plan_active, plan_expiry
 import auth
 import ai_services as ai
 import worldward
 import payments
 import commerce
+import emails
 from seed_data import SCENARIOS, STORE_ITEMS, PAYMENT_PROVIDERS, CATALOGUE_V05, CATALOGUE_TO_SCENARIO, catalogue_theme
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -268,14 +270,16 @@ async def tts(body: TTSIn, user: dict = Depends(auth.get_current_user)):
 
 
 @api.post("/voice/stt")
-async def stt(file: UploadFile = File(...), user: dict = Depends(auth.get_current_user)):
+async def stt(file: UploadFile = File(...), language: Optional[str] = Form(None), user: dict = Depends(auth.get_current_user)):
+    if language and not re.fullmatch(r"[a-z]{2}", language):
+        raise HTTPException(status_code=400, detail="Language must be a two-letter code such as en or fr")
     data = await file.read(25 * 1024 * 1024 + 1)
     if not data:
         raise HTTPException(status_code=400, detail="Empty recording")
     if len(data) > 25 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Recording too large (max 25MB)")
     try:
-        text = await ai.stt_transcribe(data, file.filename or "audio.webm")
+        text = await ai.stt_transcribe(data, file.filename or "audio.webm", language or None)
     except Exception as e:
         logger.error(f"stt failed: {e}")
         raise HTTPException(status_code=422, detail="Could not transcribe that recording, please try again")
@@ -291,31 +295,9 @@ async def store_items(user: dict = Depends(auth.get_current_user)):
 
 
 @api.post("/store/checkout")
-async def checkout(body: CheckoutIn, user: dict = Depends(auth.get_current_user)):
-    item = STORE_MAP.get(body.item_id)
-    prov = next((p for p in PAYMENT_PROVIDERS if p["id"] == body.provider), None)
-    if not item or not prov:
-        raise HTTPException(status_code=400, detail="Unknown item or payment provider")
-    ents = await _entitlements(user["user_id"])
-    if any(e["active"] and e["item_id"] == item["id"] for e in ents):
-        raise HTTPException(status_code=400, detail="You already own this")
-    amount = round(item["price"] * prov.get("rate", 1), 2)
-    order = {
-        "order_id": new_id("order"), "user_id": user["user_id"], "item_id": item["id"], "title": item["title"],
-        "provider": prov["id"], "currency": prov["currency"], "amount": amount, "status": "paid",
-        "mocked": True, "created_at": now_iso(),
-    }
-    await db.orders.insert_one(order)
-    expires = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat() if item["kind"] == "subscription" else None
-    await db.entitlements.update_one(
-        {"user_id": user["user_id"], "item_id": item["id"]},
-        {"$set": {"kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"],
-                  "order_id": order["order_id"], "granted_at": now_iso(), "expires_at": expires,
-                  "cancelled": False}},
-        upsert=True,
-    )
-    order.pop("_id", None)
-    return {"order": order}
+async def checkout(user: dict = Depends(auth.get_current_user)):
+    # Simulated providers are retired: Stripe is the only way to buy, so entitlements have one writer.
+    raise HTTPException(status_code=410, detail="PayPal, Paystack and Razorpay are coming soon. Please pay by card.")
 
 
 @api.get("/store/orders")
@@ -343,6 +325,7 @@ app.include_router(worldward.router)
 app.include_router(worldward.public)
 app.include_router(payments.router)
 app.include_router(commerce.router)
+app.include_router(emails.router)
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 if _cors_origins:
     # the app is served same-origin; cross-origin access exists only for an explicit allowlist

@@ -96,11 +96,18 @@ def hyw(player):
     return create_hyw(player)
 
 
+def ensure_turn(h, cid):
+    # Classes may run on separate workers, so record a turn here if none exists yet.
+    if not requests.get(f"{API}/ww/campaigns/{cid}/results", headers=h, timeout=T).json():
+        v = view(h, cid)
+        assert execute(h, cid, v, prepare(h, cid, v, title="Take the covered passage")["request_id"]).status_code == 200
+
+
 # --- status & library
 class TestLibrary:
     def test_status(self):
         r = requests.get(f"{API}/ww/status", timeout=T)
-        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.5"
+        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.6"
 
     def test_library(self, admin):
         d = requests.get(f"{API}/ww/library", headers=admin, timeout=T).json()
@@ -241,6 +248,7 @@ class TestHousekeeping:
         print("chronicle keys", list(r.json().keys()))
 
     def test_share(self, player, hyw):
+        ensure_turn(player, hyw)
         r = requests.post(f"{API}/ww/campaigns/{hyw}/shares", headers=player, json={"mode": "live"}, timeout=T)
         assert r.status_code == 200
         sid = r.json()["share_id"]
@@ -271,6 +279,7 @@ class TestHousekeeping:
 # --- AI presentation (never commits)
 class TestAI:
     def test_suggest_and_narrate(self, player, hyw):
+        ensure_turn(player, hyw)
         rev = view(player, hyw)["revision"]
         s = requests.post(f"{API}/ww/campaigns/{hyw}/suggest", headers=player, json={}, timeout=T)
         assert s.status_code == 200, s.text

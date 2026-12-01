@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Feather } from "lucide-react";
 import { api, fileUrl } from "@/lib/api";
+import { FollowStory } from "@/components/FollowStory";
 
 const Entry = ({ e, first }) => {
   if (e.kind === "npc_action") {
@@ -62,6 +63,7 @@ export default function Storybook() {
             <p className="text-xs font-mono text-dust">
               {b.turns} {b.turns === 1 ? "turn" : "turns"} · {b.mode === "live" ? "live, updated as they play" : `snapshot from ${new Date(b.shared_at).toLocaleDateString()}`}
             </p>
+            {b.mode === "live" && <FollowStory shareId={shareId} />}
           </div>
         </header>
         <main className="mx-auto max-w-2xl px-6 pb-32 space-y-24">

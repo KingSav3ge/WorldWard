@@ -87,13 +87,14 @@ def test_gifts_mine(admin):
 def test_admin_payments_row(admin):
     rows = requests.get(f"{API}/admin/payments", headers=admin, timeout=T).json()
     row = [x for x in rows if x["session_id"] == "cs_test_refundcheck"]
-    assert row and row[0]["refunded_amount"] == 2.39
     assert all(x["status"] in ("paid", "refunded", "partially_refunded") for x in rows)
-    # Expected per spec: partial refund 2.39 of 2.99 -> partially_refunded
-    assert row[0]["status"] == "partially_refunded", f"status is {row[0]['status']}"
+    # 2.39 of 2.99 stays partially_refunded; a follow-up refund of the 0.60 left makes it refunded.
+    expected = "partially_refunded" if row[0]["refunded_amount"] < 2.99 else "refunded"
+    assert row and row[0]["status"] == expected and row[0]["refunded_amount"] in (2.39, 2.99), row[0]
 
 
 def test_refund_again_400(admin):
+    # cs_test_refundcheck is now fully refunded (test mode), so nothing is left to refund.
     r = requests.post(f"{API}/admin/payments/cs_test_refundcheck/refund", headers=admin, timeout=T)
     assert r.status_code == 400
 

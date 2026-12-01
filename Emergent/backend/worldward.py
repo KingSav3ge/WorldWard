@@ -48,17 +48,41 @@ REFRESH_STATUS = Path(SAVES).parent / "refresh_status.json"
 
 
 async def refresh_engine():
-    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts."""
+    """Once per backend start: stage the newest WorldWard main; swap it in only if it verifies and starts.
+    If the swapped-in engine then fails to serve, the previous engine is put back and restarted."""
     try:
         await asyncio.to_thread(subprocess.run, ["sh", "/app/scripts/refresh_worldward.sh"], timeout=900)
     except Exception as e:
         logger.error(f"engine refresh failed: {e}")
     st = refresh_status()
     if st.get("state") == "updated":
+        before = (await _probe() or {}).get("campaigns")
         subprocess.run(["pkill", "-f", "emergent_host.py"])
         _state["token"] = _state["library"] = None
         await asyncio.sleep(2)
-        logger.info(f"Engine updated to main {st.get('detail')}")
+        await ensure_host()
+        after = await _probe()
+        if not after or (before is not None and len(after.get("campaigns") or []) != len(before)):
+            await _roll_back(st.get("detail"))
+        else:
+            logger.info(f"Engine updated to main {st.get('detail')}")
+    await ensure_host()
+
+
+async def _roll_back(commit: Optional[str]):
+    import json
+    prev = Path(SAVES).parent / "worldward.prev"
+    logger.error(f"Engine main {commit} did not serve the saved campaigns; restoring the previous engine")
+    subprocess.run(["pkill", "-f", "emergent_host.py"])
+    _state["token"] = _state["library"] = None
+    await asyncio.sleep(2)
+    if prev.is_dir():
+        failed = Path(SAVES).parent / "worldward.failed"
+        subprocess.run(["rm", "-rf", str(failed)])
+        ROOT.rename(failed)
+        prev.rename(ROOT)
+    REFRESH_STATUS.write_text(json.dumps({"state": "failed", "detail": f"main {commit} failed after the swap; the previous engine was restored",
+                                          "checked_at": now_iso()}))
     await ensure_host()
 
 
@@ -213,6 +237,40 @@ async def library(user: dict = Depends(auth.get_current_user)):
     lib = await _library()
     return {**lib, "build": _state.get("build"), "refresh": refresh_status(), "covers": {"historical": HYW_COVER, "rise": RISE_COVER}}
 
+NOTES_DIR = Path(__file__).resolve().parents[1] / "worldward_notes"
+
+
+@router.get("/whats-new")
+async def whats_new(user: dict = Depends(auth.get_current_user)):
+    """Official release notes for the running edition, until this player closes them."""
+    await _token()
+    ed = (_state.get("build") or {}).get("edition")
+    f = NOTES_DIR / f"CHANGES_{(ed or '').replace('.', '_')}.md"
+    if not ed or not f.exists():
+        return {"version": ed, "notes": None, "show": False}
+    seen = (await db.users.find_one({"user_id": user["user_id"]}, {"_id": 0, "whats_new_seen": 1}) or {}).get("whats_new_seen")
+    return {"version": ed, "notes": f.read_text(), "show": seen != ed}
+
+
+@router.get("/release-notes")
+async def release_notes(user: dict = Depends(auth.get_current_user)):
+    """Official notes for every edition this app has run, newest first."""
+    out = []
+    for f in NOTES_DIR.glob("CHANGES_*.md"):
+        ver = f.stem[len("CHANGES_"):].replace("_", ".")
+        out.append({"version": ver, "notes": f.read_text()})
+    return sorted(out, key=lambda n: [int(x) if x.isdigit() else 0 for x in n["version"].split(".")], reverse=True)
+
+
+@router.post("/whats-new/dismiss")
+async def whats_new_dismiss(user: dict = Depends(auth.get_current_user)):
+    ed = (_state.get("build") or {}).get("edition")
+    if not ed:
+        raise HTTPException(status_code=503, detail="The engine is starting. Try again in a moment.")
+    await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"whats_new_seen": ed}})
+    return {"ok": True, "version": ed}
+
+
 
 @router.get("/starts/{entry_id}/options")
 async def start_options(entry_id: str, starting_scenario_id: str = "individual", user: dict = Depends(auth.get_current_user)):
@@ -311,6 +369,55 @@ async def _record(cid: str, user: dict, family: str, res: dict):
         "elapsed": res.get("elapsed_time"), "revision": res.get("revision"), "created_at": now_iso()}}, upsert=True)
     turns = await db.ww_results.count_documents({"campaign_id": cid})
     await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"updated_at": now_iso(), "turns": turns}})
+    if turns > 1 and (turns - 1) % CHAPTER_SIZE == 0:
+        import emails
+        task = asyncio.create_task(emails.notify_new_chapter(cid, (turns - 1) // CHAPTER_SIZE + 1))
+        _bg_tasks.add(task)
+        task.add_done_callback(_bg_tasks.discard)
+
+
+_bg_tasks: set = set()  # keeps fire-and-forget tasks alive until they finish
+
+
+CHAPTER_SIZE = 8  # entries per storybook chapter (build_storybook)
+
+
+class FollowOut(BaseModel):
+    following: bool
+    can_follow: bool
+
+
+async def _live_share(share_id: str) -> dict:
+    share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
+    if not share:
+        raise HTTPException(status_code=404, detail="This storybook is no longer shared")
+    return share
+
+
+@router.get("/stories/{share_id}/follow", response_model=FollowOut)
+async def follow_status(share_id: str, user: dict = Depends(auth.get_current_user)):
+    share = await _live_share(share_id)
+    f = await db.story_follows.find_one({"share_id": share_id, "user_id": user["user_id"]}, {"_id": 0})
+    return {"following": bool(f), "can_follow": share["mode"] == "live" and share["user_id"] != user["user_id"]}
+
+
+@router.post("/stories/{share_id}/follow", response_model=FollowOut)
+async def follow(share_id: str, request: Request, user: dict = Depends(auth.get_current_user)):
+    share = await _live_share(share_id)
+    if share["mode"] != "live":
+        raise HTTPException(status_code=400, detail="Only live storybooks get new chapters")
+    if share["user_id"] == user["user_id"]:
+        raise HTTPException(status_code=400, detail="This is your own storybook")
+    host_name = (request.headers.get("x-forwarded-host") or request.headers.get("host", "")).split(",")[0].strip()
+    await db.story_follows.update_one({"share_id": share_id, "user_id": user["user_id"]}, {"$set": {
+        "share_id": share_id, "user_id": user["user_id"], "origin": f"https://{host_name}", "created_at": now_iso()}}, upsert=True)
+    return {"following": True, "can_follow": True}
+
+
+@router.delete("/stories/{share_id}/follow", response_model=FollowOut)
+async def unfollow(share_id: str, user: dict = Depends(auth.get_current_user)):
+    await db.story_follows.delete_one({"share_id": share_id, "user_id": user["user_id"]})
+    return {"following": False, "can_follow": True}
 
 
 class WithdrawIn(BaseModel):
@@ -384,6 +491,8 @@ async def trash(cid: str, user: dict = Depends(auth.get_current_user)):
     async with _lock(cid):
         await host("delete", {"id": cid, "revision": await _revision(cid)})
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"status": "trashed", "updated_at": now_iso()}})
+        # Shared storybook links stop for good; restoring the campaign does not bring them back.
+        await db.shares.update_many({"campaign_id": cid, "active": True}, {"$set": {"active": False, "ended_by": "trash", "ended_at": now_iso()}})
     return _meta_out(await _owned(cid, user))
 
 

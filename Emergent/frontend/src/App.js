@@ -26,6 +26,7 @@ function AppRouter() {
     <Routes>
       <Route path="/login" element={<AuthPage />} />
       <Route path="/story/:shareId" element={<Storybook />} />
+      <Route path="/gift/:code" element={<GiftClaim />} />
       <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
         <Route path="/library" element={<Library />} />
         <Route path="/start/:entryId" element={<StartSetup />} />
@@ -37,7 +38,6 @@ function AppRouter() {
         <Route path="/payment/success" element={<PaymentSuccess />} />
         <Route path="/billing" element={<Billing />} />
         <Route path="/creator" element={<Creator />} />
-        <Route path="/gift/:code" element={<GiftClaim />} />
         <Route path="/marketplace" element={<Marketplace />} />
       </Route>
       <Route path="*" element={<Navigate to="/library" replace />} />

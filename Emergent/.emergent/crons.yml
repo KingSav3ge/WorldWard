@@ -1,0 +1,15 @@
+crons:
+  - name: gift-reminders
+    description: "Emails gift buyers weekly (up to 3 times) while their WorldWard gift is unclaimed"
+    cron: "0 15 * * *"
+    endpoint: "{{BASE_URL}}/api/cron/gift-reminders"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true
+  - name: plan-ending
+    description: "Emails Narrator Plan players whose plan won't renew, three days before it ends"
+    cron: "30 15 * * *"
+    endpoint: "{{BASE_URL}}/api/cron/plan-ending"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true
