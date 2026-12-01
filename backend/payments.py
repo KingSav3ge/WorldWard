@@ -276,7 +276,9 @@ async def end_access(session_id: str) -> bool:
             # A banked gift: remove only its days, never the recipient's own paid plan.
             days = min(gift_days(gift.get("months") or 0), float(ent.get("gift_days") or 0))
             await db.entitlements.update_one(key, {"$inc": {"gift_days": -days}, "$pull": {"gift_codes": gift["gift_code"]}})
-        elif ent and (gift or ent.get("order_id") == session_id or ent.get("subscription_id") == t.get("subscription_id")):
+            await db.entitlements.update_one({**key, "gift_days": {"$lt": 1e-6}}, {"$set": {"gift_days": 0}})
+        elif ent and (gift or ent.get("order_id") == session_id
+                      or (t.get("subscription_id") and ent.get("subscription_id") == t["subscription_id"])):
             await db.entitlements.update_one(key, {"$set": {"expires_at": now_iso(), "revoked": True, "cancelled": True}})
     return True
 

@@ -1,0 +1,40 @@
+{
+  "summary": "Tested all 4 features plus regression. Regression pytest: 61 passed, 1 skipped. New tests/test_iter13_refund_cron_notes.py: 9 passed, 1 failed (a real end_access bug). Release notes archive (API and UI), the gift reminder cron (auth, run id, duplicate run, 7/14/21 day schedule, claimed/new/max-3 gifts skipped, real 202 sends only to delivered@resend.dev), the Stripe charge.refunded webhook (checked end to end with a self-signed event using the configured secret and fake ids, partial refund -> access ended once) and refresh_worldward.sh (syntax OK; upstream main == vendored commit was confirmed with git ls-remote before running it; it recorded 'current' and copied the notes again) all work. Library, What's new close persisting, Store checkout dialog, Admin refunds and Billing render. Bug: end_access revokes an entitlement that belongs to a DIFFERENT purchase when neither has a subscription id.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "payments.end_access (charge.refunded webhook + admin refund)", "issue": "Line 279: `ent.get('subscription_id') == t.get('subscription_id')` is True when both are None. Refunding any non-subscription purchase therefore revokes the holder's entitlement for that item even when ent.order_id is a different order (reproduced: ent.order_id='cs_other', tx 'cs_c', no subscription ids -> revoked=True). Fix: require a truthy subscription id, e.g. `(t.get('subscription_id') and ent.get('subscription_id') == t['subscription_id'])`.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "emails.send_gift_reminders", "issue": "If send_email raises (httpx timeout/connection error, or ValueError from _assert_safe_email), the loop stops and reminders_sent stays incremented with no rollback. That reminder is lost and the remaining gifts are skipped for this run. Wrap each send in try/except and roll back like the None path does."},
+      {"endpoint": "emails.cron_gift_reminders", "issue": "The run id is recorded before the background job runs. If the job crashes, a retry with the same id is treated as a duplicate (acceptable, but worth knowing)."},
+      {"endpoint": "payments.end_access banked gift", "issue": "Floating-point leftovers in gift_days (10.000000000000004 after $inc of -gift_days). Consider rounding."},
+      {"endpoint": "commerce.admin_refund", "issue": "The first refund accepts amount 0 (`amount < 0` check). That ends access via end_access with no money refunded. Confirm this is intended."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter13_refund_cron_notes.py", "/app/backend/tests/end_access_scenarios.py", "/app/test_reports/pytest/iter13.xml", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix the end_access None==None subscription match so only the purchase's own entitlement (order_id match, same non-null subscription, or the gift) is revoked",
+    "Make send_gift_reminders resilient to send_email exceptions (roll back reminders_sent, continue the loop)",
+    "Engine swap: in refresh_engine, wrap the post-swap ensure_host() in try/except. setup_worldward.sh is run with check=True, so a CalledProcessError currently escapes before _roll_back runs",
+    "refresh_worldward.sh: `cd ... && python3 ... &` backgrounds a subshell, so $TRIAL_PID is the subshell, and `kill` may leave the trial python host orphaned on 8799. A stale trial host on 8799 would also make the next run's count_campaigns succeed against the OLD trial. Use `(cd ... && exec python3 ...) &` or start it with a cwd and no subshell, and check that 8799 is free first"
+  ],
+  "critical_code_review_comments": [
+    "payments.py:279 None==None subscription match (see critical issue)",
+    "worldward.refresh_engine: if ensure_host raises after the swap, there is no rollback; _roll_back only covers probe failure or a count mismatch",
+    "worldward._roll_back: if worldward.prev is missing, only the status is written and the failed engine stays in place (logged as 'restored', which is misleading)",
+    "refresh_worldward.sh trial: the LIVE_COUNT check is skipped when the live host is unreachable (empty LIVE_COUNT). Acceptable, but the swap then proceeds with no comparison",
+    "worldward.py is 741 lines (>700). Consider splitting the host/refresh logic into its own module"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter13_refund_cron_notes.py", "/app/backend/tests/end_access_scenarios.py"],
+  "success_rate": {"backend": "98% (70/71 incl. regression; 1 real bug)", "frontend": "100%"},
+  "seed_data_creation": "None kept. A throwaway player TEST_ui13_23651@example.com was created and deleted. it12_ui_rows were added and removed. All TEST_ gifts, transactions, orders, entitlements and cron_runs were deleted by id. remindtest1/remindtest2 are unchanged. 2 reminder emails went to delivered@resend.dev only (proxy returned 202, log 'Gift reminders sent: 2').",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: export REACT_APP_BACKEND_URL from frontend/.env; cd /app/backend; python3 -m pytest -q tests/ (xdist is required by pytest.ini; do not pass -p no:xdist). test_iter13 TestEndAccessDirect::test_other_purchase_not_revoked fails until the end_access fix lands. The Stripe webhook secret lives in db.app_settings key stripe_webhook_secret; the test self-signs charge.refunded events with fake pi_TEST ids, so Stripe is never called. Before running refresh_worldward.sh, check `git ls-remote https://github.com/KingSav3ge/WorldWard.git refs/heads/main` equals worldward/VENDOR.json source_commit, otherwise it does a real swap. The admin password is in the shell env ADMIN_PASSWORD (not backend/.env).",
+  "rca of the issue": "end_access decides whether an entitlement belongs to the refunded purchase with an OR that includes a subscription-id equality. For one-time purchases and gift/admin plans both sides are None, so the equality is True and every non-subscription refund revokes the holder's entitlement for that item regardless of order_id. Repro: tests/end_access_scenarios.py scenario C. Mitigation: guard the subscription comparison with a non-null check."
+}

@@ -57,3 +57,10 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Trash ends live/snapshot shares (ended_by: trash); restore does not reactivate them.
 - Tests: iteration_12 passed (backend 61 passed/1 skipped, frontend flows 100%). cs_test_refundcheck is now fully refunded in Stripe test mode.
 - Open: refunds made directly in the Stripe Dashboard update status but do not end access; the engine-host swap during an update is not yet guarded.
+
+## 2026-12-01 (iteration 13)
+- Refunds made in the Stripe Dashboard end access: charge.refunded → payments.end_access (once per purchase via access_ended; cancels the subscription; removes only a banked gift's days; revokes only the entitlement from that purchase). The admin refund uses the same function.
+- Release notes archive: a "Release notes" link under the engine version opens every edition's notes this app has run (GET /api/ww/release-notes; worldward_notes/ is filled by refresh_worldward.sh only for editions that are running or swapped in).
+- Gift reminders: Emergent managed email (backend/emails.py; EMAIL_FROM_NAME=WorldWard). Cron .emergent/crons.yml "gift-reminders" daily 15:00 UTC → POST /api/cron/gift-reminders (Bearer WEBHOOK_CRON_SECRET, idempotent on run id). Buyers get up to 3 reminders, at 7/14/21 days, while the gift is unclaimed.
+- Engine swap safety: the trial host runs on a copy of the real saves and must list the same number of campaigns as the live host. After the swap, refresh_engine checks the new host and rolls back to worldward.prev if it fails.
+- Test buyer for email: delivered@resend.dev / Passw0rd!. Tests: iteration_13 (one bug fixed afterwards: end_access matched missing subscription ids).

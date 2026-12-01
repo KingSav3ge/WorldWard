@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="17.714" timestamp="2026-12-01T15:56:15.698937+00:00" hostname="agent-env-7a82a9e7-68db-407b-9030-197917cc8be3"><testcase classname="tests.test_iter13_refund_cron_notes.TestReleaseNotes" name="test_requires_auth" time="0.340" /><testcase classname="tests.test_iter13_refund_cron_notes.TestCronAuth" name="test_missing_auth" time="0.270" /><testcase classname="tests.test_iter13_refund_cron_notes.TestCronAuth" name="test_wrong_auth" time="0.357" /><testcase classname="tests.test_iter13_refund_cron_notes.TestReleaseNotes" name="test_lists_356" time="0.458" /><testcase classname="tests.test_iter13_refund_cron_notes.TestCronAuth" name="test_missing_run_id" time="0.110" /><testcase classname="tests.test_iter13_refund_cron_notes.TestEndAccessDirect" name="test_scenarios" time="1.179" /><testcase classname="tests.test_iter13_refund_cron_notes.TestRefundWebhook" name="test_bad_signature" time="0.136" /><testcase classname="tests.test_iter13_refund_cron_notes.TestRefundWebhook" name="test_partial_dashboard_refund_revokes" time="0.259" /><testcase classname="tests.test_iter13_refund_cron_notes.TestEndAccessDirect" name="test_other_purchase_not_revoked" time="1.032"><failure message="AssertionError: end_access revoked an entitlement from another purchase&#10;assert True is False">self = &lt;test_iter13_refund_cron_notes.TestEndAccessDirect object at 0xf881a8899950&gt;
+
+    def test_other_purchase_not_revoked(self):
+        """Entitlement from a different one-time purchase must not be revoked (None == None subscription match)."""
+        out = subprocess.run([sys.executable, str(Path(__file__).with_name("end_access_scenarios.py"))],
+                             capture_output=True, text=True, timeout=60)
+        res = json.loads(out.stdout.strip().splitlines()[-1])
+&gt;       assert res["C_other_purchase"]["revoked"] is False, "end_access revoked an entitlement from another purchase"
+E       AssertionError: end_access revoked an entitlement from another purchase
+E       assert True is False
+
+tests/test_iter13_refund_cron_notes.py:197: AssertionError</failure></testcase><testcase classname="tests.test_iter13_refund_cron_notes.TestCronReminders" name="test_reminder_schedule" time="13.521" /></testsuite></testsuites>

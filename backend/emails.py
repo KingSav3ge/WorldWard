@@ -168,7 +168,12 @@ async def send_gift_reminders(origin: str) -> int:
             continue
         subject, html = _reminder_html(buyer.get("name"), g["title"], g.get("recipient_name", ""),
                                        f"{origin}/gift/{g['gift_code']}", n + 1)
-        if await send_email(to=buyer["email"], subject=subject, html=html):
+        try:
+            ok = await send_email(to=buyer["email"], subject=subject, html=html)
+        except (httpx.HTTPError, ValueError) as e:
+            logger.error(f"Gift reminder for {g['gift_code']} failed: {e}")
+            ok = None
+        if ok:
             sent += 1
         else:
             await db.gifts.update_one({"gift_code": g["gift_code"]}, {"$set": {"reminders_sent": n}})  # retry next run
