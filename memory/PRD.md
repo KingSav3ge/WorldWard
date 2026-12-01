@@ -77,3 +77,7 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Follow live storybooks: signed-in non-owners use the Follow button on /story/:id (GET/POST/DELETE /api/ww/stories/{id}/follow). Every 8 committed results starts a new chapter, which triggers emails.notify_new_chapter: one email per follower per chapter (chapter_notices.sent).
 - Public gift preview: /gift/:code is public (GET /api/public/gifts/{code}, no account data), with a framed cover image and description. "Sign in to claim" returns to the gift after login (AuthPage honours location.state.from).
 - Tests: iteration_15, 86 passed/1 skipped; minor fixes applied afterwards.
+
+## 2026-12-01 (iteration 16)
+- Speech to text (Emergent managed OpenAI Whisper `whisper-1`, POST /api/voice/stt): a Speak button on the Play composer types the player's spoken words into the editable draft; the player still reviews and confirms. Checked end to end with a TTS-generated clip.
+- One-click unsubscribe: gift-reminder, plan-ending and new-chapter emails have a signed "Stop these emails" link (GET /api/email/unsubscribe?u&k&t, HMAC with JWT_SECRET) that turns off that preference and shows a confirmation page.

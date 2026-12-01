@@ -9,11 +9,12 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from html.parser import HTMLParser
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse
 
 load_dotenv()
 
@@ -131,7 +132,7 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------------- gift reminders
-def _reminder_html(buyer_name: str, title: str, recipient: str, link: str, n: int) -> tuple:
+def _reminder_html(buyer_name: str, title: str, recipient: str, link: str, n: int, unsub: Optional[str] = None) -> tuple:
     who = escape(recipient) if recipient else "your friend"
     subject = f"Your {EMAIL_FROM_NAME} gift has not been claimed yet"
     html = (
@@ -145,7 +146,7 @@ def _reminder_html(buyer_name: str, title: str, recipient: str, link: str, n: in
         f'<p style="margin:0 0 22px"><a href="{escape(link)}" style="background:#8c2a23;color:#efe6d2;padding:11px 20px;'
         'text-decoration:none;font-family:Arial,sans-serif;font-size:14px">Open the gift link</a></p>'
         f'<p style="font-size:12px;color:#9a8f7d;margin:0">Reminder {n} of {MAX_REMINDERS}. We stop reminding you once the gift '
-        f'is claimed. Sent by {escape(EMAIL_FROM_NAME)}. We never ask for your password or card details by email.</p>'
+        f'is claimed. Sent by {escape(EMAIL_FROM_NAME)}. We never ask for your password or card details by email.{_unsub_html(unsub)}</p>'
         '</td></tr></table>')
     return subject, html
 
@@ -176,7 +177,7 @@ async def send_gift_reminders(origin: str) -> int:
         if not (buyer or {}).get("email"):
             continue
         subject, html = _reminder_html(buyer.get("name"), g["title"], g.get("recipient_name", ""),
-                                       f"{origin}/gift/{g['gift_code']}", n + 1)
+                                       f"{origin}/gift/{g['gift_code']}", n + 1, unsub_link(origin, g["buyer_id"], "gift_reminders"))
         await asyncio.sleep(SEND_GAP_SECONDS)
         try:
             ok = await send_email(to=buyer["email"], subject=subject, html=html)
@@ -233,7 +234,7 @@ async def _accept_cron(request: Request, job: str) -> bool:
 
 
 # ---------------------------------------------------------------- shared template
-def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple] = None) -> str:
+def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple] = None, unsub: Optional[str] = None) -> str:
     """Server-side template; every interpolated value is escaped by the caller or here."""
     body = "".join(f'<p style="font-size:15px;line-height:1.6;margin:0 0 12px">{p}</p>' for p in paragraphs)
     btn = (f'<p style="margin:8px 0 22px"><a href="{escape(button[1])}" style="background:#8c2a23;color:#efe6d2;padding:11px 20px;'
@@ -243,7 +244,7 @@ def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple
             f'<p style="font-size:13px;letter-spacing:2px;color:#c9a55a;margin:0 0 14px">{escape(EMAIL_FROM_NAME).upper()}</p>'
             f'<p style="font-size:16px;margin:0 0 12px">Hi {escape(greeting or "there")},</p>{body}{btn}'
             f'<p style="font-size:12px;color:#9a8f7d;margin:0">{footer} Sent by {escape(EMAIL_FROM_NAME)}. '
-            'We never ask for your password or card details by email.</p></td></tr></table>')
+            f'We never ask for your password or card details by email.{_unsub_html(unsub)}</p></td></tr></table>')
 
 
 async def _safe_send(to: str, subject: str, html: str) -> bool:
@@ -355,7 +356,8 @@ async def send_plan_ending_reminders(origin: str) -> int:
         html = _letter(u.get("name"), [f"{what} ends on <strong>{escape(end.strftime('%d %B %Y'))}</strong>. It will not renew.",
                                        "After that, standard narration stays free, and premium voices and animated moments pause. "
                                        "You can subscribe again in the Store at any time."],
-                       "You get this reminder once, shortly before your plan ends.", ("Open the Store", f"{origin}/store"))
+                       "You get this reminder once, shortly before your plan ends.", ("Open the Store", f"{origin}/store"),
+                       unsub_link(origin, e["user_id"], "plan_ending"))
         if await _safe_send(u["email"], f"Your {EMAIL_FROM_NAME} Narrator Plan ends on {end.strftime('%d %B')}", html):
             sent += 1
         else:
@@ -413,7 +415,42 @@ async def notify_new_chapter(cid: str, chapter: int) -> None:
                 f"has a new chapter: <strong>Chapter {chapter}</strong>.",
                 "Every page is a result recorded by the Fulcrum Engine."],
                 "You follow this storybook. Unfollow on the storybook page or turn these emails off on your Billing page.",
-                ("Read the new chapter", f"{f['origin']}/story/{share['share_id']}"))
+                ("Read the new chapter", f"{f['origin']}/story/{share['share_id']}"), unsub_link(f["origin"], f["user_id"], "new_chapters"))
             if not await _safe_send(reader["email"], f"New chapter in {camp.get('name') or 'a storybook you follow'}", html):
                 await db.chapter_notices.update_one({"share_id": share["share_id"], "user_id": f["user_id"], "chapter": chapter},
                                                     {"$set": {"sent": False}})
+
+
+# ---------------------------------------------------------------- one-click unsubscribe
+UNSUB_LABELS = {"gift_reminders": "gift reminder", "plan_ending": "plan-ending reminder", "new_chapters": "new-chapter"}
+
+
+def _unsub_token(user_id: str, key: str) -> str:
+    return hmac.new(os.environ["JWT_SECRET"].encode(), f"unsub:{user_id}:{key}".encode(), "sha256").hexdigest()[:40]
+
+
+def unsub_link(origin: str, user_id: str, key: str) -> str:
+    return f"{origin}/api/email/unsubscribe?u={quote(user_id)}&k={key}&t={_unsub_token(user_id, key)}"
+
+
+def _unsub_html(link: Optional[str]) -> str:
+    if not link:
+        return ""
+    return f' <a href="{escape(link)}" style="color:#c9a55a">Stop these emails</a>.'
+
+
+def _page(title: str, text: str) -> HTMLResponse:
+    return HTMLResponse(f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(title)} · {escape(EMAIL_FROM_NAME)}</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#16120f;color:#efe6d2;font-family:Georgia,serif">
+<main style="max-width:460px;padding:32px;text-align:center"><p style="letter-spacing:3px;color:#c9a55a;font-size:12px">{escape(EMAIL_FROM_NAME).upper()}</p>
+<h1 style="font-weight:normal;font-size:28px">{escape(title)}</h1><p style="color:#b8ab95;line-height:1.6">{escape(text)}</p>
+<p><a href="/billing" style="color:#c9a55a">Email preferences on your Billing page</a></p></main></body></html>""")
+
+
+@router.get("/email/unsubscribe")
+async def unsubscribe(u: str, k: str, t: str):
+    if k not in UNSUB_LABELS or not hmac.compare_digest(t, _unsub_token(u, k)):
+        return _page("This link is not valid", "You can change your email preferences on your Billing page after signing in.")
+    await db.users.update_one({"user_id": u}, {"$set": {f"email_prefs.{k}": False}})
+    return _page("You won't get these emails again", f"We've stopped {UNSUB_LABELS[k]} emails. You can turn them back on any time.")
