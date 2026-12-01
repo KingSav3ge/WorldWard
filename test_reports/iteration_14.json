@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the 4 email features plus the storybook mailto share. Backend: the full suite passes, 78 passed and 1 skipped (that skip was already there). This includes the new tests/test_iter14_emails.py with 7 tests. Gift claimed email: claiming over HTTP schedules the email, it goes to the buyer delivered@resend.dev (202 from the proxy), claimed_email_sent is set, a second claim returns 400, and a buyer claiming their own gift gets 400 with no email. Plan ending cron: 401 with no or wrong bearer, 400 with no run id, duplicate run id returns duplicate:true. In-process selection with stubbed sends picks only cancelled plans that are not revoked and end within 3 days (paid, gift, and expired base with banked gift_days). Renewing, expired, ending in 5 days and revoked plans get nothing. A second run sends 0. A new end date sends again. A failed send clears ending_reminded_for. The end-to-end HTTP cron sent a real email (202). Refund receipts (in-process, stubbed sends): a partial refund of 5 of 10 sends a receipt to the buyer (with the 'partial refund' wording) and a note to the friend. Calling again with the same total sends nothing. A new total of 10 sends only one receipt and no second friend note. A non-gift purchase sends only the receipt. No refunded_amount, or a session id that doesn't exist, sends nothing. All email HTML passes _assert_safe_email. crons.yml has 2 valid entries. Frontend: on Chronicle, the share button sits next to back-to-play. The mailto href starts with 'mailto:?subject=' and contains the URL-encoded /api/s/<id> link and the campaign title ('&' is encoded correctly). Copy, live link creation and revoke work. The dialog also works from the Play side panel. The share URL returns 200. The email proxy rate limit was hit several times during the run (429).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "emails.notify_gift_claimed / send_refund_receipts", "issue": "No retry after a temporary send failure. On 429/5xx the flag is reset (claimed_email_sent=False, receipt_sent_for reverted, friend_note_sent=False), but nothing calls the function again. notify_gift_claimed only runs on claim, and receipts only run on a new refund event, so the email is lost. This happened repeatedly here: the Emergent email proxy returned 429 'rate_limited' for several minutes. Suggestion: have a cron (for example the daily gift-reminders job) also re-send gifts with status claimed and claimed_email_sent False, and refunded transactions where receipt_sent_for != refunded_amount, or add backoff and retry on 429."},
+      {"endpoint": "emails.send_plan_ending_reminders / send_gift_reminders", "issue": "Sends go out one after another in a tight loop with no pacing. Seen live: 2 due users in one cron run gave 1 sent and 1 failed with 429. These failures are retried on the next daily run, so with many users due the backlog grows. Add a small delay, or retry with backoff on 429."},
+      {"endpoint": "emails.send_plan_ending_reminders", "issue": "The subject always says 'ends in 3 days', even when less time is left (for example a gift claimed, or a plan cancelled, with 10 hours left; the window is (now, now+3d]). The body shows the correct date. Consider computing the number of days left, or using wording like 'ends soon'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ShareDialog (seen on Chronicle at 1920px)", "issue": "Once a link row exists, the 'Live link' button and the link row (URL plus copy/email/revoke icons) stick out past the right edge of the dialog by about 60px. Child elements of the grid DialogContent are not shrinking. Fix: add min-w-0 to the children or use grid-cols-[minmax(0,1fr)] / overflow-hidden on DialogContent, and use grid-cols-2 with minmax(0,1fr) for the two buttons.", "selector": "[data-testid=share-storybook-dialog]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Share from Play side panel", "issue": "SidePanel renders <ShareDialog pid={cid} /> without a title prop, so the mailto subject from Play is just 'Read my WorldWard story' with no campaign title. Chronicle includes the title. Pass the campaign name for consistency.", "affected_selectors": ["[data-testid=play-side-panel] [data-testid^=share-email-]"]}
+    ],
+    "design_issues": [
+      {"screen": "Chronicle timeline", "issues": ["The first timeline entry shows raw JSON ({\"calendar\":\"julian\",\"date\":\"1415-08-11\",...}) as prose. This is unrelated to this change and probably already existed."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter14_emails.py", "/app/backend/tests/refund_receipts_check.py", "/app/backend/tests/plan_ending_check.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Add a retry path for gift-claimed and refund-receipt emails that failed (reset flags are never picked up again)",
+    "Pace or back off on 429 in the reminder loops",
+    "Fix the ShareDialog content overflowing the dialog width",
+    "Pass the campaign title to ShareDialog in SidePanel",
+    "Optional: make the plan-ending subject match the real time left"
+  ],
+  "critical_code_review_comments": [
+    "Flags are set before sending and reset if the send fails. That correctly prevents double sends, but anything polling the flag right away sees True even when the send later fails. The tests now wait 12s before checking.",
+    "send_refund_receipts: when a friend note fails it resets friend_note_sent with update_one({session_id}), which assumes one gift per session_id. That is fine as long as that holds.",
+    "_origin() builds the Store link from the X-Forwarded-Host/Host headers. That is acceptable because the endpoint is protected by the cron bearer.",
+    "admin_refund was not run (no real Stripe refunds). Code review confirms tasks.add_task(emails.send_refund_receipts) runs after end_access. The charge.refunded webhook also schedules it."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter14_emails.py", "/app/backend/tests/refund_receipts_check.py", "/app/backend/tests/plan_ending_check.py"],
+  "success_rate": {"backend": "100% (78/78 + 1 skip that was already there)", "frontend": "90% (all flows work; dialog overflow is a layout bug)"},
+  "seed_data_creation": "None kept. Throwaway TEST_ gifts, cs_TEST_ transactions, delivered+...@resend.dev users and entitlements were all deleted by id. The UI test user test_ui14_6c40ca@example.com (user_5af759170bd7) was deleted, along with its campaign 16cada400a40a342af9a25554f93a7c4 and its 2 shares. Engine side collections for that campaign (if any) may remain. Real emails were sent only to delivered@resend.dev and delivered+tag@resend.dev.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: export REACT_APP_BACKEND_URL; cd /app/backend; python3 -m pytest -q tests/ (expected 78 passed, 1 skipped). test_iter14 HTTP gift-claim/plan-ending tests skip if the email proxy returns 429 (rate limit was seen for ~5 min after about 8 sends). refund_receipts_check.py uses T1_STUB=1 (no real sends) from pytest. Without it, it sends real emails to @resend.dev and paces 1.5s per send. plan_ending_check.py stops if any entitlement it didn't create is due, so it never touches real users. delivered@resend.dev's own entitlement already has ending_reminded_for set for 2026-12-03.",
+  "rca of the issue": "Lost emails: notify_gift_claimed and send_refund_receipts reset their idempotency flag when a send fails, but they are only called from one-off events (claim, refund), so nothing ever retries. Repro: send several emails quickly to trigger a 429, then claim a gift; claimed_email_sent ends up False forever. Mitigation: re-scan these in a cron, or retry with backoff."
+}

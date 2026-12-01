@@ -1,5 +1,6 @@
 """Transactional email (Emergent managed, Resend) and the weekly gift-claim reminder cron."""
 import hmac
+import asyncio
 import os
 import re
 import ipaddress
@@ -109,8 +110,12 @@ async def send_email(*, to: str, subject: str, html: str) -> Optional[str]:
     payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
         payload["contact_email"] = EMAIL_REPLY_TO
-    async with httpx.AsyncClient(timeout=30) as client:
-        resp = await client.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": EMAIL_KEY}, json=payload)
+    for attempt in range(3):
+        async with httpx.AsyncClient(timeout=30) as client:
+            resp = await client.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": EMAIL_KEY}, json=payload)
+        if resp.status_code != 429 or attempt == 2:
+            break
+        await asyncio.sleep(3 * (attempt + 1))  # rate limited: back off and try again
     if resp.status_code >= 400:
         try:
             code = resp.json().get("code", "")
@@ -168,6 +173,7 @@ async def send_gift_reminders(origin: str) -> int:
             continue
         subject, html = _reminder_html(buyer.get("name"), g["title"], g.get("recipient_name", ""),
                                        f"{origin}/gift/{g['gift_code']}", n + 1)
+        await asyncio.sleep(SEND_GAP_SECONDS)
         try:
             ok = await send_email(to=buyer["email"], subject=subject, html=html)
         except (httpx.HTTPError, ValueError) as e:
@@ -191,7 +197,7 @@ async def cron_gift_reminders(request: Request, tasks: BackgroundTasks):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     if not await _accept_cron(request, "gift-reminders"):
         return {"accepted": True, "duplicate": True}
-    tasks.add_task(send_gift_reminders, _origin(request))
+    tasks.add_task(daily_gift_job, _origin(request))
     return {"accepted": True}
 
 
@@ -237,11 +243,31 @@ def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple
 
 
 async def _safe_send(to: str, subject: str, html: str) -> bool:
+    await asyncio.sleep(SEND_GAP_SECONDS)  # pace sends so a batch does not hit the rate limit
     try:
         return bool(await send_email(to=to, subject=subject, html=html))
     except (httpx.HTTPError, ValueError) as e:
         logger.error(f"Email '{subject}' failed: {e}")
         return False
+
+
+SEND_GAP_SECONDS = 0.7
+
+
+async def retry_missed_emails() -> None:
+    """Re-send gift-claimed emails, refund receipts and friend notes whose earlier send failed."""
+    async for g in db.gifts.find({"status": "claimed", "claimed_email_sent": False}, {"_id": 0, "gift_code": 1}):
+        await notify_gift_claimed(g["gift_code"])
+    q = {"receipt_sent_for": {"$exists": True}, "refunded_amount": {"$gt": 0}, "$expr": {"$ne": ["$receipt_sent_for", "$refunded_amount"]}}
+    async for t in db.payment_transactions.find(q, {"_id": 0, "session_id": 1}):
+        await send_refund_receipts(t["session_id"])
+    async for g in db.gifts.find({"friend_note_sent": False}, {"_id": 0, "session_id": 1}):
+        await send_refund_receipts(g["session_id"])
+
+
+async def daily_gift_job(origin: str) -> None:
+    await send_gift_reminders(origin)
+    await retry_missed_emails()
 
 
 async def _user(user_id: Optional[str]) -> dict:
@@ -324,8 +350,8 @@ async def send_plan_ending_reminders(origin: str) -> int:
         html = _letter(u.get("name"), [f"{what} ends on <strong>{escape(end.strftime('%d %B %Y'))}</strong>. It will not renew.",
                                        "After that, standard narration stays free, and premium voices and animated moments pause. "
                                        "You can subscribe again in the Store at any time."],
-                       "You get this reminder once, three days before your plan ends.", ("Open the Store", f"{origin}/store"))
-        if await _safe_send(u["email"], f"Your {EMAIL_FROM_NAME} Narrator Plan ends in {PLAN_ENDING_DAYS} days", html):
+                       "You get this reminder once, shortly before your plan ends.", ("Open the Store", f"{origin}/store"))
+        if await _safe_send(u["email"], f"Your {EMAIL_FROM_NAME} Narrator Plan ends on {end.strftime('%d %B')}", html):
             sent += 1
         else:
             await db.entitlements.update_one({"user_id": e["user_id"], "item_id": e["item_id"]}, {"$set": {"ending_reminded_for": None}})

@@ -64,3 +64,10 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Gift reminders: Emergent managed email (backend/emails.py; EMAIL_FROM_NAME=WorldWard). Cron .emergent/crons.yml "gift-reminders" daily 15:00 UTC → POST /api/cron/gift-reminders (Bearer WEBHOOK_CRON_SECRET, idempotent on run id). Buyers get up to 3 reminders, at 7/14/21 days, while the gift is unclaimed.
 - Engine swap safety: the trial host runs on a copy of the real saves and must list the same number of campaigns as the live host. After the swap, refresh_engine checks the new host and rolls back to worldward.prev if it fails.
 - Test buyer for email: delivered@resend.dev / Passw0rd!. Tests: iteration_13 (one bug fixed afterwards: end_access matched missing subscription ids).
+
+## 2026-12-01 (iteration 14)
+- Emails (backend/emails.py, Emergent managed): gift-claimed email to the buyer; refund receipt for each new refunded total (admin or Stripe Dashboard), plus a one-time note to the friend for gifts; plan-ending reminder (cron "plan-ending" 15:30 UTC) for cancelled or gift plans ending within 3 days, once per end date.
+- The daily gift-reminders cron also re-sends failed gift-claimed emails, receipts and friend notes. Sends are spaced out and retried on 429.
+- Storybook share by email: the share dialog (Chronicle + Play side panel) has an envelope link that opens the player's own email app (mailto). The app never sends to an address the player types (anti-relay rule).
+- Chronicle shows JSON-shaped engine records as readable lines. Fixed share dialog overflow.
+- Tests: iteration_14 (backend 78 passed/1 skipped; frontend flows passed).
