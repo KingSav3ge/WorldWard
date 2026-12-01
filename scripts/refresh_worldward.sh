@@ -21,8 +21,11 @@ CURRENT="$(python3 -c "import json;print(json.load(open('$APP_DIR/worldward/VEND
 if [ "$HEAD_COMMIT" = "$CURRENT" ]; then status current "$HEAD_COMMIT"; exit 0; fi
 
 rm -rf "$STAGE" && mkdir -p "$STAGE/scripts"
-cp "$APP_DIR/scripts/vendor_fulcrum.py" "$STAGE/scripts/"
-if ! python3 -B "$STAGE/scripts/vendor_fulcrum.py" "$CHECKOUT" > "$DATA/refresh.log" 2>&1; then
+cp "$APP_DIR/scripts/vendor_fulcrum.py" "$APP_DIR/scripts/worldward_host.py" "$STAGE/scripts/"
+# The official checks need Python 3.12+; use a managed interpreter when the system one is older.
+PY="$(uv python find '>=3.12' 2>/dev/null || { uv python install -q 3.12 >/dev/null 2>&1 && uv python find '>=3.12'; })"
+[ -x "$PY" ] || PY=python3
+if ! "$PY" -B "$STAGE/scripts/vendor_fulcrum.py" "$CHECKOUT" > "$DATA/refresh.log" 2>&1; then
   status failed "main $HEAD_COMMIT did not pass its own checks"; exit 0
 fi
 cp "$APP_DIR/scripts/worldward_host.py" "$STAGE/worldward/emergent_host.py"

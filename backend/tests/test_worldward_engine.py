@@ -14,6 +14,16 @@ def rid():
     return "t" + uuid.uuid4().hex[:20]
 
 
+def admin_login():
+    """Admin username and password from backend/.env or the environment; never hard-coded."""
+    from pathlib import Path
+    from dotenv import dotenv_values
+    env = {**dotenv_values(Path(__file__).resolve().parents[1] / ".env"), **os.environ}
+    if not env.get("ADMIN_PASSWORD"):
+        pytest.skip("Set ADMIN_USERNAME and ADMIN_PASSWORD (backend/.env) to run admin tests")
+    return env.get("ADMIN_USERNAME") or "admin", env["ADMIN_PASSWORD"]
+
+
 def login(email, pw):
     r = requests.post(f"{API}/auth/login", json={"email": email, "password": pw}, timeout=T)
     assert r.status_code == 200, r.text
@@ -26,7 +36,7 @@ def hdr(tok):
 
 @pytest.fixture(scope="module")
 def admin():
-    return hdr(login("admin", "chronicle123"))
+    return hdr(login(*admin_login()))
 
 
 @pytest.fixture(scope="module")
@@ -86,11 +96,18 @@ def hyw(player):
     return create_hyw(player)
 
 
+def ensure_turn(h, cid):
+    # Classes may run on separate workers, so record a turn here if none exists yet.
+    if not requests.get(f"{API}/ww/campaigns/{cid}/results", headers=h, timeout=T).json():
+        v = view(h, cid)
+        assert execute(h, cid, v, prepare(h, cid, v, title="Take the covered passage")["request_id"]).status_code == 200
+
+
 # --- status & library
 class TestLibrary:
     def test_status(self):
         r = requests.get(f"{API}/ww/status", timeout=T)
-        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.5"
+        assert r.status_code == 200 and r.json()["build"]["edition"] == "3.5.6"
 
     def test_library(self, admin):
         d = requests.get(f"{API}/ww/library", headers=admin, timeout=T).json()
@@ -231,6 +248,7 @@ class TestHousekeeping:
         print("chronicle keys", list(r.json().keys()))
 
     def test_share(self, player, hyw):
+        ensure_turn(player, hyw)
         r = requests.post(f"{API}/ww/campaigns/{hyw}/shares", headers=player, json={"mode": "live"}, timeout=T)
         assert r.status_code == 200
         sid = r.json()["share_id"]
@@ -261,6 +279,7 @@ class TestHousekeeping:
 # --- AI presentation (never commits)
 class TestAI:
     def test_suggest_and_narrate(self, player, hyw):
+        ensure_turn(player, hyw)
         rev = view(player, hyw)["revision"]
         s = requests.post(f"{API}/ww/campaigns/{hyw}/suggest", headers=player, json={}, timeout=T)
         assert s.status_code == 200, s.text

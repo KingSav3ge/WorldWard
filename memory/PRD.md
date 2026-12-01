@@ -1,5 +1,11 @@
 # WorldWard (formerly IRGS app) — PRD
 
+## Start here (updated 2026-12-01)
+- Work on and save to the `Emergent` branch of KingSav3ge/WorldWard. Do not start new branches from older points: `emergent-nov-29` began before the 28 Nov clean-up and brought back removed folders and the admin password.
+- This app is also kept in `main` under `Emergent/` (WorldWard 3.5.6). Claude brings reviewed Emergent-branch work into it; nothing on this branch is unmerged.
+- Engine: `worldward/` is WorldWard 3.5.6 (main 7fcb321, Engine 24815f6). `scripts/refresh_worldward.sh` updates it from newer main on restart.
+- Never commit secrets: the admin login, Stripe and other keys come from `backend/.env` or the environment; tests read ADMIN_USERNAME / ADMIN_PASSWORD and skip without them. Do not re-add `codex_332/` or `branches/`.
+
 ## Original problem statement
 IRGS / WorldWard (T!DEMARCH Studios, powered by Fulcrum Engine): a playable simulation with accounts, AI voice & media and a content store.
 Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishlist, voice and painting, but **every gameplay decision moves to the official WorldWard Fulcrum Engine 3.5.0 host**. AI only narrates committed results and suggests listed actions.
@@ -36,3 +42,10 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Stripe state (2026-11-28): preview uses the owner's TEST secret key (live key saved for publishing; account CA, live charges not yet enabled). Connect uses Accounts v2 (recipient config, express dashboard, v2 account_links); customers/creators stored per mode (test/live). Webhook registered at preview /api/webhook/stripe (secret in app_settings). Portal config auto-created.
 - P1: richer voices, more image models, newer Emergent sign-in.
 - P2: Creator / World Builder preview using engine authoring contracts; 3.5.1 content; Marketplace; admin AI-network console.
+
+## 2026-12-01
+- Adopted the Emergent branch (1dfdb6e: README, PRD "Start here", test files that read the admin login from backend/.env). Engine refreshed to WorldWard 3.5.6 (main 7fcb321, Engine 24815f6); game unchanged from 3.5.5.
+- refresh_worldward.sh: the official checks need Python 3.12+, so the script now uses a uv-managed 3.12 for them and also stages worldward_host.py. Before this fix every refresh failed and the app stayed on the last working engine.
+- Admin password changed via secrets (ADMIN_PASSWORD); seed_admin rehashes on startup; the old password is rejected (401).
+- Tests: test_share and test_suggest_and_narrate now record their own turn (xdist loadscope runs classes on separate workers). Backend suite: 53 passed, 1 skipped.
+- Open from the 2026-12-01 code review (not yet fixed): gift days rounded down to whole days on carry-over and refunds; refunds on Narrator Plan subscriptions not matched by the Stripe webhook; follow-up partial refunds blocked; live shares still work after Trash; simulated and Stripe checkout both write the same plan record; engine host stopped before the new one is confirmed working.

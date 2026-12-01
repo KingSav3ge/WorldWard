@@ -5,7 +5,7 @@ import uuid
 import pytest
 import requests
 
-from test_worldward_engine import API, T, rid, login, hdr, create_hyw, view, prepare, execute
+from test_worldward_engine import API, T, rid, login, hdr, admin_login, create_hyw, view, prepare, execute
 
 ORIGIN = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
 CREATED = []
@@ -13,7 +13,7 @@ CREATED = []
 
 @pytest.fixture(scope="module")
 def admin():
-    return hdr(login("admin", "chronicle123"))
+    return hdr(login(*admin_login()))
 
 
 @pytest.fixture(scope="module")

@@ -1,12 +1,12 @@
 {
  "component_commits": {
-  "app": "cb30f170443ee7d02c2ab136178278acbddd27a7",
-  "catalog": "11f38643e055baa08f46423eb44a28f65568779e",
-  "engine": "ef50bb1107d3decc233e5b75d82a962fd3e38047"
+  "app": "712104d759ed95b5a471eceeda9b27b1baa6a9b5",
+  "catalog": "3bf36807448922dd3a2b20464f62c348562e7480",
+  "engine": "24815f6df6987f22895df4a21245d50a0e9097d8"
  },
  "engine": "Fulcrum Engine",
  "files_sha256": {
-  "COMPONENTS.json": "25b1e12a7baadb1e1b2da59df14639d3c5e63db20cc3f9d78314fd44ad71dab8",
+  "COMPONENTS.json": "796829966da60d3997c7896f8c71b522569e4e854c5e05cc3b4edbcf2c8dc627",
   "FulcrumEngine/Core/IRGS_Core_3_3_Binding.json": "4051a65303582ca21bbdfed855f28ff121a25705c7251d6c2c119f32b9d2f301",
   "FulcrumEngine/build_suite_catalog.py": "eaccfa38f6ce92fc264ee1db8b29f21414776a20c32feead7eeff3efe0fae389",
   "FulcrumEngine/catalog/campaigns/kira/CONTINUITY_REVIEW.md": "523fe0b4c99bc1dd5011caecd2a6b46eca82b66ec41173c54c3257148daed149",
@@ -229,7 +229,7 @@
   "FulcrumEngine/runtime/supported_intent.py": "35067840a5f6ba254bfbafc405295bf803028ad5a426d622516030f34efbbe07",
   "FulcrumEngine/runtime/temporal_registry.py": "fcb7289c1bc57c867a66a8c837085711241e7d75c0589b35563161fa5fe33ba1",
   "FulcrumEngine/runtime/world_draft.py": "60240e6e94612eae40126c75860252740fa95f89a1a03b9fb6e1ab9dbb3e85db",
-  "VERSION.json": "ac6de361b6cc449720cf29afa73f7cbbbab644e1c7f6056dca1610bb7fabfdf5",
+  "VERSION.json": "5a9ba2af3b10a74721a2b2cb64fd274bfefb326a06aa21e843edaf8baae5f196",
   "WorldWard/EMERGENT_INTERFACE_SOURCE.json": "e474edcddab6c2cbd2ea2071254ddcc7e10683b2aed449867a6942824a36dbad",
   "WorldWard/INTERFACE_ASSETS.json": "6b902e6a93385905a8d83214d830a52a228708af83bb0c7409472ac064e6f21c",
   "WorldWard/ai_usage.py": "0cc333781c5f8e73eea8b62c0b2f948208ff345675ff97bb0b242d104390cf34",
@@ -436,7 +436,7 @@
  "omitted": "Historical Grand Archive, reference documents and images, tests, evidence, saves",
  "product": "WorldWard",
  "schema_version": 1,
- "source_commit": "7ba06d09d146599d22579e248aa4a0eb70fc6ea9",
+ "source_commit": "7fcb3214f01de8b1d47ec2404765c6c04bb31600",
  "source_repository": "KingSav3ge/WorldWard",
- "version": "3.5.5"
+ "version": "3.5.6"
 }
