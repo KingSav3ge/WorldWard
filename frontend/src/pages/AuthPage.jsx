@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowLeft, AudioLines, GitBranch, Hexagon, Image as ImageIcon, Users } from "lucide-react";
@@ -85,6 +85,8 @@ const AuthCard = () => {
   const [mode, setMode] = useState("choose");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [busy, setBusy] = useState(false);
+  const location = useLocation();
+  const returnTo = location.state?.from || "/library";
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e) => {
@@ -93,7 +95,7 @@ const AuthCard = () => {
     try {
       const { data } = await api.post(mode === "login" ? "/auth/login" : "/auth/register", form);
       signIn(data);
-      navigate("/library");
+      navigate(returnTo);
     } catch (err) {
       toast.error(errMsg(err, "Could not sign in"));
     } finally {
@@ -150,6 +152,7 @@ const AuthCard = () => {
 
 export default function AuthPage() {
   const { user } = useAuth();
+  const location = useLocation();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -157,7 +160,7 @@ export default function AuthPage() {
     return () => clearInterval(t);
   }, [index]);
 
-  if (user) return <Navigate to="/library" replace />;
+  if (user) return <Navigate to={location.state?.from || "/library"} replace />;
 
   return (
     <div className="bg-void grain">

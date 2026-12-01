@@ -13,11 +13,12 @@ from urllib.parse import urlparse
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 
 load_dotenv()
 
 from db import db, now_iso  # noqa: E402
+import auth  # noqa: E402
 
 logger = logging.getLogger("irgs.emails")
 router = APIRouter(prefix="/api")
@@ -167,6 +168,9 @@ async def send_gift_reminders(origin: str) -> int:
             {"gift_code": g["gift_code"], "status": "unclaimed", "reminders_sent": {"$in": [n, None]} if n == 0 else n},
             {"$set": {"reminders_sent": n + 1, "last_reminded_at": now_iso()}})
         if not took:
+            continue
+        if not await wants(g["buyer_id"], "gift_reminders"):
+            await db.gifts.update_one({"gift_code": g["gift_code"]}, {"$set": {"reminders_sent": n}})  # opted out: no email
             continue
         buyer = await db.users.find_one({"user_id": g["buyer_id"]}, {"_id": 0, "email": 1, "name": 1})
         if not (buyer or {}).get("email"):
@@ -343,7 +347,7 @@ async def send_plan_ending_reminders(origin: str) -> int:
         if not took:
             continue
         u = await _user(e["user_id"])
-        if not u.get("email"):
+        if not u.get("email") or not await wants(e["user_id"], "plan_ending"):
             continue
         gifted = e.get("provider") == "gift" or float(e.get("gift_days") or 0) > 0
         what = "Your gifted Narrator Plan time" if gifted else "Your Narrator Plan"
@@ -357,3 +361,58 @@ async def send_plan_ending_reminders(origin: str) -> int:
             await db.entitlements.update_one({"user_id": e["user_id"], "item_id": e["item_id"]}, {"$set": {"ending_reminded_for": None}})
     logger.info(f"Plan ending reminders sent: {sent}")
     return sent
+
+
+# ---------------------------------------------------------------- email preferences
+PREF_KEYS = ("gift_reminders", "plan_ending", "new_chapters")
+
+
+async def wants(user_id: str, key: str) -> bool:
+    prefs = ((await db.users.find_one({"user_id": user_id}, {"_id": 0, "email_prefs": 1})) or {}).get("email_prefs") or {}
+    return prefs.get(key, True) is not False
+
+
+@router.get("/account/email-prefs")
+async def get_prefs(user: dict = Depends(auth.get_current_user)):
+    prefs = ((await db.users.find_one({"user_id": user["user_id"]}, {"_id": 0, "email_prefs": 1})) or {}).get("email_prefs") or {}
+    return {k: prefs.get(k, True) is not False for k in PREF_KEYS}
+
+
+@router.put("/account/email-prefs")
+async def put_prefs(body: dict, user: dict = Depends(auth.get_current_user)):
+    upd = {f"email_prefs.{k}": bool(v) for k, v in body.items() if k in PREF_KEYS and isinstance(v, bool)}
+    if not upd:
+        raise HTTPException(status_code=400, detail=f"Send one or more of {', '.join(PREF_KEYS)} as true or false")
+    await db.users.update_one({"user_id": user["user_id"]}, {"$set": upd})
+    return await get_prefs(user)
+
+
+# ---------------------------------------------------------------- new chapter (signed-in followers of a live storybook)
+async def notify_new_chapter(cid: str, chapter: int) -> None:
+    camp = await db.ww_campaigns.find_one({"campaign_id": cid}, {"_id": 0, "name": 1, "user_id": 1})
+    if not camp:
+        return
+    author = await _user(camp["user_id"])
+    async for share in db.shares.find({"campaign_id": cid, "mode": "live", "active": True}, {"_id": 0, "share_id": 1}):
+        async for f in db.story_follows.find({"share_id": share["share_id"]}, {"_id": 0}):
+            if f["user_id"] == camp["user_id"] or not await wants(f["user_id"], "new_chapters"):
+                continue
+            await db.chapter_notices.update_one(
+                {"share_id": share["share_id"], "user_id": f["user_id"], "chapter": chapter},
+                {"$setOnInsert": {"share_id": share["share_id"], "user_id": f["user_id"], "chapter": chapter, "sent": False, "at": now_iso()}}, upsert=True)
+            took = await db.chapter_notices.find_one_and_update(
+                {"share_id": share["share_id"], "user_id": f["user_id"], "chapter": chapter, "sent": {"$ne": True}}, {"$set": {"sent": True}})
+            if not took:
+                continue
+            reader = await _user(f["user_id"])
+            if not reader.get("email"):
+                continue
+            html = _letter(reader.get("name"), [
+                f"<strong>{escape(camp.get('name') or 'A storybook')}</strong> by {escape(author.get('name') or 'a WorldWard player')} "
+                f"has a new chapter: <strong>Chapter {chapter}</strong>.",
+                "Every page is a result recorded by the Fulcrum Engine."],
+                "You follow this storybook. Unfollow on the storybook page or turn these emails off on your Billing page.",
+                ("Read the new chapter", f"{f['origin']}/story/{share['share_id']}"))
+            if not await _safe_send(reader["email"], f"New chapter in {camp.get('name') or 'a storybook you follow'}", html):
+                await db.chapter_notices.update_one({"share_id": share["share_id"], "user_id": f["user_id"], "chapter": chapter},
+                                                    {"$set": {"sent": False}})

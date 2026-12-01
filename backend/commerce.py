@@ -53,6 +53,19 @@ async def my_gifts(user: dict = Depends(auth.get_current_user)):
         .sort("created_at", -1).to_list(100)
 
 
+@router.get("/public/gifts/{code}")
+async def gift_public_preview(code: str):
+    """What a friend sees before signing in: no account details, only the gift itself."""
+    g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})
+    if not g:
+        raise HTTPException(status_code=404, detail="This gift link is not valid")
+    item = STORE_MAP.get(g["item_id"], {})
+    buyer = await db.users.find_one({"user_id": g["buyer_id"]}, {"_id": 0, "name": 1})
+    return {"title": g["title"], "months": g.get("months"), "message": g.get("message"), "recipient_name": g.get("recipient_name"),
+            "from": (buyer or {}).get("name") or "A friend", "status": "claimed" if g["status"] == "claimed" else g["status"],
+            "kind": item.get("kind"), "description": item.get("description"), "image": item.get("image")}
+
+
 @router.get("/gifts/{code}")
 async def gift_preview(code: str, user: dict = Depends(auth.get_current_user)):
     g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})

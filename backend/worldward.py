@@ -369,6 +369,50 @@ async def _record(cid: str, user: dict, family: str, res: dict):
         "elapsed": res.get("elapsed_time"), "revision": res.get("revision"), "created_at": now_iso()}}, upsert=True)
     turns = await db.ww_results.count_documents({"campaign_id": cid})
     await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"updated_at": now_iso(), "turns": turns}})
+    if turns > 1 and (turns - 1) % CHAPTER_SIZE == 0:
+        import emails
+        asyncio.create_task(emails.notify_new_chapter(cid, (turns - 1) // CHAPTER_SIZE + 1))
+
+
+CHAPTER_SIZE = 8  # entries per storybook chapter (build_storybook)
+
+
+class FollowOut(BaseModel):
+    following: bool
+    can_follow: bool
+
+
+async def _live_share(share_id: str) -> dict:
+    share = await db.shares.find_one({"share_id": share_id, "active": True, "campaign_id": {"$exists": True}}, {"_id": 0})
+    if not share:
+        raise HTTPException(status_code=404, detail="This storybook is no longer shared")
+    return share
+
+
+@router.get("/stories/{share_id}/follow", response_model=FollowOut)
+async def follow_status(share_id: str, user: dict = Depends(auth.get_current_user)):
+    share = await _live_share(share_id)
+    f = await db.story_follows.find_one({"share_id": share_id, "user_id": user["user_id"]}, {"_id": 0})
+    return {"following": bool(f), "can_follow": share["mode"] == "live" and share["user_id"] != user["user_id"]}
+
+
+@router.post("/stories/{share_id}/follow", response_model=FollowOut)
+async def follow(share_id: str, request: Request, user: dict = Depends(auth.get_current_user)):
+    share = await _live_share(share_id)
+    if share["mode"] != "live":
+        raise HTTPException(status_code=400, detail="Only live storybooks get new chapters")
+    if share["user_id"] == user["user_id"]:
+        raise HTTPException(status_code=400, detail="This is your own storybook")
+    host_name = (request.headers.get("x-forwarded-host") or request.headers.get("host", "")).split(",")[0].strip()
+    await db.story_follows.update_one({"share_id": share_id, "user_id": user["user_id"]}, {"$set": {
+        "share_id": share_id, "user_id": user["user_id"], "origin": f"https://{host_name}", "created_at": now_iso()}}, upsert=True)
+    return {"following": True, "can_follow": True}
+
+
+@router.delete("/stories/{share_id}/follow", response_model=FollowOut)
+async def unfollow(share_id: str, user: dict = Depends(auth.get_current_user)):
+    await db.story_follows.delete_one({"share_id": share_id, "user_id": user["user_id"]})
+    return {"following": False, "can_follow": True}
 
 
 class WithdrawIn(BaseModel):
