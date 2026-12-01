@@ -94,3 +94,7 @@ upstream_ww/
 worldward_data/
 upstream_ww/WorldWard-Catalog/.git/objects/pack/pack-958c1d1e143f9110488143deea4f60a72143ceab.pack
 upstream_ww/WorldWard/.git/objects/pack/pack-1c94b8e9d7c70626fbe7be916a02c195882ce549.pack
+
+# Old engine copies removed on 28 Nov 2026; never re-add
+/codex_332/
+/branches/

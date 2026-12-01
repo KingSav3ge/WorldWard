@@ -40,7 +40,7 @@
   ],
   "updated_files": ["/app/backend/worldward.py (one-line fix: c.get('periods', []) in _entry)", "/app/backend/tests/test_worldward_engine.py (new)"],
   "success_rate": {"backend": "100% (19/19 after the 404 fix; 18/19 before)", "frontend": "about 90%: all requested flows work except the unresolved-intent soft-lock"},
-  "test_credentials": "admin / chronicle123 (works). TEST players are registered on the fly by the tests (test_ww_*@example.com / Passw0rd!).",
+  "test_credentials": "admin / <ADMIN_PASSWORD> (works). TEST players are registered on the fly by the tests (test_ww_*@example.com / Passw0rd!).",
   "seed_data_creation": "No seed scripts run. Admin TEST campaigns created during UI tests were trashed and deleted forever by id (8aaa0288..., 0544ce13..., 9db039f6..., dcaa5200...). Admin wishlist SS-01 was added and removed (net unchanged). The pytest suite creates campaigns under newly registered throwaway TEST users, and these are left in place.",
   "retest_needed": true,
   "should_main_agent_self_test": true,

@@ -33,7 +33,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_ww_fixes_and_stripe.py"],
   "success_rate": {"backend": "100% (33/33)", "frontend": "~95% (all reachable flows pass; Stripe hosted-page payment not automatable)"},
-  "test_credentials": "admin / chronicle123 worked. New TEST_ players were registered per run.",
+  "test_credentials": "admin / <ADMIN_PASSWORD> worked. New TEST_ players were registered per run.",
   "seed_data_creation": "TEST_ users test_ww9_*, test_ui9_* and test_ww_* were created. All campaigns created by the new test module and the UI runs were trashed and deleted. Campaigns from the older test_worldward_engine.py module are not cleaned up (it has no teardown). The unpaid Stripe test-mode checkout sessions simply expire.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

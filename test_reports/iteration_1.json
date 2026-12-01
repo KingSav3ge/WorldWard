@@ -43,7 +43,7 @@
   ],
   "updated_files": ["/app/backend/ai_services.py (generate_image moved off the event loop)", "/app/backend/tests/test_irgs_api.py (campaign count 3->4)", "/app/backend/tests/test_irgs_security_edges.py (new)"],
   "success_rate": {"backend": "94% (31/33; 2 genuine bugs)", "frontend": "~95% (all requested flows work; mobile nav overflow)"},
-  "test_credentials": "admin@irgs.app / chronicle123 (works). UI users: ui_b9f4eb@example.com / Passw0rd! (hyw playthrough play_207f19a86a9f + branch), ui_store_6458df@example.com / Passw0rd! (bought all 3 items, ElevenLabs cancelled; pda playthrough play_572286dd14a5).",
+  "test_credentials": "admin / <ADMIN_PASSWORD> (works). UI users: ui_b9f4eb@example.com / Passw0rd! (hyw playthrough play_207f19a86a9f + branch), ui_store_6458df@example.com / Passw0rd! (bought all 3 items, ElevenLabs cancelled; pda playthrough play_572286dd14a5).",
   "seed_data_creation": "Test users test_*, test_edge_*, ui_* @example.com with TEST_ characters and playthroughs. Admin playthroughs play_91acb073c678 (rome/tablet) and play_9faeeec2a28a (eldoria/grimoire).",
   "retest_needed": true,
   "should_main_agent_self_test": false,

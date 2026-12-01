@@ -4,7 +4,7 @@
 - Work on and save to the `Emergent` branch of KingSav3ge/WorldWard. Do not start new branches from older points: `emergent-nov-29` began before the 28 Nov clean-up and brought back removed folders and the admin password.
 - This app is also kept in `main` under `Emergent/` (WorldWard 3.5.6). Claude brings reviewed Emergent-branch work into it; nothing on this branch is unmerged.
 - Engine: `worldward/` is WorldWard 3.5.6 (main 7fcb321, Engine 24815f6). `scripts/refresh_worldward.sh` updates it from newer main on restart.
-- Never commit secrets: the admin login, Stripe and other keys come from `backend/.env` or the environment; tests read ADMIN_USERNAME / ADMIN_PASSWORD and skip without them. Do not re-add `codex_332/` or `branches/`.
+- Never commit secrets: the admin login, Stripe and other keys come from `backend/.env` or the environment; tests read ADMIN_USERNAME / ADMIN_PASSWORD and skip without them. Do not re-add `codex_332/` or `branches/`: they came back on 1 Dec because they still exist in the Emergent workspace. Delete `/app/codex_332` and `/app/branches` from the workspace itself (they are now in .gitignore), and keep the old admin password out of docs and test reports.
 
 ## Original problem statement
 IRGS / WorldWard (T!DEMARCH Studios, powered by Fulcrum Engine): a playable simulation with accounts, AI voice & media and a content store.
