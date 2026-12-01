@@ -1,13 +1,23 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+import { Loader2, Mic, Sparkles, Square } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
+import { useRecorder } from "@/hooks/useRecorder";
+import { useVoicePref, VOICE_LANGUAGES } from "@/lib/voice";
 
 export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview, blocked }) => {
   const [suggesting, setSuggesting] = useState(false);
   const [hint, setHint] = useState(null);
+  const [lang, setLang] = useVoicePref("language", "");
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  // Speech is only typed into the editable draft; the player still reviews and confirms.
+  const mic = useRecorder((text) => {
+    const d = draftRef.current.trim();
+    if (text) setDraft(d ? `${d} ${text}` : text);
+  });
   const caps = view.intent_control?.capabilities || [];
   const listed = caps.filter((c) => c.operation_id !== "record_player_action");
   const record = caps.find((c) => c.operation_id === "record_player_action");
@@ -45,8 +55,18 @@ export const Composer = ({ cid, view, draft, setDraft, capId, setCapId, onReview
       </div>
       {listed.length > 0 && <p className="text-xs text-dust -mt-2">A listed action is an attempt. The engine may still refuse it; if so, nothing changes.</p>}
       <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={4096}
-        placeholder="Describe what your character says or attempts…" className="bg-tome border-line font-prose text-lg" data-testid="composer-textarea" />
+        placeholder="Describe what your character says or attempts… or press the microphone and speak" className="bg-tome border-line font-prose text-lg" data-testid="composer-textarea" />
       <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="outline" onClick={mic.toggle} disabled={blocked || mic.state === "transcribing"}
+          className={`border-line ${mic.state === "recording" ? "border-crimson text-crimson animate-pulse" : ""}`} data-testid="composer-mic-button"
+          aria-label={mic.state === "recording" ? "Stop recording" : "Speak your response"}>
+          {mic.state === "transcribing" ? <Loader2 size={16} className="animate-spin" /> : mic.state === "recording" ? <Square size={14} /> : <Mic size={16} />}
+          <span className="ml-2 text-xs">{mic.state === "recording" ? "Stop" : mic.state === "transcribing" ? "Writing it down…" : "Speak"}</span>
+        </Button>
+        <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language you speak in" title="Language you speak in"
+          className="h-10 bg-tome border border-line px-2 text-xs text-ash max-w-[11rem]" data-testid="composer-voice-language">
+          {VOICE_LANGUAGES.map(([code, label]) => <option key={code || "auto"} value={code}>{code ? `Speaking ${label}` : label}</option>)}
+        </select>
         <select value={capId} onChange={(e) => setCapId(e.target.value)} className="h-10 bg-tome border border-line px-3 text-sm text-parchment max-w-full" data-testid="composer-capability-select">
           <option value="">Choose an action to review…</option>
           {listed.map((c) => <option key={c.capability_id} value={c.capability_id}>{c.title}</option>)}

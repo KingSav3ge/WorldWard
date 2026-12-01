@@ -81,13 +81,13 @@ def test_gift_banked_after_paid_plan():
         c = requests.post(f"{API}/gifts/{code}/claim", headers=h, timeout=T)
         assert c.status_code == 200, c.text
         d = c.json()
-        assert d["banked"] is True and d["gift_days"] == 60, d
+        assert d["banked"] is True and abs(d["gift_days"] - 365 / 6) < 1e-6, d
         ents = requests.get(f"{API}/store/entitlements", headers=h, timeout=T).json()
         ents = ents.get("entitlements", ents) if isinstance(ents, dict) else ents
         e = [x for x in ents if x["item_id"] == PLAN][0]
         assert e["provider"] == "stripe" and e["subscription_id"] == "sub_test"
         delta = parse(e["effective_expires_at"]) - exp
-        assert abs(delta.total_seconds() - 60 * 86400) < 120, delta
+        assert abs(delta.total_seconds() - 365 / 6 * 86400) < 120, delta
         assert parse(e["expires_at"]) - exp < timedelta(seconds=5)  # paid period untouched
         # Second claim refused
         again = requests.post(f"{API}/gifts/{code}/claim", headers=h, timeout=T)

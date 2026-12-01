@@ -5,6 +5,16 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { api, errMsg } from "@/lib/api";
 import { STATUS_LABEL } from "@/lib/ww";
+import { ShareDialog } from "@/components/ShareDialog";
+
+// Some engine records (such as the civil date) arrive as JSON; show them as plain "key: value" lines.
+const readable = (text) => {
+  if (typeof text !== "string" || !text.trim().startsWith("{")) return text;
+  try {
+    const obj = JSON.parse(text);
+    return Object.entries(obj).map(([k, v]) => `${k.replace(/_/g, " ")}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join("\n");
+  } catch { return text; }
+};
 
 const AREAS = [["timeline", "Timeline"], ["personal", "Personal"], ["biographies", "People"], ["places", "Places"]];
 
@@ -22,7 +32,10 @@ export default function Chronicle() {
         <div>
           <p className="tactical-label mb-2">The Chronicle · engine-received records only</p>
           <h1 className="font-heading text-4xl sm:text-5xl text-parchment">{meta?.meta?.name || "Chronicle"}</h1>
-          <Link to={`/play/${cid}`} className="text-sm text-gold" data-testid="chronicle-back-to-play">← Back to the story</Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to={`/play/${cid}`} className="text-sm text-gold" data-testid="chronicle-back-to-play">← Back to the story</Link>
+            <ShareDialog pid={cid} title={meta?.meta?.name} triggerClassName="ml-auto h-9" />
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {AREAS.map(([id, l]) => (
@@ -38,7 +51,7 @@ export default function Chronicle() {
           {(data?.entries || []).map((e) => (
             <li key={e.id} className="border-l-2 border-line pl-4 py-1" data-testid={`chronicle-entry-${e.id}`}>
               <p className="tactical-label">{STATUS_LABEL[e.status] || e.status} · {e.title}</p>
-              <p className="font-prose text-lg text-ash whitespace-pre-line">{e.text}</p>
+              <p className="font-prose text-lg text-ash whitespace-pre-line">{readable(e.text)}</p>
             </li>
           ))}
           {data && !data.entries.length && <p className="text-sm text-dust" data-testid="chronicle-empty">No received records in this area.</p>}

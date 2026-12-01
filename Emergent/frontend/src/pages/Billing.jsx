@@ -4,6 +4,7 @@ import { ExternalLink, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, errMsg } from "@/lib/api";
 import { GiftLink } from "@/components/GiftDialog";
+import { EmailPrefs } from "@/components/EmailPrefs";
 
 const money = (n, c = "usd") => `${(n ?? 0).toFixed(2)} ${c.toUpperCase()}`;
 
@@ -71,6 +72,7 @@ export default function Billing() {
           {data && !data.payments.length && <li className="text-sm text-dust">No card payments yet.</li>}
         </ul>
       </section>
+      <EmailPrefs />
     </div>
   );
 }

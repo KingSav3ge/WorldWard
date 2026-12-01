@@ -35,7 +35,7 @@ export const SidePanel = ({ cid, meta, view, onPortrait }) => {
       )}
       <div className="flex flex-col gap-3">
         <Link to={`/chronicle/${cid}`} className="inline-flex items-center gap-2 text-sm text-ash hover:text-gold" data-testid="play-chronicle-link"><ScrollText size={14} /> Open the Chronicle</Link>
-        <ShareDialog pid={cid} />
+        <ShareDialog pid={cid} title={meta?.name} />
       </div>
     </aside>
   );

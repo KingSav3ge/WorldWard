@@ -1,5 +1,3 @@
-> 2026-11-28: the `codex_332/` and `branches/` source copies described here were removed. The current engine is the vendored Fulcrum Engine 3.5.0 in `fulcrum/WorldWard`. These notes are kept as history.
-
 # Version lines
 - **3.3.E**: the Emergent continuation of Core 3.3, focused on the website and app (THIS codebase).
 - **3.3.C**: the Codex continuation of Core 3.3, focused on the engine. Future Codex uploads (3.3.C.x) should be compared and their engine, rules and content merged here, keeping 3.3.E's version wherever it is superior.

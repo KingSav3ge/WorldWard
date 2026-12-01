@@ -21,11 +21,11 @@ def test_banked_gift_days_extend_after_the_paid_period():
     paid = {"provider": "stripe", "subscription_id": "sub_1", "expires_at": iso(10)}
     assert paid_plan_running(paid, NOW)
     banked = {**paid, "gift_days": gift_days(2)}
-    assert plan_expiry(banked) == NOW + timedelta(days=70)
+    assert plan_expiry(banked) == NOW + timedelta(days=10 + 365 / 6)
     # Stripe deletes the subscription: expires_at becomes now, the gift days still run.
     ended = {**banked, "expires_at": iso(0)}
-    assert plan_active(ended, NOW + timedelta(days=59))
-    assert not plan_active(ended, NOW + timedelta(days=61))
+    assert plan_active(ended, NOW + timedelta(days=60.8))
+    assert not plan_active(ended, NOW + timedelta(days=60.9))
 
 
 def test_gift_or_revoked_or_expired_plans_are_not_paid_plans():

@@ -9,19 +9,24 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-GIFT_DAYS_PER_MONTH = 30
+GIFT_DAYS_PER_MONTH = 365 / 12  # 12 gifted months = one full year
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
-def gift_days(months: int) -> int:
+def gift_days(months: int) -> float:
     return GIFT_DAYS_PER_MONTH * int(months)
+
+
+def days_between(start: datetime, end: datetime) -> float:
+    """Exact (fractional) days, so carried-over gift time is never rounded down."""
+    return max(0.0, (end - start).total_seconds() / 86400)
 
 
 def plan_expiry(doc: Optional[dict]) -> Optional[datetime]:
     """When this entitlement really ends, including banked gift days. None means it never expires."""
     if not doc or not doc.get("expires_at"):
         return None
-    return datetime.fromisoformat(doc["expires_at"]) + timedelta(days=int(doc.get("gift_days") or 0))
+    return datetime.fromisoformat(doc["expires_at"]) + timedelta(days=max(0.0, float(doc.get("gift_days") or 0)))
 
 
 def plan_active(doc: Optional[dict], now: Optional[datetime] = None) -> bool:
