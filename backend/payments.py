@@ -16,7 +16,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 from db import db, now_iso
-from billing_rules import charge_refund_status, plan_active, plan_expiry
+from billing_rules import charge_refund_status, days_between, plan_active, plan_expiry
 import auth
 from seed_data import STORE_ITEMS
 
@@ -210,7 +210,7 @@ async def _fulfil(session) -> None:
         end = plan_expiry(cur)
         if end and end > now:
             paid_end = now if cur.get("provider") == "gift" else max(now, datetime.fromisoformat(cur["expires_at"]))
-            keep_days = max(0, (end - paid_end).days)
+            keep_days = days_between(paid_end, end)
     await db.entitlements.update_one({"user_id": res["user_id"], "item_id": item["id"]}, {"$set": {
         "kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"], "order_id": s["id"],
         "provider": "stripe", "subscription_id": s.get("subscription"), "granted_at": now_iso(), "expires_at": expires,
@@ -254,6 +254,32 @@ async def reconcile_partial_refunds() -> int:
     return fixed
 
 
+def _subscription_of_payment(pi: str) -> Optional[str]:
+    """Subscription charges carry no session payment intent; find the subscription through its invoice."""
+    pays = stripe.InvoicePayment.list(payment={"type": "payment_intent", "payment_intent": pi}, limit=1).data
+    if not pays:
+        return None
+    inv = stripe.Invoice.retrieve(pays[0].invoice)
+    parent = (inv.get("parent") or {}).get("subscription_details") or {}
+    return parent.get("subscription") or inv.get("subscription")
+
+
+async def _refunded_tx(pi: Optional[str]) -> Optional[dict]:
+    if not pi:
+        return None
+    tx = await db.payment_transactions.find_one({"$or": [{"payment_intent_id": pi}, {"refund_payment_intent": pi}]}, {"_id": 0, "session_id": 1})
+    if tx or not _full_account():
+        return tx
+    try:
+        sub = await _s(_subscription_of_payment, pi)
+    except stripe.error.StripeError as e:
+        logger.warning(f"refund lookup failed: {e}")
+        return None
+    if not sub:
+        return None
+    return await db.payment_transactions.find_one({"subscription_id": sub}, {"_id": 0, "session_id": 1}, sort=[("created_at", -1)])
+
+
 async def _webhook_secret() -> str:
     doc = await db.app_settings.find_one({"key": "stripe_webhook_secret"}, {"_id": 0})
     return os.environ.get("STRIPE_WEBHOOK_SECRET") or (doc or {}).get("value", "")
@@ -289,10 +315,10 @@ async def stripe_webhook(request: Request):
     elif t == "charge.refunded":
         # A partial refund must stay partial: compare what Stripe refunded with the charge.
         status, refunded = charge_refund_status(obj.get("amount") or 0, obj.get("amount_refunded") or 0, obj.get("refunded"))
-        tx = await db.payment_transactions.find_one({"payment_intent_id": obj.get("payment_intent")}, {"_id": 0, "session_id": 1})
-        await db.payment_transactions.update_one({"payment_intent_id": obj.get("payment_intent")}, {"$set": {
-            "status": status, "payment_status": status, "refunded_amount": refunded}})
+        tx = await _refunded_tx(obj.get("payment_intent"))
         if tx:
+            await db.payment_transactions.update_one({"session_id": tx["session_id"]}, {"$set": {
+                "status": status, "payment_status": status, "refunded_amount": refunded, "refund_payment_intent": obj.get("payment_intent")}})
             await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": status, "refunded_amount": refunded}})
     return {"received": True}
 

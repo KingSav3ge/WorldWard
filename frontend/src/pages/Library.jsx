@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { ConceptLibrary } from "@/components/ConceptLibrary";
 import { WWCampaignList } from "@/components/WWCampaignList";
+import { WhatsNew } from "@/components/WhatsNew";
 import { useAuth } from "@/context/AuthContext";
 
 const StartCard = ({ theme, cover, eyebrow, title, body, note, cta, onClick, testid, i }) => (
@@ -77,6 +78,8 @@ export default function Library() {
         {data?.build && <p className="mt-3 text-xs font-mono text-dust" data-testid="engine-build-label">WorldWard {data.build.edition} · {data.build.classification?.replace("_", "-")}</p>}
         {data?.refresh?.state === "failed" && <p className="mt-2 text-xs text-crimson" data-testid="engine-refresh-warning">The newest WorldWard main could not be used ({data.refresh.detail}). Still running the last version that started correctly.</p>}
       </section>
+
+      <WhatsNew />
 
       <section className="space-y-4">
         <div className="flex items-center gap-4"><h2 className="font-heading text-base md:text-lg text-parchment">Your campaigns</h2>

@@ -213,6 +213,28 @@ async def library(user: dict = Depends(auth.get_current_user)):
     lib = await _library()
     return {**lib, "build": _state.get("build"), "refresh": refresh_status(), "covers": {"historical": HYW_COVER, "rise": RISE_COVER}}
 
+NOTES_DIR = Path(__file__).resolve().parents[1] / "worldward_notes"
+
+
+@router.get("/whats-new")
+async def whats_new(user: dict = Depends(auth.get_current_user)):
+    """Official release notes for the running edition, until this player closes them."""
+    await _token()
+    ed = (_state.get("build") or {}).get("edition")
+    f = NOTES_DIR / f"CHANGES_{(ed or '').replace('.', '_')}.md"
+    if not ed or not f.exists():
+        return {"version": ed, "notes": None, "show": False}
+    seen = (await db.users.find_one({"user_id": user["user_id"]}, {"_id": 0, "whats_new_seen": 1}) or {}).get("whats_new_seen")
+    return {"version": ed, "notes": f.read_text(), "show": seen != ed}
+
+
+@router.post("/whats-new/dismiss")
+async def whats_new_dismiss(user: dict = Depends(auth.get_current_user)):
+    ed = (_state.get("build") or {}).get("edition")
+    await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"whats_new_seen": ed}})
+    return {"ok": True, "version": ed}
+
+
 
 @router.get("/starts/{entry_id}/options")
 async def start_options(entry_id: str, starting_scenario_id: str = "individual", user: dict = Depends(auth.get_current_user)):
@@ -384,6 +406,8 @@ async def trash(cid: str, user: dict = Depends(auth.get_current_user)):
     async with _lock(cid):
         await host("delete", {"id": cid, "revision": await _revision(cid)})
         await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"status": "trashed", "updated_at": now_iso()}})
+        # Shared storybook links stop for good; restoring the campaign does not bring them back.
+        await db.shares.update_many({"campaign_id": cid, "active": True}, {"$set": {"active": False, "ended_by": "trash", "ended_at": now_iso()}})
     return _meta_out(await _owned(cid, user))
 
 

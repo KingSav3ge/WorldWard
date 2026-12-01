@@ -2,7 +2,7 @@ import io
 import os
 import asyncio
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from typing import Optional, List
 
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, UploadFile, File, Depends
@@ -10,7 +10,7 @@ from fastapi.responses import Response as RawResponse, JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from db import db, client, now_iso, new_id, init_storage, get_object
+from db import db, client, now_iso, init_storage, get_object
 from billing_rules import plan_active, plan_expiry
 import auth
 import ai_services as ai
@@ -291,31 +291,9 @@ async def store_items(user: dict = Depends(auth.get_current_user)):
 
 
 @api.post("/store/checkout")
-async def checkout(body: CheckoutIn, user: dict = Depends(auth.get_current_user)):
-    item = STORE_MAP.get(body.item_id)
-    prov = next((p for p in PAYMENT_PROVIDERS if p["id"] == body.provider), None)
-    if not item or not prov:
-        raise HTTPException(status_code=400, detail="Unknown item or payment provider")
-    ents = await _entitlements(user["user_id"])
-    if any(e["active"] and e["item_id"] == item["id"] for e in ents):
-        raise HTTPException(status_code=400, detail="You already own this")
-    amount = round(item["price"] * prov.get("rate", 1), 2)
-    order = {
-        "order_id": new_id("order"), "user_id": user["user_id"], "item_id": item["id"], "title": item["title"],
-        "provider": prov["id"], "currency": prov["currency"], "amount": amount, "status": "paid",
-        "mocked": True, "created_at": now_iso(),
-    }
-    await db.orders.insert_one(order)
-    expires = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat() if item["kind"] == "subscription" else None
-    await db.entitlements.update_one(
-        {"user_id": user["user_id"], "item_id": item["id"]},
-        {"$set": {"kind": item["kind"], "scenario_id": item.get("scenario_id"), "title": item["title"],
-                  "order_id": order["order_id"], "granted_at": now_iso(), "expires_at": expires,
-                  "cancelled": False}},
-        upsert=True,
-    )
-    order.pop("_id", None)
-    return {"order": order}
+async def checkout(user: dict = Depends(auth.get_current_user)):
+    # Simulated providers are retired: Stripe is the only way to buy, so entitlements have one writer.
+    raise HTTPException(status_code=410, detail="PayPal, Paystack and Razorpay are coming soon. Please pay by card.")
 
 
 @api.get("/store/orders")

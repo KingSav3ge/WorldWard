@@ -17,6 +17,10 @@ fi
 cd "$CHECKOUT" || exit 0
 git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd || { status failed "could not fetch the newest main"; exit 0; }
 HEAD_COMMIT="$(git rev-parse HEAD)"
+# Keep the official release notes for the "What's new" note in the Library.
+VER="$(python3 -c "import json;print(json.load(open('VERSION.json'))['version'].replace('.', '_'))" 2>/dev/null)"
+mkdir -p "$APP_DIR/worldward_notes"
+[ -n "$VER" ] && cp "docs/releases/CHANGES_$VER.md" "$APP_DIR/worldward_notes/" 2>/dev/null
 CURRENT="$(python3 -c "import json;print(json.load(open('$APP_DIR/worldward/VENDOR.json'))['source_commit'])" 2>/dev/null)"
 if [ "$HEAD_COMMIT" = "$CURRENT" ]; then status current "$HEAD_COMMIT"; exit 0; fi
 

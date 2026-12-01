@@ -86,7 +86,8 @@ class TestOtherFixes:
         assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 404
         assert "no longer shared" in requests.get(f"{API}/s/{sid}", timeout=T).text  # card is 200 by design
         requests.post(f"{API}/ww/campaigns/{cid}/restore", headers=player, timeout=T)
-        assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 200
+        # Owner's choice: links ended by Trash stay off after restore.
+        assert requests.get(f"{API}/public/stories/{sid}", timeout=T).status_code == 404
 
     def test_snapshot_share_of_trashed(self, player):
         cid = mk(player)

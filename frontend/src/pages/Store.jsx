@@ -94,7 +94,7 @@ export default function Store() {
       {user?.role === "admin" && <AdminPayments items={data?.items || []} />}
       {user?.role === "admin" && <AdminRefunds />}
       <GiftDialog item={gifting} onClose={() => setGifting(null)} />
-      <CheckoutDialog item={buying} providers={data?.providers || []} onClose={() => setBuying(null)} onDone={refresh} />
+      <CheckoutDialog item={buying} providers={data?.providers || []} onClose={() => setBuying(null)} />
     </div>
   );
 }
