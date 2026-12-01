@@ -371,7 +371,12 @@ async def _record(cid: str, user: dict, family: str, res: dict):
     await db.ww_campaigns.update_one({"campaign_id": cid}, {"$set": {"updated_at": now_iso(), "turns": turns}})
     if turns > 1 and (turns - 1) % CHAPTER_SIZE == 0:
         import emails
-        asyncio.create_task(emails.notify_new_chapter(cid, (turns - 1) // CHAPTER_SIZE + 1))
+        task = asyncio.create_task(emails.notify_new_chapter(cid, (turns - 1) // CHAPTER_SIZE + 1))
+        _bg_tasks.add(task)
+        task.add_done_callback(_bg_tasks.discard)
+
+
+_bg_tasks: set = set()  # keeps fire-and-forget tasks alive until they finish
 
 
 CHAPTER_SIZE = 8  # entries per storybook chapter (build_storybook)

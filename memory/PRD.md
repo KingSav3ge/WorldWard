@@ -71,3 +71,9 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Storybook share by email: the share dialog (Chronicle + Play side panel) has an envelope link that opens the player's own email app (mailto). The app never sends to an address the player types (anti-relay rule).
 - Chronicle shows JSON-shaped engine records as readable lines. Fixed share dialog overflow.
 - Tests: iteration_14 (backend 78 passed/1 skipped; frontend flows passed).
+
+## 2026-12-01 (iteration 15)
+- Email preferences on Billing (gift_reminders, plan_ending, new_chapters; on by default) via GET/PUT /api/account/email-prefs. Receipts and gift-claimed notices are always sent.
+- Follow live storybooks: signed-in non-owners use the Follow button on /story/:id (GET/POST/DELETE /api/ww/stories/{id}/follow). Every 8 committed results starts a new chapter, which triggers emails.notify_new_chapter: one email per follower per chapter (chapter_notices.sent).
+- Public gift preview: /gift/:code is public (GET /api/public/gifts/{code}, no account data), with a framed cover image and description. "Sign in to claim" returns to the gift after login (AuthPage honours location.state.from).
+- Tests: iteration_15, 86 passed/1 skipped; minor fixes applied afterwards.

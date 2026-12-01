@@ -37,10 +37,14 @@ export default function GiftClaim() {
   if (!g || loading) return <p className="min-h-screen bg-void p-16 text-center tactical-label">Opening your gift…</p>;
   return (
     <div className="min-h-screen bg-void grain relative overflow-hidden" data-testid="gift-claim-page">
-      {g.image && <img src={g.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" data-testid="gift-cover" />}
+      {g.image && <img src={g.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 blur-sm scale-105" />}
       <div className="absolute inset-0 bg-gradient-to-b from-void/40 via-void/80 to-void" />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-        className="relative z-10 mx-auto max-w-xl px-6 py-24 text-center space-y-6">
+        className="relative z-10 mx-auto max-w-xl px-6 py-16 text-center space-y-6">
+        {g.image && (
+          <motion.img initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15, duration: 0.6 }}
+            src={g.image} alt={g.title} className="mx-auto w-full max-w-md aspect-[16/9] object-cover gold-frame shadow-2xl" data-testid="gift-cover" />
+        )}
         <motion.div initial={{ rotate: -8, scale: 0.8 }} animate={{ rotate: 0, scale: 1 }} transition={{ delay: 0.2, type: "spring" }}>
           <Gift size={48} className="mx-auto text-gold" />
         </motion.div>

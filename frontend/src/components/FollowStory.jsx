@@ -12,9 +12,9 @@ export const FollowStory = ({ shareId }) => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const key = ["story-follow", shareId];
-  const { data } = useQuery({ queryKey: key, enabled: !!user, retry: false,
+  const { data, isLoading } = useQuery({ queryKey: key, enabled: !!user, retry: false,
     queryFn: () => api.get(`/ww/stories/${shareId}/follow`).then((r) => r.data) });
-  if (user && data && !data.can_follow) return null;
+  if (user && (isLoading || !data?.can_follow)) return null;
   const toggle = async () => {
     if (!user) { navigate("/login", { state: { from: `/story/${shareId}` } }); return; }
     try {

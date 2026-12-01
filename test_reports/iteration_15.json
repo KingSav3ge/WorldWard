@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 15: tested Email Preferences (API + Billing UI), public Gift Preview page (API + UI incl. sign-in return and claim), Follow live storybook (API rules + UI logged-out/in/owner/snapshot), and new-chapter email (notify_new_chapter run in-process, real sends to @resend.dev). New pytest file: 8/8 pass. Full regression: 86 passed, 1 skipped (was 78+1). All UI flows passed; no page errors. Store, Library, Chronicle share dialog still work.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "emails.send_plan_ending_reminders", "issue": "ending_reminded_for is set before the wants() check, so a user who opted out and turns plan_ending back on before the plan ends gets no reminder for that end date. Low impact."},
+      {"endpoint": "worldward._record", "issue": "asyncio.create_task(emails.notify_new_chapter(...)) keeps no reference, so the task can be garbage-collected before it finishes. Keep a set of tasks or use BackgroundTasks."},
+      {"endpoint": "regression suite (pre-existing)", "issue": "Each full test run logs one 'Email send failed: 422 undeliverable_recipient'. An older test sends to a non-@resend.dev address (likely @example.com). This is not caused by the new features. delivered+tag@resend.dev sends work."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "FollowStory", "issue": "For the owner, or if the GET follow call fails, the button can show 'Follow new chapters' briefly before data loads, because it hides only when data exists and can_follow is false. In the test the final count for the owner was 0.", "selector": "[data-testid='story-follow-button']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Gift preview /gift/:code", "issues": ["The themed cover image (gift-cover) sits at opacity-25 under a heavy gradient and is hard to see. The preview reads as a plain dark page. Make the cover more visible, for example as a framed image."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter15_prefs_follow_gift.py", "/app/backend/tests/iter15_email_check.py", "/app/backend/tests/iter15_ui_fixtures.py", "/app/test_reports/pytest/pytest_iter15.xml"],
+  "action_items": [
+    "Optional: keep a reference to the notify_new_chapter task in worldward._record",
+    "Optional: in send_plan_ending_reminders, check wants() before setting ending_reminded_for",
+    "Optional: hide FollowStory while the follow status is loading for a signed-in user",
+    "Optional: make the gift cover image more visible on the preview page"
+  ],
+  "critical_code_review_comments": [
+    "put_prefs validates keys and bool types correctly (strings and 0 give 400). get_prefs defaults are true.",
+    "gift_public_preview returns no email or ids. Checked: no '@', buyer user_id, buyer_id or claimed_by in the response.",
+    "notify_new_chapter idempotency (chapter_notices upsert + find_one_and_update on sent) works. The second call sends nothing. Owner and opted-out followers are skipped, and opted-out followers get no notice row.",
+    "The chapter trigger fires when turns reaches 9, 17, ...: the chapter is announced when its first entry arrives. This matches the spec."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter15_prefs_follow_gift.py", "/app/backend/tests/iter15_email_check.py", "/app/backend/tests/iter15_ui_fixtures.py"],
+  "success_rate": {"backend": "100% (86 passed, 1 skipped)", "frontend": "100%"},
+  "seed_data_creation": "None kept. All TEST_ users (delivered+*@resend.dev), campaigns, shares, follows, chapter_notices and TEST_ gifts were deleted by id. remindtest1 is unchanged (reminders_sent 1). The gift reminder and plan-ending opt-out checks were scoped to test records only and used counted, not real, sends.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend; export REACT_APP_BACKEND_URL=...; python3 -m pytest -q tests/ (86 passed, 1 skipped). tests/iter15_ui_fixtures.py setup|cleanup creates an owner, a follower, a campaign with live and snapshot shares, and a TEST gift for UI runs. tests/iter15_email_check.py runs the email jobs in-process with counted sends (only the chapter mode really sends, to @resend.dev). Don't name temp scripts inspect.py: the name shadows the stdlib module."
+}

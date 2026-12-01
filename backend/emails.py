@@ -348,6 +348,7 @@ async def send_plan_ending_reminders(origin: str) -> int:
             continue
         u = await _user(e["user_id"])
         if not u.get("email") or not await wants(e["user_id"], "plan_ending"):
+            await db.entitlements.update_one({"user_id": e["user_id"], "item_id": e["item_id"]}, {"$set": {"ending_reminded_for": None}})
             continue
         gifted = e.get("provider") == "gift" or float(e.get("gift_days") or 0) > 0
         what = "Your gifted Narrator Plan time" if gifted else "Your Narrator Plan"
