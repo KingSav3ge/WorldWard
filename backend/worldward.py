@@ -231,6 +231,8 @@ async def whats_new(user: dict = Depends(auth.get_current_user)):
 @router.post("/whats-new/dismiss")
 async def whats_new_dismiss(user: dict = Depends(auth.get_current_user)):
     ed = (_state.get("build") or {}).get("edition")
+    if not ed:
+        raise HTTPException(status_code=503, detail="The engine is starting. Try again in a moment.")
     await db.users.update_one({"user_id": user["user_id"]}, {"$set": {"whats_new_seen": ed}})
     return {"ok": True, "version": ed}
 

@@ -1,0 +1,38 @@
+{
+  "summary": "Tested the 4 iteration-12 features on both backend and frontend. Backend: the full regression suite passes (53 passed, 1 skipped). The new tests/test_iter12_whatsnew_store_refunds_trash.py passes 8 of 8. It covers: whats-new version 3.5.6, notes identical to worldward_notes/CHANGES_3_5_6.md, show true then false after dismiss for that user only, while a second new user still gets show=true, and 401 without auth. POST /store/checkout returns 410 'coming soon' for every provider and grants no entitlements or orders. Stripe /payments/checkout returns a checkout.stripe.com URL. In the admin/payments rows, remaining, refundable and suggested_refund are correct for throwaway partial and full DB rows. Refund amounts 2.5 (more than the 1.99 left), 0 and -1 on a partial get 400; a fully refunded row gets 400 and nothing changes; a non-admin gets 403. cs_test_refundcheck is refunded with remaining 0 and is not refundable. Trash then restore: the share returns 200, then 404 after trash, the /api/s card says 'no longer shared', it is gone from the share list, it is still 404 after restore, and a new share made after restore returns 200. Gift banking (365/6 days) is covered by the existing test_refund_gift_banking.py, which passes. Frontend: a new player sees whats-new-note with the title 'WorldWard 3.5.6 Pre-Alpha: web app joins main', 4 bullets and 8 inline code spans. Close hides it and it stays hidden after reload. engine-build-label shows 'WorldWard 3.5.6 · pre-alpha'. On Store, the checkout dialog has an enabled Stripe button; PayPal, Paystack and Razorpay are disabled and show 'COMING SOON'; there is no 'simulated' text. The Stripe button redirects to checkout.stripe.com (nothing was paid). Admin refunds UI: the partial row shows 'PARTIALLY REFUNDED · $1.00 | Refund more | up to $1.99' with the amount prefilled as 1.99, and the button is disabled when 5 is entered. Full rows show 'REFUNDED · $2.99 | fully refunded' with no input or button. The Billing page renders. The Play flow was not re-tested in the UI this round; only the engine API suite was run.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/payments/{id}/refund", "issue": "On a first refund of a 'paid' purchase, amount 0 is accepted. The purchase becomes 'partially_refunded' with refunded_amount 0 and access is revoked. The row then reads 'PARTIALLY REFUNDED · $0.00' with 'Refund more'. This may be intended (the hours rule can suggest $0), but the label is misleading; a 'revoked, no refund' status would be clearer."},
+      {"endpoint": "POST /api/webhook/stripe charge.refunded", "issue": "A refund made directly in the Stripe Dashboard updates the status and amounts but does not revoke the entitlement or gift days. Only admin_refund revokes them. Check this is intended."},
+      {"endpoint": "POST /api/ww/whats-new/dismiss", "issue": "If the build edition is unknown (engine down), it stores whats_new_seen=None. This is harmless but has no guard."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminRefunds RefundRow", "issue": "The amount state is set only on first render. After a successful partial refund, the list refreshes, but the input keeps the old value, which can now be above the new remaining amount, so the button stays disabled until the admin retypes it. Reset the value when p.remaining or p.suggested_refund changes, or key the row on session_id+refunded_amount.", "selector": "[data-testid^=admin-refund-amount-]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "WhatsNew.jsx", "issues": ["Non-bullet lines are rendered as <p> directly inside <ul>, which is invalid HTML. It renders fine today because the 3.5.6 notes contain only bullets."]},
+      {"screen": "Store admin section", "issues": ["The creator assignment uses the browser's default <select> ('No creator (100% to the studio)') instead of the shadcn Select. This predates this iteration."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter12_whatsnew_store_refunds_trash.py", "/app/test_reports/pytest/pytest_iter12.xml"],
+  "action_items": [
+    "Optional: reset the AdminRefunds input after a refund refetch",
+    "Optional: decide what a $0 first refund should look like (status label)",
+    "Optional: decide whether a charge.refunded webhook from a Dashboard refund should revoke access"
+  ],
+  "critical_code_review_comments": [
+    "commerce.admin_refund stores refund_payment_intent before Refund.create, so the charge.refunded webhook can match subscription refunds. Good.",
+    "payments._refunded_tx falls back to InvoicePayment lookup, then takes the latest tx by subscription_id. If the same subscription has several transactions, the latest one gets the refund status.",
+    "ADMIN_PASSWORD is not in /app/backend/.env; it is set only in the process environment. The tests read it via os.environ. test_credentials.md says it is in backend/.env."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter12_whatsnew_store_refunds_trash.py", "/app/backend/tests/it12_ui_rows.py"],
+  "success_rate": {"backend": "100% (61 passed, 1 skipped)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "Registered throwaway TEST_it12 / TEST_it12ui players (test_it12_*@example.com); they were not deleted. Inserted throwaway payment_transactions rows (cs_TEST_it12_*, cs_TEST_it12ui_*) and deleted them by session_id. Trashed and deleted one 1415 campaign. No real refunds were issued; one Stripe test checkout session was opened but not paid.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: export REACT_APP_BACKEND_URL from frontend/.env; cd /app/backend; python3 -m pytest -q tests/. tests/it12_ui_rows.py add|del inserts or removes the throwaway admin-refund rows for UI checks. The admin password comes from os.environ ADMIN_PASSWORD. For browser login, set localStorage irgs_token to a token from /api/auth/login (login accepts the username 'admin')."
+}

@@ -44,7 +44,7 @@ export const WhatsNew = () => {
       <ul className="space-y-2 text-sm text-ash list-disc pl-5" data-testid="whats-new-body">
         {blocks.filter((b) => b.kind !== "title").map((b, i) => b.kind === "li"
           ? <li key={i}>{inline(b.text)}</li>
-          : <p key={i} className="-ml-5 list-none">{inline(b.text)}</p>)}
+          : <li key={i} className="-ml-5 list-none">{inline(b.text)}</li>)}
       </ul>
       <p className="mt-4 text-[11px] text-dust">From the official WorldWard release notes.</p>
     </motion.aside>

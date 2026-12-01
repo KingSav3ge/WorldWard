@@ -24,7 +24,7 @@ const RefundRow = ({ p, onDone }) => {
       <span className="text-parchment flex-1 min-w-[12rem]">{p.title}{p.gift ? " (gift)" : ""} · {p.buyer}</span>
       <span className="font-mono text-ash">${p.amount.toFixed(2)}</span>
       <span className="text-xs text-dust" data-testid={`admin-refund-hours-${p.session_id}`}>{p.hours_played} h played</span>
-      {!first && <span className="tactical-label" data-testid={`admin-refund-status-${p.session_id}`}>{p.status.replace("_", " ")} · ${p.refunded_amount.toFixed(2)}</span>}
+      {!first && <span className="tactical-label" data-testid={`admin-refund-status-${p.session_id}`}>{p.refunded_amount > 0 ? `${p.status.replace("_", " ")} · $${p.refunded_amount.toFixed(2)}` : "access ended · no refund yet"}</span>}
       {p.refundable ? (
         <span className="flex items-center gap-2">
           <Input type="number" step="0.01" min="0" max={p.remaining} value={amount} onChange={(e) => setAmount(e.target.value)}
@@ -46,7 +46,7 @@ export const AdminRefunds = () => {
       <h2 className="font-heading text-base md:text-lg text-parchment">Admin · refunds</h2>
       <p className="text-xs text-dust">Suggested refund = price minus 20% for each full hour played since the purchase, less anything already refunded. You can change the amount, up to what is left. The studio covers refunds; creators keep their 80%.</p>
       <ul className="space-y-2">
-        {data.map((p) => <RefundRow key={p.session_id} p={p} onDone={() => qc.invalidateQueries({ queryKey: ["admin-payments"] })} />)}
+        {data.map((p) => <RefundRow key={`${p.session_id}-${p.refunded_amount}`} p={p} onDone={() => qc.invalidateQueries({ queryKey: ["admin-payments"] })} />)}
         {!data.length && <li className="text-sm text-dust">No card payments yet.</li>}
       </ul>
     </section>

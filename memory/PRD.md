@@ -49,3 +49,11 @@ Approved plan (Nov 2026): keep this app's look, accounts, library, store, wishli
 - Admin password changed via secrets (ADMIN_PASSWORD); seed_admin rehashes on startup; the old password is rejected (401).
 - Tests: test_share and test_suggest_and_narrate now record their own turn (xdist loadscope runs classes on separate workers). Backend suite: 53 passed, 1 skipped.
 - Open from the 2026-12-01 code review (not yet fixed): gift days rounded down to whole days on carry-over and refunds; refunds on Narrator Plan subscriptions not matched by the Stripe webhook; follow-up partial refunds blocked; live shares still work after Trash; simulated and Stripe checkout both write the same plan record; engine host stopped before the new one is confirmed working.
+
+## 2026-12-01 (iteration 12)
+- What's new note: the Library shows the official WorldWard release notes for the running edition (worldward_notes/CHANGES_<ver>.md, copied by refresh_worldward.sh) until the player closes it (users.whats_new_seen). API: GET /api/ww/whats-new, POST /api/ww/whats-new/dismiss.
+- Simulated checkout retired: POST /api/store/checkout returns 410; PayPal/Paystack/Razorpay show as disabled "Coming soon". Stripe is the only way to buy.
+- Billing: gift time uses exact days (365/12 per month); carry-over uses fractional days. The charge.refunded webhook finds subscription purchases (refund_payment_intent, or invoice → subscription). Admins can refund again on partly refunded purchases, with an amount they can edit up to what is left.
+- Trash ends live/snapshot shares (ended_by: trash); restore does not reactivate them.
+- Tests: iteration_12 passed (backend 61 passed/1 skipped, frontend flows 100%). cs_test_refundcheck is now fully refunded in Stripe test mode.
+- Open: refunds made directly in the Stripe Dashboard update status but do not end access; the engine-host swap during an update is not yet guarded.
