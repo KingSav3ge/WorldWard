@@ -189,6 +189,23 @@ def _origin(request: Request) -> str:
 @router.post("/cron/gift-reminders")
 async def cron_gift_reminders(request: Request, tasks: BackgroundTasks):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    if not await _accept_cron(request, "gift-reminders"):
+        return {"accepted": True, "duplicate": True}
+    tasks.add_task(send_gift_reminders, _origin(request))
+    return {"accepted": True}
+
+
+@router.post("/cron/plan-ending")
+async def cron_plan_ending(request: Request, tasks: BackgroundTasks):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    if not await _accept_cron(request, "plan-ending"):
+        return {"accepted": True, "duplicate": True}
+    tasks.add_task(send_plan_ending_reminders, _origin(request))
+    return {"accepted": True}
+
+
+async def _accept_cron(request: Request, job: str) -> bool:
+    """Bearer check and run-id idempotency. False means a duplicate delivery."""
     auth = request.headers.get("authorization", "")
     token = auth[7:] if auth.startswith("Bearer ") else ""
     if not token or not hmac.compare_digest(token, CRON_SECRET):
@@ -200,9 +217,117 @@ async def cron_gift_reminders(request: Request, tasks: BackgroundTasks):
     run_id = request.headers.get("x-webhook-id") or (envelope or {}).get("run_id")
     if not run_id:
         raise HTTPException(status_code=400, detail="Missing run id")
-    res = await db.cron_runs.update_one({"run_id": run_id}, {"$setOnInsert": {"run_id": run_id, "job": "gift-reminders",
-                                                                             "at": now_iso()}}, upsert=True)
-    if res.upserted_id is None:
-        return {"accepted": True, "duplicate": True}
-    tasks.add_task(send_gift_reminders, _origin(request))
-    return {"accepted": True}
+    res = await db.cron_runs.update_one({"run_id": run_id, "job": job},
+                                        {"$setOnInsert": {"run_id": run_id, "job": job, "at": now_iso()}}, upsert=True)
+    return res.upserted_id is not None
+
+
+# ---------------------------------------------------------------- shared template
+def _letter(greeting: str, paragraphs: list, footer: str, button: Optional[tuple] = None) -> str:
+    """Server-side template; every interpolated value is escaped by the caller or here."""
+    body = "".join(f'<p style="font-size:15px;line-height:1.6;margin:0 0 12px">{p}</p>' for p in paragraphs)
+    btn = (f'<p style="margin:8px 0 22px"><a href="{escape(button[1])}" style="background:#8c2a23;color:#efe6d2;padding:11px 20px;'
+           f'text-decoration:none;font-family:Arial,sans-serif;font-size:14px">{escape(button[0])}</a></p>') if button else ""
+    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:28px;'
+            'font-family:Georgia,serif;background:#16120f;color:#efe6d2">'
+            f'<p style="font-size:13px;letter-spacing:2px;color:#c9a55a;margin:0 0 14px">{escape(EMAIL_FROM_NAME).upper()}</p>'
+            f'<p style="font-size:16px;margin:0 0 12px">Hi {escape(greeting or "there")},</p>{body}{btn}'
+            f'<p style="font-size:12px;color:#9a8f7d;margin:0">{footer} Sent by {escape(EMAIL_FROM_NAME)}. '
+            'We never ask for your password or card details by email.</p></td></tr></table>')
+
+
+async def _safe_send(to: str, subject: str, html: str) -> bool:
+    try:
+        return bool(await send_email(to=to, subject=subject, html=html))
+    except (httpx.HTTPError, ValueError) as e:
+        logger.error(f"Email '{subject}' failed: {e}")
+        return False
+
+
+async def _user(user_id: Optional[str]) -> dict:
+    return (await db.users.find_one({"user_id": user_id}, {"_id": 0, "email": 1, "name": 1}) if user_id else None) or {}
+
+
+# ---------------------------------------------------------------- gift claimed
+async def notify_gift_claimed(gift_code: str) -> None:
+    g = await db.gifts.find_one_and_update({"gift_code": gift_code, "status": "claimed", "claimed_email_sent": {"$ne": True}},
+                                           {"$set": {"claimed_email_sent": True}})
+    if not g:
+        return
+    buyer, friend = await _user(g["buyer_id"]), await _user(g.get("claimed_by"))
+    if not buyer.get("email"):
+        return
+    who = escape(g.get("recipient_name") or friend.get("name") or "Your friend")
+    length = f' ({g["months"]} month{"s" if g["months"] > 1 else ""})' if g.get("months") else ""
+    html = _letter(buyer.get("name"), [f"Good news: {who} has claimed the gift you bought, <strong>{escape(g['title'])}</strong>{escape(length)}.",
+                                       "It is now on their account, ready to use."], "You won't get any more reminders about this gift.")
+    if not await _safe_send(buyer["email"], f"Your {EMAIL_FROM_NAME} gift was claimed", html):
+        await db.gifts.update_one({"gift_code": gift_code}, {"$set": {"claimed_email_sent": False}})
+
+
+# ---------------------------------------------------------------- refund receipts
+async def send_refund_receipts(session_id: str) -> None:
+    """One receipt per refunded total (admin or Stripe Dashboard); for a gift, a one-time note to the friend."""
+    t = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    if not t or not t.get("refunded_amount"):
+        return
+    total = round(float(t["refunded_amount"]), 2)
+    took = await db.payment_transactions.find_one_and_update(
+        {"session_id": session_id, "receipt_sent_for": {"$ne": total}}, {"$set": {"receipt_sent_for": total}})
+    if took:
+        buyer = await _user(t["user_id"])
+        price = t.get("amount_total") if t.get("amount_total") is not None else t.get("amount", 0)
+        full = total >= price
+        lines = [f"We have refunded <strong>${total:.2f}</strong> of the <strong>${price:.2f}</strong> you paid for "
+                 f"<strong>{escape(t.get('title') or 'your purchase')}</strong>{'' if full else ' (a partial refund)'}.",
+                 f"Refund date: {escape(datetime.now(timezone.utc).strftime('%d %B %Y'))}. Purchase reference: {escape(session_id[-10:])}.",
+                 "The money goes back to the card you paid with. Banks usually take 5 to 10 business days to show it."]
+        if t.get("gift"):
+            lines.append("Because this was a gift, your friend's access to it has ended.")
+        if buyer.get("email") and not await _safe_send(buyer["email"], f"Your {EMAIL_FROM_NAME} refund receipt",
+                                                       _letter(buyer.get("name"), lines, "Keep this email as your refund receipt.")):
+            await db.payment_transactions.update_one({"session_id": session_id}, {"$set": {"receipt_sent_for": took.get("receipt_sent_for")}})
+    gift = await db.gifts.find_one_and_update({"session_id": session_id, "claimed_by": {"$ne": None}, "friend_note_sent": {"$ne": True}},
+                                              {"$set": {"friend_note_sent": True}}) if t.get("gift") else None
+    if gift:
+        friend, buyer = await _user(gift["claimed_by"]), await _user(gift["buyer_id"])
+        html = _letter(friend.get("name"), [f"The gift <strong>{escape(gift['title'])}</strong> from {escape(buyer.get('name') or 'your friend')} "
+                                            "has been refunded to them, so it is no longer on your account.",
+                                            "Your campaigns and stories are not affected."], "This is a one-time notice.")
+        if friend.get("email") and not await _safe_send(friend["email"], f"A {EMAIL_FROM_NAME} gift on your account has ended", html):
+            await db.gifts.update_one({"session_id": session_id}, {"$set": {"friend_note_sent": False}})
+
+
+# ---------------------------------------------------------------- plan ending
+PLAN_ENDING_DAYS = 3
+
+
+async def send_plan_ending_reminders(origin: str) -> int:
+    """Narrator Plans that will not renew (gift time or a cancelled paid plan) ending within three days."""
+    from billing_rules import plan_expiry
+    now = datetime.now(timezone.utc)
+    sent = 0
+    async for e in db.entitlements.find({"kind": "subscription", "cancelled": True, "revoked": {"$ne": True}}, {"_id": 0}):
+        end = plan_expiry(e)
+        if not end or not (now < end <= now + timedelta(days=PLAN_ENDING_DAYS)):
+            continue
+        mark = end.isoformat()
+        took = await db.entitlements.find_one_and_update(
+            {"user_id": e["user_id"], "item_id": e["item_id"], "ending_reminded_for": {"$ne": mark}}, {"$set": {"ending_reminded_for": mark}})
+        if not took:
+            continue
+        u = await _user(e["user_id"])
+        if not u.get("email"):
+            continue
+        gifted = e.get("provider") == "gift" or float(e.get("gift_days") or 0) > 0
+        what = "Your gifted Narrator Plan time" if gifted else "Your Narrator Plan"
+        html = _letter(u.get("name"), [f"{what} ends on <strong>{escape(end.strftime('%d %B %Y'))}</strong>. It will not renew.",
+                                       "After that, standard narration stays free, and premium voices and animated moments pause. "
+                                       "You can subscribe again in the Store at any time."],
+                       "You get this reminder once, three days before your plan ends.", ("Open the Store", f"{origin}/store"))
+        if await _safe_send(u["email"], f"Your {EMAIL_FROM_NAME} Narrator Plan ends in {PLAN_ENDING_DAYS} days", html):
+            sent += 1
+        else:
+            await db.entitlements.update_one({"user_id": e["user_id"], "item_id": e["item_id"]}, {"$set": {"ending_reminded_for": None}})
+    logger.info(f"Plan ending reminders sent: {sent}")
+    return sent

@@ -10,7 +10,7 @@ from typing import Optional
 
 import stripe
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends, Request
 from pydantic import BaseModel
 
 load_dotenv()
@@ -18,6 +18,7 @@ load_dotenv()
 from db import db, now_iso
 from billing_rules import charge_refund_status, days_between, gift_days, plan_active, plan_expiry
 import auth
+import emails
 from seed_data import STORE_ITEMS
 
 logger = logging.getLogger("irgs.payments")
@@ -315,7 +316,7 @@ async def _webhook_secret() -> str:
 
 
 @router.post("/webhook/stripe")
-async def stripe_webhook(request: Request):
+async def stripe_webhook(request: Request, tasks: BackgroundTasks):
     payload, sig = await request.body(), request.headers.get("stripe-signature", "")
     secret = await _webhook_secret()
     if not secret:
@@ -351,6 +352,7 @@ async def stripe_webhook(request: Request):
             await db.orders.update_one({"order_id": tx["session_id"]}, {"$set": {"status": status, "refunded_amount": refunded}})
             # Any refund, including one made in the Stripe Dashboard, ends access (once).
             await end_access(tx["session_id"])
+            tasks.add_task(emails.send_refund_receipts, tx["session_id"])
     return {"received": True}
 
 

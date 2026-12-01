@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, Link2, Share2, X } from "lucide-react";
+import { Copy, Link2, Mail, Share2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { api, errMsg, BACKEND_URL } from "@/lib/api";
@@ -17,7 +17,14 @@ const copy = async (id) => {
   }
 };
 
-export const ShareDialog = ({ pid, triggerClassName = "" }) => {
+// Opens the player's own email app with a ready-written message; the app never sends it.
+const mailto = (id, title) => {
+  const subject = `Read my WorldWard story${title ? `: ${title}` : ""}`;
+  const body = `I've been playing WorldWard and turned my campaign into an illustrated storybook. You can read it here:\n\n${shareUrl(id)}\n`;
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
+
+export const ShareDialog = ({ pid, title = "", triggerClassName = "" }) => {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(null);
   const { data: shares = [] } = useQuery({
@@ -52,7 +59,7 @@ export const ShareDialog = ({ pid, triggerClassName = "" }) => {
       <DialogContent className="bg-tome border-line" data-testid="share-storybook-dialog">
         <DialogHeader>
           <DialogTitle className="font-heading text-parchment">Share as an illustrated storybook</DialogTitle>
-          <DialogDescription className="text-ash">Anyone with the link can read it. They can't edit anything.</DialogDescription>
+          <DialogDescription className="text-ash">Anyone with the link can read it. They can't edit anything. Use the envelope to email a link from your own email app.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <Button disabled={!!busy} onClick={() => create("snapshot")} data-testid="share-create-snapshot-button" className="h-auto py-3 flex-col items-start">
@@ -70,6 +77,7 @@ export const ShareDialog = ({ pid, triggerClassName = "" }) => {
               <span className="uppercase font-mono text-gold">{s.mode}</span>
               <a href={shareUrl(s.share_id)} target="_blank" rel="noreferrer" className="truncate flex-1 min-w-0 text-ash hover:text-parchment">{shareUrl(s.share_id)}</a>
               <button onClick={() => copy(s.share_id)} data-testid={`share-copy-${s.share_id}`}><Copy size={13} className="text-ash hover:text-parchment" /></button>
+              <a href={mailto(s.share_id, title)} title="Email this link" aria-label="Email this link" data-testid={`share-email-${s.share_id}`}><Mail size={13} className="text-ash hover:text-gold" /></a>
               <button onClick={() => revoke(s.share_id)} data-testid={`share-revoke-${s.share_id}`}><X size={13} className="text-crimson" /></button>
             </li>
           ))}

@@ -6,13 +6,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import stripe
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel
 
 from db import db, now_iso
 from billing_rules import gift_days, paid_plan_running, plan_expiry, valid_month
 import auth
+import emails
 from payments import STORE_MAP, CREATOR_SHARE, GIFT_MONTHS, gift_price, _s, _admin, MODE, _full_account, end_access
 
 logger = logging.getLogger("irgs.commerce")
@@ -63,7 +64,7 @@ async def gift_preview(code: str, user: dict = Depends(auth.get_current_user)):
 
 
 @router.post("/gifts/{code}/claim")
-async def claim_gift(code: str, user: dict = Depends(auth.get_current_user)):
+async def claim_gift(code: str, tasks: BackgroundTasks, user: dict = Depends(auth.get_current_user)):
     g = await db.gifts.find_one({"gift_code": code}, {"_id": 0})
     if not g:
         raise HTTPException(status_code=404, detail="This gift link is not valid")
@@ -73,6 +74,7 @@ async def claim_gift(code: str, user: dict = Depends(auth.get_current_user)):
                                               {"$set": {"status": "claimed", "claimed_by": user["user_id"], "claimed_at": now_iso()}})
     if not done:
         raise HTTPException(status_code=400, detail=f"This gift is already {g['status']}")
+    tasks.add_task(emails.notify_gift_claimed, code)
     item = STORE_MAP[g["item_id"]]
     key = {"user_id": user["user_id"], "item_id": item["id"]}
     cur = await db.entitlements.find_one(key, {"_id": 0})
@@ -141,7 +143,7 @@ class RefundIn(BaseModel):
 
 
 @router.post("/admin/payments/{session_id}/refund")
-async def admin_refund(session_id: str, body: Optional[RefundIn] = None, user: dict = Depends(auth.get_current_user)):
+async def admin_refund(session_id: str, tasks: BackgroundTasks, body: Optional[RefundIn] = None, user: dict = Depends(auth.get_current_user)):
     _admin(user)
     if not _full_account():
         raise HTTPException(status_code=503, detail="Refunds need your own Stripe key")
@@ -173,6 +175,7 @@ async def admin_refund(session_id: str, body: Optional[RefundIn] = None, user: d
         "refunded_at": now_iso(), "refund_hours": row["hours_played"]}})
     await db.orders.update_one({"order_id": session_id}, {"$set": {"status": "refunded", "refunded_amount": total}})
     await end_access(session_id)
+    tasks.add_task(emails.send_refund_receipts, session_id)
     return {"refunded": amount, "refunded_total": total, "hours_played": row["hours_played"], "full": full}
 
 
