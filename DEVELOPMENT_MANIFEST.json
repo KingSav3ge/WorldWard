@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.9.1",
+  "development_edition": "3.5.9.2",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "05142f9811c82ac4b41e918f9be36e72e8331d8139acbb7b9569bd5524d2b9f2"
+      "sha256": "f695eb1b87ac11e079efc8195c8e4b2a70c64f0b6fb577df3959864af934b32b"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7179,
-      "sha256": "388104a30d84754a79cd001d02aa89630ca9d29c94c7a3e20b90f12aacdf2036"
+      "bytes": 7225,
+      "sha256": "6e0c91b1d81c186a7846dccccc4524cdb279cd2e4e71fa56c7d0c864d733d70b"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1154,6 +1154,11 @@
       "sha256": "85d2949680bac2680b527a596f8f753b6508a4b862e327a0d6c52e2c9882398d"
     },
     {
+      "path": "FulcrumEngine/data/economy.json",
+      "bytes": 2234,
+      "sha256": "8656778f80ad268cbab7643bfe9f47fbc711cdfecaacacda28be341a317b33e1"
+    },
+    {
       "path": "FulcrumEngine/data/greywater_cast.json",
       "bytes": 5522,
       "sha256": "bf26f6592acad1ccbe654564f36f4cdd7b4a7d90936579b98de367e2dd65ac57"
@@ -1420,18 +1425,18 @@
     },
     {
       "path": "FulcrumEngine/release.json",
-      "bytes": 46695,
-      "sha256": "9cdf84e64f0d27203d4ab73e2b722faaacade148601e583023ff314f0bf707b6"
+      "bytes": 46882,
+      "sha256": "0b96893cea9e410b3cb8b942a3194f8188a4c99994a081116c40b3a4c05f234c"
     },
     {
       "path": "FulcrumEngine/runtime/abilities.py",
-      "bytes": 18647,
-      "sha256": "6e9f6ccea19f5497652c3a0d0f7ffab87a14f4f65a406e3874b3ab0b93b99ce3"
+      "bytes": 18689,
+      "sha256": "044fba21a9aa2b707fb85c3253517ad89055735a31ec80e630fcffd3123f676b"
     },
     {
       "path": "FulcrumEngine/runtime/animals.py",
-      "bytes": 11381,
-      "sha256": "72b87ccc460ff2075dcd9d96bed3d8bf3f0cfd228073f0a5e3da945908050047"
+      "bytes": 11437,
+      "sha256": "b6a2d93c63a0ce035b6532dc23502c758db6d4b2c5e819a71b2101af0433611a"
     },
     {
       "path": "FulcrumEngine/runtime/ast_runtime.py",
@@ -1475,13 +1480,13 @@
     },
     {
       "path": "FulcrumEngine/runtime/community.py",
-      "bytes": 11886,
-      "sha256": "de66ff803339f198326fd9d9aaac9831fd3aa1e0a84341b914983a800ffe4245"
+      "bytes": 12027,
+      "sha256": "7312d2ff9b621a36a025f4e4f24da99e10504fdba8a4202a01f78fc1975b864b"
     },
     {
       "path": "FulcrumEngine/runtime/construction.py",
-      "bytes": 5178,
-      "sha256": "f7a55fc16dc8cb561f5b679074025462fa2ce693f0b37103557247e144bc4a16"
+      "bytes": 5218,
+      "sha256": "63008c15a0de38c8f2a6cf2439db532e5505cf9990e48aff54f388d0a26e9e2b"
     },
     {
       "path": "FulcrumEngine/runtime/content_library.py",
@@ -1490,8 +1495,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/cooking.py",
-      "bytes": 9927,
-      "sha256": "f6fdedbf623d94e61f28da74c04775d1a3929aed8d3d20d2513d6ba6476cb9b8"
+      "bytes": 10003,
+      "sha256": "baa10ed911256420dd51efaf27f9982e4e59b695cc4f2f3a758433c7c03fef01"
     },
     {
       "path": "FulcrumEngine/runtime/core_world.py",
@@ -1500,13 +1505,18 @@
     },
     {
       "path": "FulcrumEngine/runtime/demography.py",
-      "bytes": 12039,
-      "sha256": "2a6ffc31e4db2aebe1bec5546d7c62562e34e8515056a88f9730aa7e827aa6eb"
+      "bytes": 12262,
+      "sha256": "8e1cc95779126c2df75121e8c27ff4f8d48c5fe2a756567f64ac24296e70f965"
     },
     {
       "path": "FulcrumEngine/runtime/economic_extension.py",
       "bytes": 15910,
       "sha256": "278333562c51ae497a34f7c0b5740643a011e7c732b5c66aa344428610306c5c"
+    },
+    {
+      "path": "FulcrumEngine/runtime/economy.py",
+      "bytes": 3498,
+      "sha256": "7e14783e21b891ee96c999f9d4dfa441a08faa450a52a46d4dc92b8968610956"
     },
     {
       "path": "FulcrumEngine/runtime/genre_receivers.py",
@@ -1520,8 +1530,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/governance.py",
-      "bytes": 9771,
-      "sha256": "0808af0cc35629e5de71cde37ddaf9cec57f9b2960ef020f0847cd056468ec5a"
+      "bytes": 9817,
+      "sha256": "0dc0b71cd549cfb8bd1decbb63cc7f0465efb21df087e9b1ba8a05a061d55810"
     },
     {
       "path": "FulcrumEngine/runtime/historical_archive.py",
@@ -1565,13 +1575,13 @@
     },
     {
       "path": "FulcrumEngine/runtime/labour.py",
-      "bytes": 22451,
-      "sha256": "03d3f35cf09e9da0bbaa9346c508bfba32fae711ae9a48910bd26a448dcd2a92"
+      "bytes": 22623,
+      "sha256": "98974b8af5ebd056a45927e864ac7ff3c94ac16d9399b305386cf00f48e47735"
     },
     {
       "path": "FulcrumEngine/runtime/logs.py",
-      "bytes": 5410,
-      "sha256": "ae6a416835e67cdf0313bdbdd0d619ac7bc3473f6c54eb8e72f13b05cf4c36d2"
+      "bytes": 5584,
+      "sha256": "61011eca91e814eb95be077a769405cb39e55b9cc5b453c33d6ef89d207d1c96"
     },
     {
       "path": "FulcrumEngine/runtime/materials.py",
@@ -1600,8 +1610,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/people.py",
-      "bytes": 52642,
-      "sha256": "a4e5422c776f027a45350a27bf0e753ee08ccfaf030e66906e846717e33ce4e7"
+      "bytes": 55225,
+      "sha256": "7bd42d6b0febd59f6d5dd6b8b0fafd3130a289cd886ce120311a60310b2d2515"
     },
     {
       "path": "FulcrumEngine/runtime/phase_contract.py",
@@ -1620,8 +1630,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/production.py",
-      "bytes": 21209,
-      "sha256": "ea8393f32ab4be1189e1c9f39f2872094516271cb4bbdcd2091529218b7ed496"
+      "bytes": 21306,
+      "sha256": "f30209b747f53058f4a56f6452c359c3ed6b33fb13c6ee621b24c2d6a22333f4"
     },
     {
       "path": "FulcrumEngine/runtime/r5_audit.py",
@@ -1835,8 +1845,8 @@
     },
     {
       "path": "FulcrumEngine/tests/test_community_work.py",
-      "bytes": 7476,
-      "sha256": "bca95de0c904a94f48947054441379675f53f8ed36934e682eef596d72f1e1f1"
+      "bytes": 7502,
+      "sha256": "30d24b6a3ddf11f3686e34d463000a22bcb99c977df2828d1179113e80110191"
     },
     {
       "path": "FulcrumEngine/tests/test_continuing_npc_control.py",
@@ -1862,6 +1872,11 @@
       "path": "FulcrumEngine/tests/test_economic_integration.py",
       "bytes": 23585,
       "sha256": "a88a78287d4521d595e6bc52be1394cdbdc05b68a7df5177312d633579934cf7"
+    },
+    {
+      "path": "FulcrumEngine/tests/test_economy.py",
+      "bytes": 6395,
+      "sha256": "5af76ef73c20bd86958ca1ddad5b9a71ea9871b48af6435c74e37da6846ca170"
     },
     {
       "path": "FulcrumEngine/tests/test_goods_decimals.py",
@@ -1955,8 +1970,8 @@
     },
     {
       "path": "FulcrumEngine/tests/test_people.py",
-      "bytes": 15466,
-      "sha256": "f89749bd18bc5932f7772868673579fc66ec4f66c9d416d6ec48185ab9325325"
+      "bytes": 15498,
+      "sha256": "f3e96eff8f5edd88114c7de191e99caa14e471d7d9427145e3bb1ba491d7a4d3"
     },
     {
       "path": "FulcrumEngine/tests/test_phase_contract.py",
@@ -2136,7 +2151,7 @@
     {
       "path": "VERSION.json",
       "bytes": 109,
-      "sha256": "573c2a4a8e3af74de8e39e599b666840d57f0900271649ef78ccadac001cb57f"
+      "sha256": "517d65998f03aa31fa7bfb95fb74427605f74bb59239fa288294e1265b6ea4e3"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -4131,7 +4146,7 @@
     {
       "path": "docs/VERSION_POLICY.md",
       "bytes": 2876,
-      "sha256": "c86e96758998834ba10cbe8aab5861288e0d498b367e9bbef28e345876d2d92e"
+      "sha256": "665080091cdfe072578be39396b90a96d95c4dfcf176df8dd817fc23ff78dfd6"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -4260,8 +4275,8 @@
     },
     {
       "path": "docs/engine/LIVING_WORLD_DESIGN.md",
-      "bytes": 54909,
-      "sha256": "478edc9e34fa018cbf11746b8ddc6beb6bf49c190eda18848859bd1d78e867c8"
+      "bytes": 60812,
+      "sha256": "7cb55a9cc2ab31417af07746a5aa5af00ee648d30fb6bac8e759bc8b19ae89c4"
     },
     {
       "path": "docs/engine/NEEDS_AND_RELIEF_RULES.md",
@@ -4270,8 +4285,8 @@
     },
     {
       "path": "docs/engine/NEEDS_LIST.md",
-      "bytes": 23286,
-      "sha256": "f529a813d2d67a41358dec034fb6515ee4b51a4f1a8c8129455e9738e7657bd4"
+      "bytes": 23818,
+      "sha256": "9cf945b9f23ec5649377c2cb1a94b27a14562d51dd7e0f4332f75cd04b8087c2"
     },
     {
       "path": "docs/engine/OFFER_AND_DRAFT_EXTENSION.md",
@@ -4452,6 +4467,11 @@
       "path": "docs/releases/CHANGES_3_5_9_1.md",
       "bytes": 2329,
       "sha256": "519b573b8ce5dfa0dc492b79360422aa8b978125352e798663181db8a825fd24"
+    },
+    {
+      "path": "docs/releases/CHANGES_3_5_9_2.md",
+      "bytes": 2386,
+      "sha256": "f04cf893d0a5762b017c7a464d2d218ed63d347f7841867daf01f914601d69aa"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",

@@ -54,36 +54,36 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "32a20f9d5aafe2d79388df5ffcd04d42a3e0a622",
+      "commit": "a12a0187386a1d9376febd3ca5d7647bcf2c0b39",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9.1 join",
-      "scope": "cooked meals (opt-in cook-split-1); adopted labour-1 wages; edition 3.5.9.1",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.2 join (Fulcrum-Engine project-thread-3d8hkt at 0767f9b)",
+      "scope": "trade-1 steady state (thrifty buying, heirless coin to the treasury), 3-year money report, explicit decision kinds; edition 3.5.9.2",
       "checks": [
         {
-          "name": "Engine suite 953 run OK (1 skip); release verification",
+          "name": "Engine suite 965 run OK (1 skip); release verification; 3-year stress meets the adopted steady-state target",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "9c3cd4095eac974e95f1fd198699535b5059b390",
+      "commit": "3a1394d55e9a8064942021077f7d5486cce6c520",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9.1 join",
-      "scope": "Arise writing (The Initiation, Bellwether Steps, Pressure Falling v2), SCP continuation drafts with CC BY-SA 3.0 attribution, optional response depot v2; edition 3.5.9.1",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.2 join (Fulcrum-Engine project-thread-3d8hkt at 0767f9b)",
+      "scope": "edition 3.5.9.2 only",
       "checks": [
         {
-          "name": "Catalog verification; content and response unit checks",
+          "name": "Catalog verification",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "c3c5b0ae738a344f8cf0ef28c07eeca265cc89b6",
+      "commit": "30c5970aca5b29af98eaf67f321fcaf3f2d06c1a",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-01 for the 3.5.9.1 join",
-      "scope": "point-release build identity; component pins; edition 3.5.9.1",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.2 join (Fulcrum-Engine project-thread-3d8hkt at 0767f9b)",
+      "scope": "component pins; edition 3.5.9.2",
       "checks": [
         {
           "name": "App suite OK (7 skips); 168 interface checks; release verification",
