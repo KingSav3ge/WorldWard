@@ -54,36 +54,36 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "a12a0187386a1d9376febd3ca5d7647bcf2c0b39",
+      "commit": "fc9190d3ccaa02d14ea5a85f4d9b1d6586d7af1e",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.2 join (Fulcrum-Engine project-thread-3d8hkt at 0767f9b)",
-      "scope": "trade-1 steady state (thrifty buying, heirless coin to the treasury), 3-year money report, explicit decision kinds; edition 3.5.9.2",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.3 join (Codex Catalog research: arise/needs-research-20261201 and arise/needs-regions-first-cloud)",
+      "scope": "edition 3.5.9.3 only (engine unchanged)",
       "checks": [
         {
-          "name": "Engine suite 965 run OK (1 skip); release verification; 3-year stress meets the adopted steady-state target",
+          "name": "Release verification",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "3a1394d55e9a8064942021077f7d5486cce6c520",
+      "commit": "4d5a80e65d6712c88ff3fcdabb10fa7778e62e41",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.2 join (Fulcrum-Engine project-thread-3d8hkt at 0767f9b)",
-      "scope": "edition 3.5.9.2 only",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.3 join (Codex Catalog research: arise/needs-research-20261201 and arise/needs-regions-first-cloud)",
+      "scope": "research packets: needs research v2 (G1/G2/G3: research tables, threshold review, stat and balance options, characters, names, lines, openings) and regions-first R1 research (climate, resource constraints, habitat passages); sustained-fixture test repair; edition 3.5.9.3",
       "checks": [
         {
-          "name": "Catalog verification",
+          "name": "Catalog verification (411 files)",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "30c5970aca5b29af98eaf67f321fcaf3f2d06c1a",
+      "commit": "6a23c27850514afbf30f77813ee3cb6798ace8f9",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.2 join (Fulcrum-Engine project-thread-3d8hkt at 0767f9b)",
-      "scope": "component pins; edition 3.5.9.2",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.3 join (Codex Catalog research: arise/needs-research-20261201 and arise/needs-regions-first-cloud)",
+      "scope": "component pins; edition 3.5.9.3",
       "checks": [
         {
           "name": "App suite OK (7 skips); 168 interface checks; release verification",
