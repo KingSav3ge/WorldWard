@@ -54,36 +54,36 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "fc9190d3ccaa02d14ea5a85f4d9b1d6586d7af1e",
+      "commit": "93150f702fe59499c37d2bc2f576f94337c984be",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.3 join (Codex Catalog research: arise/needs-research-20261201 and arise/needs-regions-first-cloud)",
-      "scope": "edition 3.5.9.3 only (engine unchanged)",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.4 join (Fulcrum-Engine project-thread-1hz7z3 at 8460102, project-thread-ti2szw at efbe8f9, project-thread-krodql at 5519784)",
+      "scope": "regions R1-R4 (region-1, region-settle-1/2, carrier-1, duchy), home plots by circumstance (plots-2), detail by distance and speed, R5 grant groundwork; contests (U2 Grounded) and free-text engine design; feasts (feast-1); edition 3.5.9.4",
       "checks": [
         {
-          "name": "Release verification",
+          "name": "Engine suite 1092 run OK (1 skip); release verification; region, settlement, bad-year and duchy runs; trade-1 results unchanged",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "4d5a80e65d6712c88ff3fcdabb10fa7778e62e41",
+      "commit": "72bd11dcac432290558cd5774a6a1036ced00ff5",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.3 join (Codex Catalog research: arise/needs-research-20261201 and arise/needs-regions-first-cloud)",
-      "scope": "research packets: needs research v2 (G1/G2/G3: research tables, threshold review, stat and balance options, characters, names, lines, openings) and regions-first R1 research (climate, resource constraints, habitat passages); sustained-fixture test repair; edition 3.5.9.3",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.4 join (Fulcrum-Engine project-thread-1hz7z3 at 8460102, project-thread-ti2szw at efbe8f9, project-thread-krodql at 5519784)",
+      "scope": "edition 3.5.9.4 only",
       "checks": [
         {
-          "name": "Catalog verification (411 files)",
+          "name": "Catalog verification",
           "status": "passed"
         }
       ]
     },
     "app": {
       "status": "approved",
-      "commit": "6a23c27850514afbf30f77813ee3cb6798ace8f9",
+      "commit": "0fc28985efb460b7198e59af8305cf870e7bb162",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.3 join (Codex Catalog research: arise/needs-research-20261201 and arise/needs-regions-first-cloud)",
-      "scope": "component pins; edition 3.5.9.3",
+      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.4 join (Fulcrum-Engine project-thread-1hz7z3 at 8460102, project-thread-ti2szw at efbe8f9, project-thread-krodql at 5519784)",
+      "scope": "component pins; edition 3.5.9.4",
       "checks": [
         {
           "name": "App suite OK (7 skips); 168 interface checks; release verification",
