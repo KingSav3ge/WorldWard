@@ -54,23 +54,23 @@
   "reviews": {
     "engine": {
       "status": "approved",
-      "commit": "93150f702fe59499c37d2bc2f576f94337c984be",
+      "commit": "0397fa737dc2ac7fa2c2b13e4675c0e89582f577",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.4 join (Fulcrum-Engine project-thread-1hz7z3 at 8460102, project-thread-ti2szw at efbe8f9, project-thread-krodql at 5519784)",
-      "scope": "regions R1-R4 (region-1, region-settle-1/2, carrier-1, duchy), home plots by circumstance (plots-2), detail by distance and speed, R5 grant groundwork; contests (U2 Grounded) and free-text engine design; feasts (feast-1); edition 3.5.9.4",
+      "approval_basis": "Requested by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02, forwarding the Project's ready-to-join note for Fulcrum-Engine project-thread-cdi4rw at aada066 (3.5.9.5 join)",
+      "scope": "newcomers get help first (region-settle-3, the user's rule), default for newly founded region settlements; edition 3.5.9.5",
       "checks": [
         {
-          "name": "Engine suite 1092 run OK (1 skip); release verification; region, settlement, bad-year and duchy runs; trade-1 results unchanged",
+          "name": "Engine suite OK (1 skip); release verification; duchy one-year run",
           "status": "passed"
         }
       ]
     },
     "catalog": {
       "status": "approved",
-      "commit": "72bd11dcac432290558cd5774a6a1036ced00ff5",
+      "commit": "13a1bd78898fecab96fc9bbab2db52ee91f69bec",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.4 join (Fulcrum-Engine project-thread-1hz7z3 at 8460102, project-thread-ti2szw at efbe8f9, project-thread-krodql at 5519784)",
-      "scope": "edition 3.5.9.4 only",
+      "approval_basis": "Requested by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02, forwarding the Project's ready-to-join note for Fulcrum-Engine project-thread-cdi4rw at aada066 (3.5.9.5 join)",
+      "scope": "edition 3.5.9.5 only",
       "checks": [
         {
           "name": "Catalog verification",
@@ -80,10 +80,10 @@
     },
     "app": {
       "status": "approved",
-      "commit": "0fc28985efb460b7198e59af8305cf870e7bb162",
+      "commit": "2a37b82cf269fc97d9f5fcd2160bb386fcf76b46",
       "deliverable": "component_update",
-      "approval_basis": "Approved directly by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02 for the 3.5.9.4 join (Fulcrum-Engine project-thread-1hz7z3 at 8460102, project-thread-ti2szw at efbe8f9, project-thread-krodql at 5519784)",
-      "scope": "component pins; edition 3.5.9.4",
+      "approval_basis": "Requested by the user in Claude Code session 01FgNyEUBfZkGCtsdpFsXcPa on 2026-12-02, forwarding the Project's ready-to-join note for Fulcrum-Engine project-thread-cdi4rw at aada066 (3.5.9.5 join)",
+      "scope": "component pins; edition 3.5.9.5",
       "checks": [
         {
           "name": "App suite OK (7 skips); 168 interface checks; release verification",
