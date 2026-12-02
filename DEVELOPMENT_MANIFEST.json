@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_edition": "3.5.9.4",
+  "development_edition": "3.5.9.5",
   "previous_version": "3.3.3",
   "release_status": "development",
   "manifest_excludes_itself": true,
@@ -31,12 +31,12 @@
     {
       "path": "COMPONENTS.json",
       "bytes": 967,
-      "sha256": "cfb5871b400e599657a8b19243666621bd7ad3d972f90868e2805e85bdf2c362"
+      "sha256": "b80a3468faca323146ca38ba39edbbd6a2e015084795cda080d45b896810b621"
     },
     {
       "path": "COORDINATION.json",
-      "bytes": 7555,
-      "sha256": "b7da757d50c52074566a0e49067f673af3d6142bcf33d6f2d5a2892dc1214443"
+      "bytes": 7274,
+      "sha256": "417060f2e4864dd4cde826a28fe76a6c7d53071d0daae7b8cd40331edf55fd7b"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -1435,8 +1435,8 @@
     },
     {
       "path": "FulcrumEngine/data/region_settlement.json",
-      "bytes": 6279,
-      "sha256": "52fc52fe52df7d5af6589ec4fd6b69291d2fa0a94bf6b87bb8f57663bb34f5b2"
+      "bytes": 9936,
+      "sha256": "06ec9fcf51190c9f7282ec7ffd7a2f303a0ebc4f2796aba70792e521c99a3de4"
     },
     {
       "path": "FulcrumEngine/data/region_trade.json",
@@ -1471,7 +1471,7 @@
     {
       "path": "FulcrumEngine/release.json",
       "bytes": 49119,
-      "sha256": "571b39f3f91c462eb2b39015a5348d2ee75eb25644ab58f9fcd409fe12531a6e"
+      "sha256": "dfa5c2e5f7571d45725cb2c1f10cb96c60e9d2a0618a18853f92d4d785e9711e"
     },
     {
       "path": "FulcrumEngine/runtime/abilities.py",
@@ -1780,8 +1780,8 @@
     },
     {
       "path": "FulcrumEngine/runtime/region_migration.py",
-      "bytes": 10836,
-      "sha256": "3f0bb17703982f7f91d42005aaf4d80df795499850c7f58a149ebc9bb29bac3c"
+      "bytes": 11533,
+      "sha256": "787ca4292a907375c059a2127b86349f59a995cfe9a133bbb25fe12b76e10b9f"
     },
     {
       "path": "FulcrumEngine/runtime/region_roads.py",
@@ -1791,7 +1791,7 @@
     {
       "path": "FulcrumEngine/runtime/region_settlement.py",
       "bytes": 15654,
-      "sha256": "61016cbf855ed30c0505d7370cbd07468ac9f423d994f5cfc486ff81205e8ffc"
+      "sha256": "ec37212602edb86506bc3f453a2bd70790b2702eb31443ba76bbda6df2b0815f"
     },
     {
       "path": "FulcrumEngine/runtime/region_support.py",
@@ -2195,8 +2195,13 @@
     },
     {
       "path": "FulcrumEngine/tests/test_region_settle_2.py",
-      "bytes": 6471,
-      "sha256": "8b8c4703879741360ca4b384dc391eabe22c48b928eac664c341754e5796477c"
+      "bytes": 6512,
+      "sha256": "61b688cd4a7e9024d9c599d76722548d199ce26c98fda174069c55b5d53740b0"
+    },
+    {
+      "path": "FulcrumEngine/tests/test_region_settle_3.py",
+      "bytes": 3141,
+      "sha256": "64b2fe8e2e6217b912beaf8d924c8e45f493d8d7f12c1072b0591200982e0e43"
     },
     {
       "path": "FulcrumEngine/tests/test_region_settlement.py",
@@ -2341,7 +2346,7 @@
     {
       "path": "VERSION.json",
       "bytes": 109,
-      "sha256": "45c452623317c8058bf811506dd9a563eb8adf1e90405392ea5d87d77221b132"
+      "sha256": "cbd377cd379811836899c3fbf13c8c13101d021e7ab2fabcaa6c718e7d12c27b"
     },
     {
       "path": "WorldWard/EMERGENT_INTERFACE_SOURCE.json",
@@ -4971,7 +4976,7 @@
     {
       "path": "docs/VERSION_POLICY.md",
       "bytes": 2876,
-      "sha256": "eb5e79ad8f560743d42bcc9504d3b597812ea1c02ac8479cdcc82647a2f1a993"
+      "sha256": "b0c0290acf24a6afb9d403558019483d13846d7e79578181d3a260d8fe6a5e41"
     },
     {
       "path": "docs/WORLD_BUILDER_PLAN.md",
@@ -5115,8 +5120,8 @@
     },
     {
       "path": "docs/engine/LIVING_WORLD_DESIGN.md",
-      "bytes": 132275,
-      "sha256": "44169108e4729c735b79719d22580d6b0f4bcae38d3c9f7287989ba571daf08a"
+      "bytes": 133231,
+      "sha256": "01eafcfbde61ea763fabf6297ed1405a283d58ca088e3b960bc95365809f7182"
     },
     {
       "path": "docs/engine/NEEDS_AND_RELIEF_RULES.md",
@@ -5322,6 +5327,11 @@
       "path": "docs/releases/CHANGES_3_5_9_4.md",
       "bytes": 3348,
       "sha256": "8a6b015283e90d80137fcb7b728d49295dd26084aaa9a9a9fc249cc0881ae13b"
+    },
+    {
+      "path": "docs/releases/CHANGES_3_5_9_5.md",
+      "bytes": 1121,
+      "sha256": "4ab55df7587c47b612f2fbad8ba8ece6a435bb563223c45cc5c6b729615d4c43"
     },
     {
       "path": "docs/releases/CONSOLIDATION_3_4_9.md",
